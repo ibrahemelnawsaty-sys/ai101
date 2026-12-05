@@ -16,6 +16,7 @@ use App\Http\Requests\Admin\SeatParticipantRequest;
 use App\Http\Requests\Admin\SetPrimaryCoordinatorRequest;
 use App\Http\Requests\Admin\StoreCohortRequest;
 use App\Http\Requests\Admin\UpdateCohortRequest;
+use App\Exceptions\TrainerAssignmentRefused;
 use App\Models\Cohort;
 use App\Models\Enrollment;
 use App\Models\Program;
@@ -26,8 +27,8 @@ use App\Presenters\Admin\TrainerAssignment;
 use App\Presenters\Support\Options;
 use App\Services\Audit\AuditLogger;
 use App\Services\Cohorts\PrimaryCoordinator;
+use App\Services\Cohorts\TrainerAssigner;
 use App\Services\Credentials\AccountInviter;
-use App\Services\Messages\ThreadProvisioner;
 use App\Services\Tickets\TicketWorkflow;
 use App\Services\Time\Clock;
 use Illuminate\Contracts\View\View;
@@ -55,10 +56,10 @@ final class CohortController extends Controller
 
     public function __construct(
         private readonly AuditLogger $audit,
-        private readonly ThreadProvisioner $threads,
         private readonly AccountInviter $inviter,
         private readonly PrimaryCoordinator $primary,
         private readonly TicketWorkflow $workflow,
+        private readonly TrainerAssigner $trainers,
     ) {}
 
     public function index(Request $request): View
@@ -242,53 +243,11 @@ final class CohortController extends Controller
      */
     public function attachTrainer(AssignTrainerRequest $request, Cohort $cohort): RedirectResponse
     {
-        $trainer = $request->trainer();
-        $trainerId = (string) $trainer->getKey();
-
-        // D-124 — the enrolment row is one per person and cohort: a
-        // coordinator assigned here as a trainer leaves the coordination. The
-        // rule AssignTrainerRequest asked is asked again under the cohort's
-        // lock, so two requests cannot both take the last coordinator away.
-        $leftCoordination = DB::transaction(function () use ($cohort, $trainerId): bool {
-            $locked = $this->lockCohort($cohort);
-            $wasCoordinator = $this->primary->isCoordinatorOf($locked, $trainerId);
-            $refusal = $this->primary->departureRefusal($locked, $trainerId);
-
-            if ($refusal !== null) {
-                throw ValidationException::withMessages(['trainer' => AssignTrainerRequest::message($refusal)]);
-            }
-
-            $enrollment = Enrollment::query()->firstOrNew([
-                'cohort_id' => $locked->getKey(),
-                'user_id' => $trainerId,
-            ]);
-
-            $enrollment->fill([
-                'role_in_cohort' => EnrollmentRole::Trainer->value,
-                'status' => EnrollmentStatus::Active->value,
-                'enrolled_at' => $enrollment->getAttribute('enrolled_at') ?? Clock::now(),
-            ]);
-
-            $this->audit->log('cohort.trainer_attached', $locked, null, [
-                'trainer_id' => $trainerId,
-            ]);
-
-            $enrollment->save();
-
-            if ($wasCoordinator) {
-                $this->forgetPrimary($locked, $trainerId);
-            }
-
-            return $wasCoordinator;
-        });
-
-        if ($leftCoordination) {
-            $this->workflow->rehome(Clock::now(), $cohort);
+        try {
+            $this->trainers->assign($cohort, $request->trainer());
+        } catch (TrainerAssignmentRefused $refusal) {
+            throw ValidationException::withMessages(['trainer' => AssignTrainerRequest::message($refusal->reason)]);
         }
-
-        // The announcement channel, the group, and a direct line to each
-        // participant (PRD §9.13, D-82).
-        $this->threads->seatTrainer($trainer, $cohort);
 
         return back()->with('status', __('admin.cohorts.trainer_attached'));
     }
