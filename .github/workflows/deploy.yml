@@ -1,0 +1,67 @@
+# نشر الإنتاج على Hostinger بتشغيل deploy/update.sh عبر SSH.
+# @see deploy/github-actions.md · D-132
+#
+# يعمل عند كل دمج في الفرع الرئيسي (قرار المالك)، ويمكن تشغيله يدويًّا بكلمة تأكيد.
+# لا يلمس هذا الملف قاعدة البيانات مباشرة — update.sh يشغّل الترحيلات من الخادم نفسه.
+name: deploy-production
+
+on:
+  push:
+    branches: [main]
+    # تعديل وثائق فقط لا يستحق نشرًا ولا ترحيلًا على الإنتاج.
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'اكتب deploy للتأكيد'
+        required: false
+        type: string
+
+# نشران متزامنان يتسابقان على git وmigrate — يُرفض الثاني حتى ينتهي الأول.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # الدمج في main يكفي للنشر التلقائي؛ التشغيل اليدوي يتطلب main وكلمة التأكيد.
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.confirm == 'deploy') }}
+    steps:
+      - name: تجهيز مفتاح SSH وبصمة الخادم
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # بصمة الخادم مثبّتة مسبقًا: لا قبول تلقائي لمفتاح مضيف مجهول.
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: تشغيل update.sh على الخادم
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/deploy_key \
+              -o IdentitiesOnly=yes \
+              -o StrictHostKeyChecking=yes \
+              -o BatchMode=yes \
+              -p "$DEPLOY_PORT" \
+              "$DEPLOY_USER@$DEPLOY_HOST" \
+              'bash "$HOME/athar-app/deploy/update.sh"'
+
+      - name: حذف المفتاح من المشغّل
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
