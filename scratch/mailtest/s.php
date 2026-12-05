@@ -11,12 +11,13 @@ if (file_exists($d.'sent.lock')) {
 }
 file_put_contents($d.'sent.lock', '1');
 
+$to = ['ahmadsamiabdelaziz@gmail.com', 'ahmad.sami@athar-dev.edu.sa'];
 foreach (['m', 'f'] as $k) {
     $html = file_get_contents($d.$k.'.html');
     $subject = trim(file_get_contents($d.'subject-'.$k.'.txt'));
-    Mail::send([], [], function ($m) use ($d, $html, $subject) {
+    Mail::send([], [], function ($m) use ($d, $html, $subject, $to) {
         $cid = $m->embed($d.'logo-white.png');
-        $m->to('ahmadsamiabdelaziz@gmail.com')->subject($subject)->html(str_replace('{{LOGO}}', $cid, $html));
+        $m->to($to)->subject($subject)->html(str_replace('{{LOGO}}', $cid, $html));
     });
 }
 echo 'sent';
