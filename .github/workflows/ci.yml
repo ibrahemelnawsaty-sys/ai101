@@ -1,0 +1,103 @@
+# بوابات الجودة G1…G12 على كل طلب دمج وعلى كل دمج في main.
+# @see CLAUDE.md «بعد كل دفعة — البوابات» · CONSTITUTION art. 27 · D-134
+#
+# لا يَنشر هذا الملف شيئًا ولا يلمس الخادم، ولا يحتاج أي سر.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # نسخة PHP على الاستضافة (php84)، فنجرّب على ما يعمل في الإنتاج.
+  PHP_VERSION: '8.4'
+  PHP_EXTENSIONS: mbstring, intl, gd, zip, fileinfo, openssl, pdo, pdo_sqlite
+
+jobs:
+  gates:
+    name: G1–G7 · G9–G12
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+
+      - name: ذاكرة composer المؤقتة
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: تثبيت الاعتماديات
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: تجهيز البيئة
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: G1 · التنسيق
+        run: composer run g1
+      - name: G2 · التحليل الساكن
+        run: composer run g2
+      - name: G3 · القائمة السوداء
+        run: composer run g3
+      - name: G4 · حصر الوقت
+        run: composer run g4
+      - name: G5 · حصر النصوص
+        run: composer run g5
+      - name: G6 · حصر التصميم
+        run: composer run g6
+      - name: G7 · الاختبارات
+        run: composer run g7
+      - name: G9 · التفويض
+        run: composer run g9
+      - name: G10 · قواعد العمل
+        run: composer run g10
+      - name: G11 · الترحيلات في الاتجاهين
+        run: composer run g11
+      - name: G12 · التتبع
+        run: composer run g12
+
+  coverage:
+    name: G8 · تغطية المنطق الحرج
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: pcov
+          tools: composer:v2
+
+      - name: تثبيت الاعتماديات
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: تجهيز البيئة
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: G8 · تغطية 100% على app/Services
+        run: composer run g8
