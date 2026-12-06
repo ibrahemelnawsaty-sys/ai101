@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="قبل أن نكتب أول سطر ذكاء اصطناعي، نجهّز الجهاز. تثبيت كامل خطوة بخطوة على macOS وWindows، مع التحقق من النجاح وحل أشهر الأخطاء.">
+<title>اليوم 01: تهيئة بيئة العمل: Python و VS Code · البرنامج التأسيسي في الذكاء الاصطناعي</title>
+<style>
+/* ============================================================
+   مركز أثر · البرنامج التأسيسي في الذكاء الاصطناعي
+   ورقة أنماط موحدة لصفحات الأيام التدريبية
+   لا اعتماد على الإنترنت · RTL · تطبع على A4
+   ============================================================ */
+
+:root{
+  /* الهوية */
+  --brand:        #7845B5;   /* البنفسجي */
+  --brand-dark:   #5B3190;
+  --brand-soft:   #F3EDFA;
+  --brand-line:   #E2D4F2;
+  --teal:         #01AAAD;   /* التركوازي */
+  --teal-dark:    #017E80;   /* للنص فوق الأبيض: يحقق التباين */
+  --teal-soft:    #E6F7F7;
+  --teal-line:    #BFE9EA;
+  --warn:         #C97A17;   /* برتقالي محروق · بمساحة ضيقة فقط */
+  --warn-soft:    #FDF3E7;
+  --warn-line:    #F0D9B8;
+
+  /* محايدات */
+  --ink:          #16131C;
+  --ink-2:        #3C3646;
+  --ink-3:        #6B6478;
+  --line:         #E4E1EA;
+  --line-2:       #EFEDF3;
+  --bg:           #FFFFFF;
+  --bg-2:         #FAF9FC;
+
+  /* كتل الشيفرة */
+  --code-bg:      #1E1B26;
+  --code-ink:     #E9E6F0;
+  --code-dim:     #9D96AC;
+  --code-key:     #C9A6F5;
+  --code-str:     #7FD9CE;
+  --code-num:     #F2A9A0;
+  --code-com:     #8A8398;
+
+  --radius:       14px;
+  --radius-sm:    10px;
+  --shadow:       0 1px 2px rgba(22,19,28,.05), 0 8px 24px rgba(22,19,28,.05);
+
+  --font-ar: "IBM Plex Sans Arabic", "IBMPlexSansArabic", "Noto Sans Arabic",
+             "Noto Naskh Arabic", "Segoe UI", "Tahoma", "Geeza Pro", "Arial", sans-serif;
+  --font-la: "IBM Plex Mono", "SFMono-Regular", "Cascadia Mono", "Consolas",
+             "DejaVu Sans Mono", "Liberation Mono", "Menlo", "Courier New", monospace;
+}
+
+*{ box-sizing:border-box; }
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  background:var(--bg-2);
+  color:var(--ink);
+  font-family:var(--font-ar);
+  font-size:16.5px;
+  line-height:1.95;
+  font-feature-settings:"kern" 1;
+  text-rendering:optimizeLegibility;
+}
+
+.wrap{ max-width:980px; margin:0 auto; padding:0 24px; }
+
+/* ---------- الشريط العلوي ---------- */
+.topbar{
+  background:var(--ink);
+  color:#fff;
+  padding:12px 0;
+  position:sticky; top:0; z-index:20;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.topbar .wrap{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14.5px; }
+.brand svg{ width:46px; height:auto; display:block; }
+.topbar .sep{ flex:1 1 auto; }
+.topbar .wk{
+  font-size:13px; color:#D9D4E4; font-weight:600;
+  border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:4px 14px;
+}
+
+/* ---------- الغلاف ---------- */
+.hero{
+  background:
+    radial-gradient(1100px 420px at 88% -40%, rgba(1,170,173,.30), transparent 62%),
+    linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 55%, #3E2066 100%);
+  color:#fff;
+  padding:54px 0 48px;
+}
+.hero .daytag{
+  display:inline-flex; align-items:center; gap:10px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.26);
+  border-radius:999px; padding:7px 18px;
+  font-size:14px; font-weight:600; letter-spacing:.2px;
+  margin-bottom:20px;
+}
+.hero .daytag b{ font-weight:800; }
+.hero h1{
+  margin:0 0 14px;
+  font-size:clamp(30px, 5vw, 44px);
+  line-height:1.4; font-weight:800; letter-spacing:-.4px;
+}
+.hero .sub{
+  margin:0; max-width:760px;
+  font-size:17.5px; line-height:1.9; color:#EDE6F7;
+}
+.hero .meta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+.hero .chip{
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:10px; padding:8px 14px; font-size:13.5px; font-weight:500;
+}
+.hero .chip .dot{
+  width:7px; height:7px; border-radius:50%; background:var(--teal);
+  box-shadow:0 0 0 3px rgba(1,170,173,.25); flex:none;
+}
+
+/* ---------- الأقسام ---------- */
+section{ padding:46px 0 10px; }
+.sec-head{ display:flex; align-items:flex-start; gap:16px; margin-bottom:26px; }
+.sec-head .n{
+  flex:none; width:44px; height:44px; border-radius:12px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:18px;
+}
+.sec-head.t2 .n{ background:var(--teal-dark); }
+.sec-head.t3 .n{ background:var(--ink); }
+.sec-head h2{ margin:0; font-size:25px; font-weight:800; line-height:1.5; }
+.sec-head p{ margin:4px 0 0; color:var(--ink-3); font-size:15px; }
+
+/* ---------- الأهداف ---------- */
+.goals{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:8px 24px 20px; box-shadow:var(--shadow);
+}
+.goals ol{ margin:0; padding:0; list-style:none; counter-reset:g; }
+.goals li{
+  counter-increment:g; position:relative;
+  padding:13px 46px 13px 0; border-bottom:1px solid var(--line-2);
+  font-size:16px;
+}
+.goals li:last-child{ border-bottom:0; }
+.goals li::before{
+  content:counter(g);
+  position:absolute; inset-inline-start:0; top:15px;
+  width:28px; height:28px; border-radius:8px;
+  background:var(--teal-soft); color:var(--teal-dark);
+  border:1px solid var(--teal-line);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800;
+}
+
+/* ---------- بطاقات المفاهيم ---------- */
+.concept{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:22px 24px; margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.concept .ch{ display:flex; align-items:center; gap:13px; margin-bottom:10px; }
+.concept .badge{
+  flex:none; width:34px; height:34px; border-radius:10px;
+  background:var(--brand-soft); color:var(--brand);
+  border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:15px;
+}
+.concept h3{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.concept p{ margin:0; color:var(--ink-2); }
+.example{
+  margin-top:14px; padding:13px 16px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm);
+  font-size:15px; color:#0B4F50;
+}
+
+/* ---------- خطوات التطبيق ---------- */
+.step{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:24px; margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.step-head{ display:flex; align-items:flex-start; gap:14px; margin-bottom:12px; }
+.step-num{
+  flex:none; width:38px; height:38px; border-radius:10px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:16px;
+}
+.step-head h4{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.step .desc{ margin:0 0 16px; color:var(--ink-2); }
+
+/* ---------- الشيفرة ---------- */
+.code{
+  background:var(--code-bg); border-radius:var(--radius-sm);
+  overflow:hidden; margin:16px 0; border:1px solid #2C2836;
+}
+.code .bar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:9px 15px; background:#262231; border-bottom:1px solid #332E40;
+  color:var(--code-dim); font-size:12.5px; font-weight:600;
+}
+.code .bar .lang{ font-family:var(--font-la); letter-spacing:.3px; }
+.code pre{
+  margin:0; padding:17px 18px; overflow-x:auto;
+  direction:ltr; text-align:left; unicode-bidi:isolate;
+}
+.code code{
+  font-family:var(--font-la); font-size:13.6px; line-height:1.85;
+  color:var(--code-ink); white-space:pre; display:block;
+}
+.tok-k{ color:var(--code-key); }
+.tok-s{ color:var(--code-str); }
+.tok-f{ color:var(--code-num); }
+.tok-c{ color:var(--code-com); font-style:italic; }
+/* العربية داخل الشيفرة: عزل اتجاهي حتى لا ينكسر السطر */
+.ar-iso{ unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+.ar-cm{  unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+
+/* ---------- الناتج ---------- */
+.out{
+  background:#F6F5F9; border:1px solid var(--line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm); overflow:hidden; margin:16px 0;
+}
+.out .lbl{
+  padding:8px 15px; background:#EFEDF4; border-bottom:1px solid var(--line);
+  font-size:12.5px; font-weight:700; color:var(--ink-3);
+}
+.out pre{ margin:0; padding:15px 18px; overflow-x:auto; }
+.out code{
+  font-family:var(--font-la); font-size:13.2px; line-height:1.8;
+  color:var(--ink); white-space:pre; display:block;
+}
+/* كل سطر ناتج يأخذ اتجاهه من أول حرف قوي فيه، وأرقامه معزولة LTR
+   حتى لا ينعكس ترتيب الأعداد داخل السطر العربي */
+.out .ar-line{ unicode-bidi:plaintext; display:block; }
+.out bdi{ unicode-bidi:isolate; }
+
+/* ---------- صورة معاينة ---------- */
+.shot{
+  margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm);
+  overflow:hidden; background:#fff;
+}
+.shot img{ display:block; width:100%; height:auto; }
+.shot .cap{
+  padding:8px 15px; font-size:12.5px; color:var(--ink-3);
+  border-top:1px solid var(--line-2); background:var(--bg-2);
+}
+
+/* ---------- خطوات يدوية مرقّمة ---------- */
+.manual{ margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm); overflow:hidden; }
+.mrow{ display:flex; gap:14px; align-items:flex-start; padding:13px 16px; border-bottom:1px solid var(--line-2); background:#fff; }
+.mrow:last-child{ border-bottom:0; }
+.mrow:nth-child(even){ background:var(--bg-2); }
+.mn{ flex:none; width:28px; height:28px; border-radius:8px; background:var(--brand-soft);
+     color:var(--brand); border:1px solid var(--brand-line);
+     display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+.mt b{ display:block; font-weight:700; font-size:15.6px; }
+.mt span{ display:block; color:var(--ink-3); font-size:14.3px; margin-top:1px; }
+
+/* ---------- صناديق التنبيه ---------- */
+.note, .tip, .warn{
+  border-radius:var(--radius-sm); padding:14px 17px; margin:16px 0;
+  font-size:15.3px; line-height:1.85;
+}
+.note{ background:var(--brand-soft); border:1px solid var(--brand-line);
+       border-inline-start:3px solid var(--brand); color:#3A2159; }
+.tip{  background:var(--teal-soft);  border:1px solid var(--teal-line);
+       border-inline-start:3px solid var(--teal-dark); color:#0B4F50; }
+.warn{ background:var(--warn-soft);  border:1px solid var(--warn-line);
+       border-inline-start:3px solid var(--warn); color:#6E420B; }
+.note b, .tip b, .warn b{ font-weight:800; }
+
+/* ---------- التمارين ---------- */
+.ex{
+  margin-top:18px; padding:17px 19px;
+  background:var(--bg-2); border:1px dashed var(--brand-line);
+  border-radius:var(--radius-sm);
+}
+.ex .tag{
+  display:inline-block; background:var(--brand); color:#fff;
+  font-size:12px; font-weight:700; padding:3px 12px;
+  border-radius:999px; margin-bottom:9px;
+}
+.ex p{ margin:0; color:var(--ink-2); }
+.ex details{ margin-top:12px; }
+.ex summary{
+  cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  color:var(--teal-dark); font-weight:700; font-size:14.5px;
+  padding:7px 14px; min-height:34px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-radius:999px; list-style:none; user-select:none;
+}
+.ex summary::-webkit-details-marker{ display:none; }
+.ex summary::before{ content:"◂"; font-size:12px; transition:transform .18s ease; }
+.ex details[open] summary::before{ transform:rotate(-90deg); }
+.ex details > div{
+  margin-top:11px; padding:14px 16px;
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm);
+  color:var(--ink-2); font-size:15.3px;
+}
+
+/* ---------- تبويبات (اليوم الأول) ---------- */
+.tabs{ display:flex; gap:10px; margin:22px 0 0; flex-wrap:wrap; }
+.tabs button{
+  font-family:inherit; font-size:15.5px; font-weight:700;
+  padding:11px 24px; min-height:46px;
+  border-radius:999px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; color:var(--ink-2);
+}
+.tabs button[aria-selected="true"]{
+  background:var(--brand); color:#fff; border-color:var(--brand);
+}
+.tabs button:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.panel[hidden]{ display:none; }
+.os-head{
+  display:flex; align-items:center; gap:12px;
+  margin:26px 0 18px; padding-bottom:14px; border-bottom:2px solid var(--line);
+}
+.os-head .ic{
+  width:40px; height:40px; border-radius:11px; flex:none;
+  background:var(--brand-soft); border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+}
+.os-head .ic svg{ width:22px; height:22px; }
+.os-head h3{ margin:0; font-size:21px; font-weight:800; }
+
+/* ---------- جداول ---------- */
+table{ width:100%; border-collapse:collapse; margin:16px 0; font-size:15px; }
+th, td{ padding:11px 14px; border:1px solid var(--line); text-align:start; vertical-align:top; }
+th{ background:var(--brand-soft); font-weight:700; color:#3A2159; }
+tbody tr:nth-child(even) td{ background:var(--bg-2); }
+td code, p code, li code{
+  font-family:var(--font-la); font-size:13.4px; direction:ltr;
+  unicode-bidi:isolate; display:inline-block;
+  background:#F1EFF6; border:1px solid var(--line);
+  border-radius:6px; padding:1px 7px; color:#3A2159;
+}
+
+/* ---------- الروابط ---------- */
+.links{ display:grid; grid-template-columns:repeat(auto-fit, minmax(265px,1fr)); gap:12px; }
+.links a{
+  display:block; text-decoration:none; padding:15px 17px;
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius-sm); min-height:44px;
+}
+.links a:hover{ border-color:var(--brand); background:var(--brand-soft); }
+.links a:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.links .nm{ display:block; font-weight:700; color:var(--ink); font-size:15.5px; }
+.links .ur{
+  display:block; margin-top:3px; color:var(--teal-dark);
+  font-family:var(--font-la); font-size:12.8px;
+  direction:ltr; unicode-bidi:isolate; text-align:start; word-break:break-all;
+}
+
+/* ---------- الختام ---------- */
+.closing{
+  background:linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+  color:#fff; border-radius:var(--radius); padding:28px 30px; margin-top:8px;
+}
+.closing h3{ margin:0 0 10px; font-size:21px; font-weight:800; }
+.closing p{ margin:0; color:#EDE6F7; }
+.closing .next{
+  margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.22);
+  font-size:15px; font-weight:600;
+}
+.selftask{
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius); padding:22px 24px; margin:22px 0;
+}
+.selftask .t{ font-weight:800; font-size:17.5px; margin-bottom:8px; color:#0B4F50; }
+.selftask p{ margin:0; color:#124E4F; }
+
+/* ---------- التذييل ---------- */
+footer{
+  margin-top:50px; padding:26px 0;
+  background:var(--ink); color:#C9C3D6; font-size:13.5px; text-align:center;
+}
+footer .tag{ color:#fff; font-weight:700; margin-bottom:4px; }
+
+/* ---------- حالة المسودة ---------- */
+.draft{
+  background:var(--warn-soft); border:1px solid var(--warn-line);
+  border-inline-start:4px solid var(--warn);
+  border-radius:var(--radius); padding:18px 22px; margin:24px 0 0;
+}
+.draft .t{ font-weight:800; color:#6E420B; margin-bottom:6px; font-size:16.5px; }
+.draft p{ margin:0; color:#6E420B; font-size:15.3px; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+
+@media (max-width:640px){
+  body{ font-size:16px; }
+  .wrap{ padding:0 16px; }
+  .hero{ padding:38px 0 34px; }
+  .step, .concept{ padding:18px 16px; }
+}
+
+/* ============================================================
+   الطباعة على A4
+   ============================================================ */
+@media print{
+  @page{ size:A4; margin:16mm 14mm; }
+  html, body{ background:#fff !important; color:#000 !important; font-size:10.6pt; line-height:1.7; }
+  .topbar{ display:none !important; }
+  .wrap{ max-width:none; padding:0; }
+  section{ padding:14pt 0 0; }
+
+  .hero{
+    background:#fff !important; color:#000 !important;
+    padding:0 0 10pt; border-bottom:2pt solid var(--brand);
+    margin-bottom:6pt;
+  }
+  .hero h1{ font-size:21pt; }
+  .hero .sub{ color:#333 !important; font-size:11pt; }
+  .hero .daytag{ background:#fff !important; border:1pt solid var(--brand) !important; color:var(--brand) !important; }
+  .hero .chip{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+
+  .concept, .step, .goals, .selftask, .ex, .note, .tip, .warn, .out, .shot, .links a, .manual, table{
+    box-shadow:none !important; break-inside:avoid; page-break-inside:avoid;
+  }
+  .step, .concept{ border:1pt solid #CCC !important; }
+  .sec-head{ break-after:avoid; page-break-after:avoid; }
+  h1, h2, h3, h4{ break-after:avoid; page-break-after:avoid; }
+
+  .code{ border:1pt solid #AAA !important; background:#FAFAFA !important; }
+  .code .bar{ background:#F0F0F0 !important; color:#444 !important; border-bottom:1pt solid #DDD !important; }
+  .code code{ color:#111 !important; font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+  .tok-k{ color:#5B3190 !important; font-weight:700; }
+  .tok-s{ color:#017E80 !important; }
+  .tok-f{ color:#8A3B2F !important; }
+  .tok-c{ color:#666 !important; }
+  .out code{ font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+
+  /* الحلول تُفتح كلها في النسخة المطبوعة */
+  .ex details{ display:block; }
+  .ex details > div{ display:block !important; }
+  .ex summary{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+  .ex summary::before{ content:"الحل: "; }
+
+  .closing{ background:#fff !important; color:#000 !important; border:2pt solid var(--brand); }
+  .closing p, .closing .next{ color:#333 !important; }
+  footer{ background:#fff !important; color:#555 !important; border-top:1pt solid #CCC; }
+  .shot img{ max-height:95mm; object-fit:contain; }
+  a{ color:#000 !important; text-decoration:none; }
+  .links .ur{ color:#444 !important; }
+  .panel[hidden]{ display:block !important; }   /* التبويبان معا عند الطباعة */
+  .tabs{ display:none !important; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 242.186 102.814" role="img" aria-label="مركز أثر" fill="none"><title>مركز أثر</title><path d="M192.007 94.192L192.007 76.592L-0.003 35.672L-0.003 102.812L18.007 102.812L18.007 57.782Z M233.337 102.812L215.327 102.812L215.327 34.862L233.337 34.862Z M146.957 25.752L137.867 34.842L121.227 18.202L104.577 34.842L95.487 25.752L121.227 0.002Z M242.187 9.422L235.747 2.992L223.967 14.772L212.187 2.992L205.747 9.422L223.967 27.662Z" fill="currentColor"/></svg><span>البرنامج التأسيسي في الذكاء الاصطناعي</span></div>
+    <div class="sep"></div>
+    <div class="wk">تهيئة بيئة العمل</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="daytag"><b>اليوم 01</b> · قبل انطلاق الأسبوع الأول</div>
+    <h1>تهيئة بيئة العمل: Python و VS Code</h1>
+    <p class="sub">قبل أن نكتب أول سطر ذكاء اصطناعي، نجهّز الجهاز. تثبيت كامل خطوة بخطوة على macOS وWindows، مع التحقق من النجاح وحل أشهر الأخطاء.</p>
+    <div class="meta"><div class="chip"><span class="dot"></span>المدة: ساعة إلى ساعتين حسب سرعة الإنترنت</div><div class="chip"><span class="dot"></span>الأنظمة: macOS و Windows</div><div class="chip"><span class="dot"></span>لا يحتاج خبرة سابقة</div></div>
+  </div>
+</div>
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">◆</div><div><h2>أهداف اليوم</h2>
+      <p>ما يُفترض أن يقدر عليه المتدرب بنهاية هذه الجلسة</p></div></div>
+    <div class="goals"><ol><li>أن يُنزّل المتدرب Python من المصدر الرسمي ويثبّته على نظامه بصلاحياته الصحيحة.</li><li>أن يُنزّل VS Code ويثبّته ويضبط إضافة Python وواجهة عربية مريحة.</li><li>أن يتحقق بنفسه من نجاح التثبيت بثلاثة أوامر في الطرفية ويقرأ ناتجها.</li><li>أن ينشئ بيئة افتراضية (venv) ويفعّلها ويثبّت فيها حزمة واحدة.</li><li>أن يكتب أول ملف بايثون ويشغّله من داخل VS Code ومن الطرفية.</li><li>أن يشخّص أشهر خمسة أخطاء تثبيت ويعرف حلها دون مساعدة.</li></ol></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">١</div><div><h2>الجزء النظري</h2>
+      <p>المفاهيم الأساسية التي يقوم عليها التطبيق العملي</p></div></div>
+    <div class="concept"><div class="ch"><div class="badge">1</div><h3>لماذا نثبّت بايثون على الجهاز ونحن سنستخدم Colab؟</h3></div><p>Colab ممتاز للتدريب لأنه جاهز ويعمل من المتصفح، لكنه ليس جهازك. جلسته تنتهي، وملفاتك تختفي، ولا يصل إلى كاميرتك ولا إلى ملفات عملك، ولا يصلح لتسليم مشروع لعميل. البيئة المحلية هي التي تحوّلك من متدرب يجرّب إلى شخص يبني شيئا يبقى.</p><div class="example">سنستخدم Colab في أيام التدريب لأنه يوحّد البيئة على الجميع، وستستخدم جهازك للمشروع الختامي ولما بعد الدورة.</div></div><div class="concept"><div class="ch"><div class="badge">2</div><h3>ما الفرق بين Python و VS Code؟</h3></div><p>Python هو المحرّك: البرنامج الذي يقرأ شيفرتك وينفّذها. و VS Code هو المحرّر: نافذة مريحة تكتب فيها وتشغّل وترى الأخطاء. المحرّك يعمل بلا محرّر، والمحرّر بلا محرّك لا ينفّذ شيئا. لذلك نثبّت الاثنين، وبهذا الترتيب.</p><div class="example">تشبيه: Python هو محرك السيارة، و VS Code هو المقود ولوحة العدادات. تحتاجهما معا لتقود.</div></div><div class="concept"><div class="ch"><div class="badge">3</div><h3>ما هو PATH ولماذا يفشل أمر python؟</h3></div><p>PATH قائمة المجلدات التي يبحث فيها النظام عن البرامج عندما تكتب اسم أمر. إذا ثُبّت بايثون ولم يُضَف مجلده إلى PATH، فالنظام يرد بأن الأمر غير معروف رغم أن البرنامج موجود على القرص. هذا سبب أكثر من نصف مشاكل التثبيت على ويندوز.</p><div class="example">ولهذا سنضع علامة «Add python.exe to PATH» في أول شاشة من المثبّت، وهي الخطوة الوحيدة التي لا يُسمح بتخطّيها.</div></div><div class="concept"><div class="ch"><div class="badge">4</div><h3>ما البيئة الافتراضية venv ولماذا نحتاجها؟</h3></div><p>البيئة الافتراضية مجلد صغير داخل مشروعك يحتوي نسخة مستقلة من بايثون وحزمه. فائدتها أن مشروعا يحتاج إصدارا من مكتبة، وآخر يحتاج إصدارا مختلفا، فلا يتعارضان. وبدونها تتراكم الحزم في النظام حتى ينكسر شيء ولا تعرف السبب.</p><div class="example">القاعدة العملية: مشروع جديد يعني مجلدا جديدا، ومجلدا جديدا يعني بيئة افتراضية جديدة.</div></div><div class="concept"><div class="ch"><div class="badge">5</div><h3>الطرفية: Terminal و PowerShell</h3></div><p>الطرفية نافذة تكتب فيها أوامر نصية بدل الضغط على الأزرار. على الماك اسمها Terminal وتستخدم صدفة zsh، وعلى ويندوز نستخدم PowerShell. الأوامر تختلف قليلا بين النظامين، ولهذا قسّمنا اليوم إلى قسمين منفصلين.</p><div class="example">ستفتح الطرفية من داخل VS Code نفسه، فلا تحتاج التنقل بين نافذتين.</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t2"><div class="n">٢</div><div><h2>التثبيت خطوة بخطوة</h2>
+      <p>اختر نظامك من التبويبين. الخطوات مستقلة تماما، ولا تحتاج قراءة قسم النظام الآخر.</p></div></div>
+    <div class="tabs" role="tablist"><button role="tab" id="t-mac" aria-controls="p-mac" aria-selected="true">macOS</button><button role="tab" id="t-win" aria-controls="p-win" aria-selected="false">Windows</button></div><div class="panel" role="tabpanel" id="p-mac" aria-labelledby="t-mac"><div class="os-head"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#7845B5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-1.5 0-2.5-1-4-1C6 6 4 7.8 4 11.3c0 3.4 2.3 6.7 3.8 6.7 1 0 1.6-.7 3.2-.7s2 .7 3.2.7c1.6 0 3.8-3.4 3.8-6.9 0-3.3-2.1-5.1-4-5.1-1.6 0-2.5 1-3 1Z"/><path d="M12.5 5.5c.8-1 1.2-2.2 1.1-3.5-1.2.1-2.4.8-3.1 1.7-.7.8-1.2 2-1 3.2 1.3.1 2.3-.6 3-1.4Z"/></svg></div><h3>التثبيت على macOS</h3></div><div class="step"><div class="step-head"><div class="step-num">1</div><h4>افحص ما هو مثبّت عندك أصلا</h4></div><p class="desc">قبل تنزيل أي شيء، افتح Terminal واعرف ماذا يوجد. على الماك غالبا توجد نسخة بايثون قديمة تابعة للنظام، ولا نستخدمها.</p><div class="code"><div class="bar"><span class="lang">Terminal · zsh</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>python3 --version
+which python3</code></pre></div><div class="out"><div class="lbl">مثال لما قد يظهر عندك</div><pre><code><span class="ar-line"><bdi dir="ltr">Python 3.9.6</bdi></span>
+<span class="ar-line"><bdi dir="ltr">/usr/bin/python3</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> إن ظهر مسار يبدأ بـ /usr/bin فهذه نسخة النظام القديمة. لا تحذفها أبدا لأن النظام يعتمد عليها، بل ثبّت نسخة حديثة بجوارها وسيستخدمها نظامك تلقائيا.</div><div class="warn">لا تشغّل أبدا أمر حذف لنسخة بايثون الموجودة في /usr/bin أو /System. حذفها يعطّل أدوات في macOS نفسه.</div><div class="ex"><span class="tag">تمرين</span><p>شغّل الأمرين. ما الإصدار الظاهر عندك، وهل مساره يبدأ بـ /usr/bin أم بغيره؟</p><details><summary>اعرض الحل</summary><div>إن بدأ بـ /usr/bin فهي نسخة النظام وستحتاج تثبيت نسخة حديثة. وإن بدأ بـ /Library/Frameworks/Python.framework أو /opt/homebrew فأنت مثبّت نسخة مستقلة مسبقا، وتكفيك إن كان إصدارها 3.12 فأعلى. وإن ظهرت رسالة command not found فلا يوجد بايثون إطلاقا.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">2</div><h4>نزّل Python من الموقع الرسمي</h4></div><p class="desc">افتح python.org واختر زر التنزيل الكبير. الموقع يتعرّف على نظامك ويعطيك ملف macOS مباشرة بصيغة pkg.</p><div class="tip">نزّل من python.org حصرا. لا تنزّل بايثون من نتيجة بحث أو موقع وسيط، فنسخ المثبّتات المعدّلة طريق شائع لبرمجيات خبيثة.</div><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>افتح الرابط</b><span>python.org/downloads</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>اضغط الزر الكبير Download Python</b><span>يختار الموقع نسخة macOS تلقائيا</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>اختر أحدث إصدار مستقر</b><span>أي إصدار 3.12 فأعلى يناسب البرنامج كاملا</span></div></div><div class="mrow"><div class="mn">٤</div><div class="mt"><b>انتظر تنزيل ملف بامتداد pkg</b><span>حجمه حوالي 45 ميجابايت</span></div></div></div><div class="note"><b>لاحظ:</b> لو كان جهازك Apple Silicon (M1 أو M2 أو M3 أو أحدث) فالمثبّت الرسمي يدعمه أصلا، ولا تحتاج نسخة خاصة.</div><div class="ex"><span class="tag">تمرين</span><p>كيف تعرف هل معالج جهازك Apple Silicon أم Intel؟</p><details><summary>اعرض الحل</summary><div>من قائمة Apple في أعلى اليسار اختر About This Mac، وانظر إلى سطر Chip أو Processor. إن ظهر Apple M1 أو M2 أو M3 فهو Apple Silicon، وإن ظهر Intel Core فهو إنتل. المثبّت الرسمي الحديث يعمل على الاثنين.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">3</div><h4>ثبّت وتحقق من نجاح التثبيت</h4></div><p class="desc">افتح ملف pkg واضغط Continue حتى النهاية. بعد انتهاء المثبّت، افتح Terminal جديدة (مهم: نافذة جديدة لا القديمة) وشغّل أوامر التحقق.</p><div class="code"><div class="bar"><span class="lang">Terminal · zsh</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>python3 --version
+python3 -m pip --version
+which python3</code></pre></div><div class="out"><div class="lbl">الناتج الذي يؤكد نجاح التثبيت</div><pre><code><span class="ar-line"><bdi dir="ltr">Python 3.13.18</bdi></span>
+<span class="ar-line"><bdi dir="ltr">pip 26.2.1 from /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/pip (python 3.13)</bdi></span>
+<span class="ar-line"><bdi dir="ltr">/Library/Frameworks/Python.framework/Versions/3.13/bin/python3</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> ثلاثة مؤشرات نجاح: رقم إصدار 3.12 فأعلى، وسطر pip يظهر بلا خطأ، ومسار لا يبدأ بـ /usr/bin. إن تحققت الثلاثة فالتثبيت سليم.</div><div class="tip">لا بد من فتح نافذة Terminal جديدة بعد التثبيت. النافذة المفتوحة مسبقا تحتفظ بقائمة المسارات القديمة ولن ترى النسخة الجديدة.</div><div class="ex"><span class="tag">تمرين</span><p>ظهر عندك رقم الإصدار صحيحا لكن أمر pip أعطى خطأ. ما أول ما تجرّبه؟</p><details><summary>اعرض الحل</summary><div>شغّل python3 -m ensurepip --upgrade ثم أعد المحاولة. وإن استمر الخطأ فأعد تشغيل المثبّت واختر Repair أو أعد التثبيت، فغالبا توقف المثبّت قبل إكمال تهيئة pip.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">4</div><h4>شهادات SSL: خطوة يغفل عنها الجميع</h4></div><p class="desc">مثبّت الماك لا يربط بايثون بشهادات النظام تلقائيا، فتفشل أي عملية تنزيل من الإنترنت برسالة شهادة. المثبّت يضع ملفا يصلح ذلك.</p><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>افتح Finder ثم Applications</b><span>ابحث عن مجلد باسم Python 3.x</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>شغّل الملف Install Certificates.command</b><span>بالنقر المزدوج عليه</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>انتظر انتهاء النافذة السوداء</b><span>ثم أغلقها</span></div></div></div><div class="code"><div class="bar"><span class="lang">Terminal · zsh</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>python3 -c "import ssl, urllib.request; urllib.request.urlopen('https://pypi.org'); print('الاتصال الآمن يعمل')"</code></pre></div><div class="out"><div class="lbl">الناتج عند النجاح</div><pre><code><span class="ar-line">الاتصال الآمن يعمل</span></code></pre></div><div class="note"><b>لاحظ:</b> إن ظهرت رسالة فيها CERTIFICATE_VERIFY_FAILED فأنت لم تشغّل ملف الشهادات بعد. هذه الخطوة خاصة بالماك ولا وجود لها على ويندوز.</div><div class="ex"><span class="tag">تمرين</span><p>لماذا نختبر الاتصال بـ pypi.org تحديدا؟</p><details><summary>اعرض الحل</summary><div>لأنه مستودع حزم بايثون الذي ينزّل منه pip كل المكتبات. لو فشل الاتصال الآمن به فلن تستطيع تثبيت أي مكتبة خارجية طوال البرنامج، وستظهر لك رسائل شهادات غامضة عند كل محاولة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">5</div><h4>نزّل VS Code وثبّته</h4></div><p class="desc">المحرّر الذي سنكتب فيه. على الماك يأتي ملفا مضغوطا تسحب منه التطبيق إلى مجلد التطبيقات.</p><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>افتح الرابط code.visualstudio.com/download</b><span>واختر زر Mac</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>انتظر تنزيل ملف zip ثم افتحه</b><span>ينتج تطبيق Visual Studio Code</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>اسحب التطبيق إلى مجلد Applications</b><span>خطوة مهمة: تشغيله من مجلد التنزيلات يسبب مشاكل تحديث لاحقا</span></div></div><div class="mrow"><div class="mn">٤</div><div class="mt"><b>افتحه أول مرة</b><span>إن ظهر تحذير أن التطبيق من الإنترنت اضغط Open</span></div></div></div><div class="tip">لتشغيل VS Code من الطرفية بالأمر code، افتح لوحة الأوامر داخل البرنامج بـ Shift + Command + P واكتب shell command ثم اختر Install 'code' command in PATH.</div><div class="ex"><span class="tag">تمرين</span><p>بعد تثبيت أمر code في PATH، ما الأمر الذي يفتح المجلد الحالي كاملا في VS Code؟</p><details><summary>اعرض الحل</summary><div>الأمر هو code . والنقطة تعني المجلد الحالي. وهذه أسرع طريقة لفتح مشروع: تذهب إلى مجلده في الطرفية ثم تكتب code . فينفتح المشروع كاملا بشجرة ملفاته.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">6</div><h4>ثبّت إضافة Python وهيّئ المحرّر</h4></div><p class="desc">VS Code وحده لا يفهم بايثون. الإضافة الرسمية من Microsoft هي التي تضيف الإكمال والتشغيل وكشف الأخطاء.</p><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>اضغط أيقونة الإضافات في الشريط الجانبي</b><span>أو Shift + Command + X</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>اكتب Python في مربع البحث</b><span>واختر الإضافة التي ناشرها Microsoft</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>اضغط Install</b><span>تُثبَّت معها إضافة Pylance تلقائيا</span></div></div><div class="mrow"><div class="mn">٤</div><div class="mt"><b>اختياري: ثبّت إضافة Arabic Language Pack</b><span>لواجهة عربية، وابحث عنها بالاسم Arabic</span></div></div></div><div class="note"><b>لاحظ:</b> تأكد أن الناشر هو Microsoft وأن عدد التنزيلات بالملايين. توجد إضافات مقلّدة بأسماء مشابهة ولا يُوثق بها.</div><div class="ex"><span class="tag">تمرين</span><p>ما وظيفة إضافة Pylance التي تُثبَّت تلقائيا مع إضافة Python؟</p><details><summary>اعرض الحل</summary><div>هي محرك الفهم اللغوي: يقترح أسماء الدوال أثناء الكتابة، ويظهر توثيق الدالة عند المرور عليها، ويضع خطا أحمر تحت الخطأ قبل أن تشغّل البرنامج. بدونها تعمل الإضافة لكن تفقد أغلب ما يجعل المحرّر مفيدا.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">7</div><h4>أنشئ مشروعك الأول ببيئة افتراضية</h4></div><p class="desc">ننشئ مجلدا، ثم بيئة افتراضية داخله، ثم نفعّلها ونثبّت فيها حزمة للتجربة.</p><div class="code"><div class="bar"><span class="lang">Terminal · zsh</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>mkdir ~/athar-ai
+cd ~/athar-ai
+python3 -m venv .venv
+source .venv/bin/activate
+python --version
+pip install requests
+python -c "import requests; print('requests', requests.__version__)" </code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"><bdi dir="ltr">Python 3.13.18</bdi></span>
+<span class="ar-line"><bdi dir="ltr">Successfully installed certifi-2026.11.20 charset-normalizer-3.5.3 idna-3.21 requests-2.34.2</bdi></span>
+<span class="ar-line"><bdi dir="ltr">requests 2.34.2</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> بعد التفعيل سيظهر اسم (.venv) في بداية سطر الطرفية. هذه هي العلامة الوحيدة التي تؤكد أنك داخل البيئة. ولاحظ أننا صرنا نكتب python و pip بلا الرقم 3، لأن البيئة تتكفل بذلك.</div><div class="note">للخروج من البيئة اكتب deactivate. ولتعود إليها في جلسة قادمة ادخل مجلد المشروع واكتب أمر source مرة أخرى.</div><div class="ex"><span class="tag">تمرين</span><p>أغلقت الطرفية وفتحتها من جديد فاختفت كلمة (.venv). هل ضاعت البيئة؟</p><details><summary>اعرض الحل</summary><div>لا، البيئة موجودة في مجلد .venv على القرص. التفعيل يخص جلسة الطرفية وحدها وينتهي بإغلاقها. ادخل مجلد المشروع وشغّل source .venv/bin/activate مرة أخرى فتعود كما كانت بكل حزمها.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">8</div><h4>أول ملف بايثون، وتشغيله بطريقتين</h4></div><p class="desc">نكتب ملفا ونشغّله من زر التشغيل في VS Code ومن الطرفية، ونربط المحرّر بالبيئة الافتراضية.</p><div class="note">أنشئ الملف من VS Code: File ثم New File ثم احفظه باسم hello.py داخل مجلد athar-ai.</div><div class="code"><div class="bar"><span class="lang">Python · hello.py</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>print("مرحبا بك في بايثون")
+print("2 + 3 =", 2 + 3)
+
+الاسم = input("اكتب اسمك: ")
+print(f"أهلا {الاسم}، بيئتك جاهزة")</code></pre></div><div class="out"><div class="lbl">الناتج في الطرفية</div><pre><code><span class="ar-line">مرحبا بك في بايثون</span>
+<span class="ar-line"><bdi dir="ltr">2 + 3 = 5</bdi></span>
+<span class="ar-line">اكتب اسمك: إبراهيم</span>
+<span class="ar-line">أهلا إبراهيم، بيئتك جاهزة</span></code></pre></div><div class="tip">اربط VS Code بالبيئة: اضغط Shift + Command + P واكتب Python: Select Interpreter ثم اختر المسار الذي يحوي .venv. بدون هذه الخطوة سيشغّل المحرّر بايثون النظام لا بيئتك، فلن يجد الحزم التي ثبّتها.</div><div class="ex"><span class="tag">تمرين</span><p>شغّل الملف ثم شغّله بالأمر python hello.py من الطرفية. ما الفرق بين الطريقتين؟</p><details><summary>اعرض الحل</summary><div>لا فرق في النتيجة، والفرق في من يستدعي المفسّر. زر التشغيل يستخدم المفسّر الذي اخترته في Select Interpreter، والطرفية تستخدم المفعّل في جلستها. ولهذا قد يعمل الملف في إحداهما ويفشل في الأخرى إن لم تكن الاثنتان على نفس البيئة، وهذا سبب شائع جدا لرسالة ModuleNotFoundError.</div></details></div></div></div><div class="panel" role="tabpanel" id="p-win" aria-labelledby="t-win" hidden><div class="os-head"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#7845B5" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5.8 10.3 4.8V11.3H3Z"/><path d="M11.6 4.6 21 3.3V11.3H11.6Z"/><path d="M3 12.6H10.3V19.1L3 18.1Z"/><path d="M11.6 12.6H21V20.6L11.6 19.3Z"/></svg></div><h3>التثبيت على Windows</h3></div><div class="step"><div class="step-head"><div class="step-num">1</div><h4>افحص ما هو مثبّت عندك أصلا</h4></div><p class="desc">افتح PowerShell من قائمة ابدأ واكتب الأمر. ويندوز لا يأتي ببايثون، لكنه يأتي باختصار وهمي يفتح المتجر، وهذا مصدر ارتباك كبير.</p><div class="code"><div class="bar"><span class="lang">PowerShell</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>python --version
+where.exe python</code></pre></div><div class="out"><div class="lbl">مثال لما قد يظهر عندك</div><pre><code><span class="ar-line">Python was not found; run without arguments to install from the Microsoft Store...</span>
+<span class="ar-line">C:\Users\&lt;اسمك&gt;\AppData\Local\Microsoft\WindowsApps\python.exe</span></code></pre></div><div class="note"><b>لاحظ:</b> المسار الذي يحوي WindowsApps ليس بايثون حقيقيا، بل اختصار وهمي يفتح متجر مايكروسوفت. سنعطّله في الخطوة الرابعة.</div><div class="warn">لا تثبّت بايثون من متجر مايكروسوفت. نسخة المتجر محدودة الصلاحيات وتسبب مشاكل مع المسارات والبيئات الافتراضية في منتصف البرنامج.</div><div class="ex"><span class="tag">تمرين</span><p>ظهر عندك مسار فيه WindowsApps. ماذا يعني ذلك؟</p><details><summary>اعرض الحل</summary><div>يعني أن بايثون غير مثبّت، وأن ما تراه مجرد اختصار وهمي يضعه ويندوز ليفتح المتجر عند كتابة الأمر. حلّه بتعطيل هذا الاختصار كما في الخطوة الرابعة، ثم تثبيت بايثون من python.org.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">2</div><h4>نزّل Python من الموقع الرسمي</h4></div><p class="desc">افتح python.org واختر زر التنزيل. الموقع يعطيك ملف ويندوز التنفيذي مباشرة.</p><div class="tip">نزّل من python.org حصرا، ولا تنزّل من نتيجة بحث أو موقع وسيط.</div><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>افتح الرابط python.org/downloads</b><span>واضغط Download Python</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>تأكد أنها نسخة Windows installer (64-bit)</b><span>وهي الافتراضية لأغلب الأجهزة</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>اختر أحدث إصدار مستقر</b><span>أي إصدار 3.12 فأعلى يناسب البرنامج كاملا</span></div></div><div class="mrow"><div class="mn">٤</div><div class="mt"><b>انتظر تنزيل ملف بامتداد exe</b><span>حجمه حوالي 25 ميجابايت</span></div></div></div><div class="ex"><span class="tag">تمرين</span><p>كيف تتأكد أن ويندوز لديك 64 بت؟</p><details><summary>اعرض الحل</summary><div>افتح الإعدادات ثم System ثم About وانظر إلى سطر System type. إن ظهر 64-bit operating system فاختر نسخة 64-bit، وهي حال كل الأجهزة الحديثة تقريبا. أجهزة ARM مثل Surface Pro X تحتاج نسخة ARM64.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">3</div><h4>الخطوة الحرجة: علامة Add to PATH</h4></div><p class="desc">شغّل الملف الذي نزّلته. أول شاشة فيها مربع صغير أسفلها، وهو أهم مربع في اليوم كله.</p><div class="warn">إن نسيت علامة Add to PATH فلن يعمل أمر python إطلاقا. الحل حينها: شغّل المثبّت مرة أخرى، اختر Modify ثم Next ثم ضع علامة Add Python to environment variables.</div><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>ضع علامة على Add python.exe to PATH</b><span>في أسفل الشاشة الأولى. لا تتجاوزها</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>ضع علامة على Use admin privileges when installing py.exe</b><span>إن ظهرت</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>اضغط Install Now</b><span>ويبدأ التثبيت</span></div></div><div class="mrow"><div class="mn">٤</div><div class="mt"><b>في الشاشة الأخيرة اضغط Disable path length limit</b><span>إن ظهرت، فهي تحل مشاكل المسارات الطويلة لاحقا</span></div></div><div class="mrow"><div class="mn">٥</div><div class="mt"><b>اضغط Close</b><span>ثم أغلق كل نوافذ PowerShell المفتوحة</span></div></div></div><div class="note"><b>لاحظ:</b> هذه العلامة هي الفرق بين تثبيت ينجح وتثبيت يسبب لك ساعة من الحيرة. أكثر من نصف مشاكل التثبيت على ويندوز سببها تخطّيها.</div><div class="ex"><span class="tag">تمرين</span><p>ثبّتّ بايثون ونسيت العلامة، ولا تريد إعادة التثبيت من الصفر. ما الحل؟</p><details><summary>اعرض الحل</summary><div>شغّل نفس ملف المثبّت مرة أخرى فيظهر لك خيار Modify. اضغطه ثم Next ثم ضع علامة على Add Python to environment variables واضغط Install. لا يحذف هذا تثبيتك الحالي بل يعدّله فقط.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">4</div><h4>عطّل اختصار المتجر الوهمي</h4></div><p class="desc">حتى بعد التثبيت الصحيح قد يظل ويندوز يفتح المتجر عند كتابة python. نعطّل الاختصار نهائيا.</p><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>افتح الإعدادات Settings</b><span>من قائمة ابدأ</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>ابحث عن App execution aliases</b><span>أو: Apps ثم Advanced app settings</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>أطفئ المفتاحين python.exe و python3.exe</b><span>اللذين وصفهما App Installer</span></div></div><div class="mrow"><div class="mn">٤</div><div class="mt"><b>أغلق الإعدادات وافتح PowerShell جديدة</b><span>نافذة جديدة لا القديمة</span></div></div></div><div class="note"><b>لاحظ:</b> هذان المفتاحان هما سبب أن يفتح متجر مايكروسوفت فجأة بدل تشغيل بايثون. إطفاؤهما يحل المشكلة نهائيا.</div><div class="ex"><span class="tag">تمرين</span><p>لماذا نصرّ على فتح نافذة PowerShell جديدة بعد كل تغيير في الإعدادات أو PATH؟</p><details><summary>اعرض الحل</summary><div>لأن النافذة تقرأ متغيرات البيئة مرة واحدة عند فتحها وتحتفظ بها. أي تعديل بعد ذلك لا يصل إليها، فتظهر لك رسالة الخطأ القديمة وتظن أن الحل لم ينجح. النافذة الجديدة تقرأ القيم المحدّثة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">5</div><h4>تحقق من نجاح التثبيت</h4></div><p class="desc">ثلاثة أوامر تؤكد أن كل شيء في مكانه.</p><div class="code"><div class="bar"><span class="lang">PowerShell</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>python --version
+python -m pip --version
+where.exe python</code></pre></div><div class="out"><div class="lbl">الناتج الذي يؤكد نجاح التثبيت</div><pre><code><span class="ar-line"><bdi dir="ltr">Python 3.13.18</bdi></span>
+<span class="ar-line"><bdi dir="ltr">pip 26.2.1 from C:\Users\&lt;</bdi>اسمك<bdi dir="ltr">&gt;\AppData\Local\Programs\Python\Python313\Lib\site-packages\pip (python 3.13)</bdi></span>
+<span class="ar-line">C:\Users\&lt;اسمك<bdi dir="ltr">&gt;\AppData\Local\Programs\Python\Python313\python.exe</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> المؤشر الحاسم هو أن المسار يحوي Programs\Python ولا يحوي WindowsApps. إن ظهر WindowsApps فعُد إلى الخطوة الرابعة.</div><div class="ex"><span class="tag">تمرين</span><p>ظهر أمر python سليما لكن pip يعطي not recognized. ما الحل؟</p><details><summary>اعرض الحل</summary><div>استخدم دائما الصيغة python -m pip بدل pip وحدها، فهي تستدعي pip عبر المفسّر نفسه ولا تعتمد على PATH إطلاقا. ولإصلاح الأمر المختصر شغّل python -m ensurepip --upgrade ثم افتح نافذة جديدة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">6</div><h4>نزّل VS Code وثبّت إضافة Python</h4></div><p class="desc">المحرّر وإضافته الرسمية. اختر نسخة User Installer فهي لا تحتاج صلاحيات مدير.</p><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>افتح code.visualstudio.com/download</b><span>واضغط زر Windows</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>اختر User Installer 64-bit</b><span>لا تحتاج صلاحيات مدير ولا تسبب مشاكل تحديث</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>أثناء التثبيت ضع علامة على Add to PATH</b><span>ليعمل أمر code من الطرفية</span></div></div><div class="mrow"><div class="mn">٤</div><div class="mt"><b>ضع علامة على Open with Code في قائمة الزر الأيمن</b><span>تختصر عليك وقتا كثيرا لاحقا</span></div></div><div class="mrow"><div class="mn">٥</div><div class="mt"><b>افتح البرنامج ثم أيقونة الإضافات</b><span>أو Ctrl + Shift + X</span></div></div><div class="mrow"><div class="mn">٦</div><div class="mt"><b>ابحث عن Python واختر إضافة Microsoft</b><span>واضغط Install</span></div></div></div><div class="note"><b>لاحظ:</b> تأكد أن ناشر الإضافة هو Microsoft وأن تنزيلاتها بالملايين. توجد إضافات مقلّدة بأسماء مشابهة.</div><div class="ex"><span class="tag">تمرين</span><p>ما الفرق بين User Installer و System Installer في VS Code؟</p><details><summary>اعرض الحل</summary><div>User Installer يثبّت البرنامج داخل مجلد حسابك ولا يحتاج صلاحيات مدير، وتحديثاته تمر بلا اعتراض. و System Installer يثبّت لكل مستخدمي الجهاز ويحتاج صلاحيات مدير. للاستخدام الشخصي اختر User دائما.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">7</div><h4>أنشئ بيئة افتراضية وتجاوز قيد PowerShell</h4></div><p class="desc">ننشئ البيئة، وسنصطدم غالبا بقيد أمني في PowerShell يمنع تشغيل سكربت التفعيل. نحله بأمر واحد.</p><div class="note">إن ظهرت رسالة running scripts is disabled on this system فهذا متوقع تماما، وسطر Set-ExecutionPolicy هو حلها. اضغط Y ثم Enter عند السؤال.</div><div class="code"><div class="bar"><span class="lang">PowerShell</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>mkdir athar-ai
+cd athar-ai
+python -m venv .venv
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+.\.venv\Scripts\Activate.ps1
+python --version
+pip install requests</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"><bdi dir="ltr">Python 3.13.18</bdi></span>
+<span class="ar-line"><bdi dir="ltr">Successfully installed certifi-2026.11.20 charset-normalizer-3.5.3 idna-3.21 requests-2.34.2</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> النطاق CurrentUser يعني أن التغيير يخص حسابك وحدك ولا يمس إعدادات الجهاز. و RemoteSigned يسمح بتشغيل سكربتاتك المحلية ويظل يمنع السكربتات المنزّلة من الإنترنت غير الموقّعة، وهو التوازن الآمن الموصى به.</div><div class="tip">بعد التفعيل سيظهر (.venv) في بداية السطر. وللخروج اكتب deactivate.</div><div class="ex"><span class="tag">تمرين</span><p>لماذا لا ننصح باستخدام Set-ExecutionPolicy Unrestricted؟</p><details><summary>اعرض الحل</summary><div>لأن Unrestricted يسمح بتشغيل أي سكربت بلا استثناء، بما فيه ما ينزل من الإنترنت، فتفقد طبقة حماية حقيقية. أما RemoteSigned فيسمح بسكربتاتك المحلية فقط ويبقي الحماية على القادم من الخارج، وهو كاف تماما لعملنا.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">8</div><h4>أول ملف بايثون، وربط المحرّر بالبيئة</h4></div><p class="desc">نكتب ملفا ونشغّله، ونربط VS Code بالبيئة الافتراضية حتى لا يبحث عن الحزم في المكان الخطأ.</p><div class="note">أنشئ الملف داخل مجلد athar-ai وسمّه hello.py، ثم افتح المجلد كاملا في VS Code بالأمر code . أو من File ثم Open Folder.</div><div class="code"><div class="bar"><span class="lang">Python · hello.py</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>print("مرحبا بك في بايثون")
+print("2 + 3 =", 2 + 3)
+
+الاسم = input("اكتب اسمك: ")
+print(f"أهلا {الاسم}، بيئتك جاهزة")</code></pre></div><div class="out"><div class="lbl">الناتج في الطرفية</div><pre><code><span class="ar-line">مرحبا بك في بايثون</span>
+<span class="ar-line"><bdi dir="ltr">2 + 3 = 5</bdi></span>
+<span class="ar-line">اكتب اسمك: إبراهيم</span>
+<span class="ar-line">أهلا إبراهيم، بيئتك جاهزة</span></code></pre></div><div class="tip">اربط المحرّر بالبيئة: اضغط Ctrl + Shift + P واكتب Python: Select Interpreter ثم اختر المسار الذي يحوي .venv. بدون ذلك ستظهر لك ModuleNotFoundError رغم أنك ثبّت الحزمة.</div><div class="ex"><span class="tag">تمرين</span><p>ثبّتّ مكتبة requests داخل البيئة، ومع ذلك يعطيك VS Code رسالة ModuleNotFoundError عند تشغيل الملف. ما السبب الأرجح؟</p><details><summary>اعرض الحل</summary><div>المحرّر يشغّل مفسّرا غير مفسّر بيئتك. افتح Ctrl + Shift + P واختر Python: Select Interpreter ثم المسار الذي يحوي .venv. وللتأكد، أضف إلى ملفك سطر import sys ثم print(sys.executable) فيطبع لك المفسّر المستخدم فعلا، وقارنه بمسار بيئتك.</div></details></div></div></div>
+  </div>
+</section>
+
+<section><div class="wrap"><div class="sec-head t3"><div class="n">✓</div><div><h2>قائمة التحقق النهائية</h2><p>لا تنتقل إلى اليوم التالي قبل أن تتحقق من الستة كلها</p></div></div><div class="goals"><ol>
+<li>أمر الإصدار يعطي رقما 3.12 فأعلى، ومسار المفسّر لا يحوي <code>WindowsApps</code> ولا يبدأ بـ <code>/usr/bin</code>.</li>
+<li>أمر <code>python -m pip --version</code> يعمل ويعرض مسارا واضحا.</li>
+<li>مجلد المشروع فيه مجلد <code>.venv</code>، وعند تفعيله تظهر <code>(.venv)</code> في بداية سطر الطرفية.</li>
+<li>تثبيت حزمة داخل البيئة ينجح، واستيرادها في بايثون ينجح.</li>
+<li>VS Code مثبّتة فيه إضافة Python من Microsoft، والمفسّر المختار هو مفسّر البيئة.</li>
+<li>ملف <code>hello.py</code> يعمل من زر التشغيل ومن الطرفية، ويطبع العربية سليمة غير مقطّعة.</li>
+</ol></div></div></section><section><div class="wrap"><div class="sec-head t3"><div class="n">!</div><div><h2>الأخطاء الشائعة وحلولها</h2><p>عشرة أخطاء تغطي أغلب ما سيواجهك</p></div></div><table><thead><tr><th>النظام</th><th>الرسالة أو العرَض</th><th>السبب</th><th>الحل</th></tr></thead><tbody><tr><td>ويندوز</td><td><code>'python' is not recognized as an internal or external command</code></td><td>لم تُضَف بايثون إلى PATH عند التثبيت</td><td>أعد تشغيل المثبّت واختر Modify ثم ضع علامة Add Python to environment variables، ثم افتح نافذة جديدة</td></tr><tr><td>ويندوز</td><td>يفتح متجر مايكروسوفت عند كتابة <code>python</code></td><td>اختصار التنفيذ الوهمي الذي يضعه ويندوز</td><td>الإعدادات ثم App execution aliases ثم أطفئ python.exe و python3.exe</td></tr><tr><td>ويندوز</td><td><code>Activate.ps1 cannot be loaded because running scripts is disabled</code></td><td>سياسة تنفيذ السكربتات في PowerShell مقيّدة افتراضيا</td><td><code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code> ثم أعد أمر التفعيل</td></tr><tr><td>ماك</td><td><code>zsh: command not found: python</code></td><td>على الماك الأمر اسمه python3 وليس python خارج البيئة الافتراضية</td><td>استخدم <code>python3</code>، أو فعّل بيئة افتراضية فيصير <code>python</code> متاحا داخلها</td></tr><tr><td>ماك</td><td><code>CERTIFICATE_VERIFY_FAILED</code> عند التنزيل أو pip</td><td>بايثون على الماك لا يُربط بشهادات النظام تلقائيا</td><td>شغّل <code>Install Certificates.command</code> من مجلد Python في Applications</td></tr><tr><td>ماك</td><td><code>xcrun: error: invalid active developer path</code></td><td>أدوات سطر الأوامر غير مثبتة بعد تحديث النظام</td><td><code>xcode-select --install</code> ثم أعد المحاولة بعد انتهاء التثبيت</td></tr><tr><td>الاثنان</td><td><code>ModuleNotFoundError</code> رغم تثبيت الحزمة</td><td>المحرّر يشغّل مفسّرا غير مفسّر البيئة الافتراضية</td><td>Select Interpreter واختر المسار الذي يحوي <code>.venv</code>، وتحقق بـ <code>print(sys.executable)</code></td></tr><tr><td>الاثنان</td><td><code>'pip' is not recognized</code> أو pip لا يعمل</td><td>مجلد Scripts غير مضاف إلى PATH</td><td>استخدم <code>python -m pip</code> دائما، فهي لا تعتمد على PATH إطلاقا</td></tr><tr><td>الاثنان</td><td>اختفت كلمة <code>(.venv)</code> من الطرفية</td><td>التفعيل يخص جلسة الطرفية وينتهي بإغلاقها</td><td>ادخل مجلد المشروع وأعد أمر التفعيل. البيئة وحزمها لم تُفقد</td></tr><tr><td>الاثنان</td><td>التثبيت نجح لكن الطرفية لا تراه</td><td>النافذة المفتوحة تحتفظ بقائمة المسارات القديمة</td><td>أغلق كل نوافذ الطرفية وافتح نافذة جديدة</td></tr></tbody></table></div></section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t3"><div class="n">⟶</div><div><h2>الروابط والمصادر</h2>
+      <p>روابط رسمية مستخدمة في هذا اليوم</p></div></div>
+    <div class="links"><a href="https://www.python.org/downloads/" target="_blank" rel="noopener"><span class="nm">تنزيل Python الرسمي</span><span class="ur">python.org/downloads</span></a><a href="https://code.visualstudio.com/download" target="_blank" rel="noopener"><span class="nm">تنزيل VS Code الرسمي</span><span class="ur">code.visualstudio.com/download</span></a><a href="https://marketplace.visualstudio.com/items?itemName=ms-python.python" target="_blank" rel="noopener"><span class="nm">إضافة Python في VS Code</span><span class="ur">marketplace.visualstudio.com</span></a><a href="https://code.visualstudio.com/docs/python/python-tutorial" target="_blank" rel="noopener"><span class="nm">دليل Python في VS Code</span><span class="ur">code.visualstudio.com/docs/python</span></a><a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener"><span class="nm">توثيق البيئات الافتراضية</span><span class="ur">docs.python.org · venv</span></a><a href="https://colab.research.google.com" target="_blank" rel="noopener"><span class="nm">Google Colab</span><span class="ur">colab.research.google.com</span></a></div>
+  </div>
+</section>
+
+<section><div class="wrap"><div class="selftask"><div class="t">تمرين ذاتي قبل اليوم التالي</div><p>أنشئ مجلدا جديدا باسم test-env وبيئة افتراضية داخله، وثبّت فيه مكتبتين: requests و rich. ثم اكتب ملفا يستوردهما ويطبع إصداريهما. بعدها احذف مجلد .venv كاملا وأعد إنشاءه من الصفر وثبّت الحزمتين مرة أخرى، لتتأكد أنك تستطيع إعادة بناء البيئة وحدك دون الرجوع إلى هذه الصفحة. وأخيرا شغّل الأمر python -m pip freeze واحفظ ناتجه في ملف requirements.txt، فهذا هو الملف الذي ستسلّمه مع أي مشروع لاحقا.</p></div><div class="closing"><h3>ماذا أنجزنا اليوم</h3><p>ثبّتنا محرّك بايثون ومحرّر VS Code على نظامين مختلفين، وتعلمنا أن أكثر مشاكل التثبيت سببها شيئان لا ثالث لهما: مسار PATH على ويندوز، وفتح نافذة طرفية قديمة بعد التثبيت. ثم أنشأنا بيئة افتراضية وفهمنا لماذا هي عادة لا رفاهية، وربطنا المحرّر بها. وأهم ما نخرج به اليوم أن التثبيت ليس ضغطة زر بل سلسلة تحقق، وأن من يتقن قراءة رسالة الخطأ يحل مشكلته وحده.</p><div class="next">التالي: اليوم الثاني: نفتح Google Colab ونكتب أول شيفرة بايثون، ونتعرف على المتغيرات والشروط والحلقات</div></div></div></section>
+
+<footer>
+  <div class="wrap">
+    <div class="tag">مركز أثر للتدريب · من هنا يبدأ الأثر</div>
+    <div>البرنامج التأسيسي في الذكاء الاصطناعي · تهيئة بيئة العمل · اليوم 01 · قبل انطلاق الأسبوع الأول</div>
+  </div>
+</footer>
+<script>(function(){var ts=document.querySelectorAll('[role=tab]');function go(b){ts.forEach(function(t){var on=t===b;t.setAttribute('aria-selected',on);document.getElementById('p-'+t.id.slice(2)).hidden=!on;});}ts.forEach(function(t){t.addEventListener('click',function(){go(t);});});})();</script>
+<script>(function(){var d=function(){return document.querySelectorAll('.ex details')};var was=[];function open_(){was=[];d().forEach(function(x,i){was[i]=x.open;x.open=true;});}function back(){d().forEach(function(x,i){x.open=was[i];});}if(window.matchMedia){var m=window.matchMedia('print');if(m.addEventListener)m.addEventListener('change',function(e){e.matches?open_():back();});}window.addEventListener('beforeprint',open_);window.addEventListener('afterprint',back);})();</script>
+</body>
+</html>

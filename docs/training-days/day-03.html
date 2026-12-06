@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="هياكل البيانات والدوال والملفات: اليوم نتوقف عن كتابة أوامر متفرقة، ونبني برنامجا كاملا يقرأ بيانات ويخرج تقريرا.">
+<title>اليوم 03: من الأوامر إلى البرنامج · البرنامج التأسيسي في الذكاء الاصطناعي</title>
+<style>
+/* ============================================================
+   مركز أثر · البرنامج التأسيسي في الذكاء الاصطناعي
+   ورقة أنماط موحدة لصفحات الأيام التدريبية
+   لا اعتماد على الإنترنت · RTL · تطبع على A4
+   ============================================================ */
+
+:root{
+  /* الهوية */
+  --brand:        #7845B5;   /* البنفسجي */
+  --brand-dark:   #5B3190;
+  --brand-soft:   #F3EDFA;
+  --brand-line:   #E2D4F2;
+  --teal:         #01AAAD;   /* التركوازي */
+  --teal-dark:    #017E80;   /* للنص فوق الأبيض: يحقق التباين */
+  --teal-soft:    #E6F7F7;
+  --teal-line:    #BFE9EA;
+  --warn:         #C97A17;   /* برتقالي محروق · بمساحة ضيقة فقط */
+  --warn-soft:    #FDF3E7;
+  --warn-line:    #F0D9B8;
+
+  /* محايدات */
+  --ink:          #16131C;
+  --ink-2:        #3C3646;
+  --ink-3:        #6B6478;
+  --line:         #E4E1EA;
+  --line-2:       #EFEDF3;
+  --bg:           #FFFFFF;
+  --bg-2:         #FAF9FC;
+
+  /* كتل الشيفرة */
+  --code-bg:      #1E1B26;
+  --code-ink:     #E9E6F0;
+  --code-dim:     #9D96AC;
+  --code-key:     #C9A6F5;
+  --code-str:     #7FD9CE;
+  --code-num:     #F2A9A0;
+  --code-com:     #8A8398;
+
+  --radius:       14px;
+  --radius-sm:    10px;
+  --shadow:       0 1px 2px rgba(22,19,28,.05), 0 8px 24px rgba(22,19,28,.05);
+
+  --font-ar: "IBM Plex Sans Arabic", "IBMPlexSansArabic", "Noto Sans Arabic",
+             "Noto Naskh Arabic", "Segoe UI", "Tahoma", "Geeza Pro", "Arial", sans-serif;
+  --font-la: "IBM Plex Mono", "SFMono-Regular", "Cascadia Mono", "Consolas",
+             "DejaVu Sans Mono", "Liberation Mono", "Menlo", "Courier New", monospace;
+}
+
+*{ box-sizing:border-box; }
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  background:var(--bg-2);
+  color:var(--ink);
+  font-family:var(--font-ar);
+  font-size:16.5px;
+  line-height:1.95;
+  font-feature-settings:"kern" 1;
+  text-rendering:optimizeLegibility;
+}
+
+.wrap{ max-width:980px; margin:0 auto; padding:0 24px; }
+
+/* ---------- الشريط العلوي ---------- */
+.topbar{
+  background:var(--ink);
+  color:#fff;
+  padding:12px 0;
+  position:sticky; top:0; z-index:20;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.topbar .wrap{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14.5px; }
+.brand svg{ width:46px; height:auto; display:block; }
+.topbar .sep{ flex:1 1 auto; }
+.topbar .wk{
+  font-size:13px; color:#D9D4E4; font-weight:600;
+  border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:4px 14px;
+}
+
+/* ---------- الغلاف ---------- */
+.hero{
+  background:
+    radial-gradient(1100px 420px at 88% -40%, rgba(1,170,173,.30), transparent 62%),
+    linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 55%, #3E2066 100%);
+  color:#fff;
+  padding:54px 0 48px;
+}
+.hero .daytag{
+  display:inline-flex; align-items:center; gap:10px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.26);
+  border-radius:999px; padding:7px 18px;
+  font-size:14px; font-weight:600; letter-spacing:.2px;
+  margin-bottom:20px;
+}
+.hero .daytag b{ font-weight:800; }
+.hero h1{
+  margin:0 0 14px;
+  font-size:clamp(30px, 5vw, 44px);
+  line-height:1.4; font-weight:800; letter-spacing:-.4px;
+}
+.hero .sub{
+  margin:0; max-width:760px;
+  font-size:17.5px; line-height:1.9; color:#EDE6F7;
+}
+.hero .meta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+.hero .chip{
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:10px; padding:8px 14px; font-size:13.5px; font-weight:500;
+}
+.hero .chip .dot{
+  width:7px; height:7px; border-radius:50%; background:var(--teal);
+  box-shadow:0 0 0 3px rgba(1,170,173,.25); flex:none;
+}
+
+/* ---------- الأقسام ---------- */
+section{ padding:46px 0 10px; }
+.sec-head{ display:flex; align-items:flex-start; gap:16px; margin-bottom:26px; }
+.sec-head .n{
+  flex:none; width:44px; height:44px; border-radius:12px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:18px;
+}
+.sec-head.t2 .n{ background:var(--teal-dark); }
+.sec-head.t3 .n{ background:var(--ink); }
+.sec-head h2{ margin:0; font-size:25px; font-weight:800; line-height:1.5; }
+.sec-head p{ margin:4px 0 0; color:var(--ink-3); font-size:15px; }
+
+/* ---------- الأهداف ---------- */
+.goals{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:8px 24px 20px; box-shadow:var(--shadow);
+}
+.goals ol{ margin:0; padding:0; list-style:none; counter-reset:g; }
+.goals li{
+  counter-increment:g; position:relative;
+  padding:13px 46px 13px 0; border-bottom:1px solid var(--line-2);
+  font-size:16px;
+}
+.goals li:last-child{ border-bottom:0; }
+.goals li::before{
+  content:counter(g);
+  position:absolute; inset-inline-start:0; top:15px;
+  width:28px; height:28px; border-radius:8px;
+  background:var(--teal-soft); color:var(--teal-dark);
+  border:1px solid var(--teal-line);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800;
+}
+
+/* ---------- بطاقات المفاهيم ---------- */
+.concept{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:22px 24px; margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.concept .ch{ display:flex; align-items:center; gap:13px; margin-bottom:10px; }
+.concept .badge{
+  flex:none; width:34px; height:34px; border-radius:10px;
+  background:var(--brand-soft); color:var(--brand);
+  border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:15px;
+}
+.concept h3{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.concept p{ margin:0; color:var(--ink-2); }
+.example{
+  margin-top:14px; padding:13px 16px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm);
+  font-size:15px; color:#0B4F50;
+}
+
+/* ---------- خطوات التطبيق ---------- */
+.step{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:24px; margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.step-head{ display:flex; align-items:flex-start; gap:14px; margin-bottom:12px; }
+.step-num{
+  flex:none; width:38px; height:38px; border-radius:10px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:16px;
+}
+.step-head h4{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.step .desc{ margin:0 0 16px; color:var(--ink-2); }
+
+/* ---------- الشيفرة ---------- */
+.code{
+  background:var(--code-bg); border-radius:var(--radius-sm);
+  overflow:hidden; margin:16px 0; border:1px solid #2C2836;
+}
+.code .bar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:9px 15px; background:#262231; border-bottom:1px solid #332E40;
+  color:var(--code-dim); font-size:12.5px; font-weight:600;
+}
+.code .bar .lang{ font-family:var(--font-la); letter-spacing:.3px; }
+.code pre{
+  margin:0; padding:17px 18px; overflow-x:auto;
+  direction:ltr; text-align:left; unicode-bidi:isolate;
+}
+.code code{
+  font-family:var(--font-la); font-size:13.6px; line-height:1.85;
+  color:var(--code-ink); white-space:pre; display:block;
+}
+.tok-k{ color:var(--code-key); }
+.tok-s{ color:var(--code-str); }
+.tok-f{ color:var(--code-num); }
+.tok-c{ color:var(--code-com); font-style:italic; }
+/* العربية داخل الشيفرة: عزل اتجاهي حتى لا ينكسر السطر */
+.ar-iso{ unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+.ar-cm{  unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+
+/* ---------- الناتج ---------- */
+.out{
+  background:#F6F5F9; border:1px solid var(--line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm); overflow:hidden; margin:16px 0;
+}
+.out .lbl{
+  padding:8px 15px; background:#EFEDF4; border-bottom:1px solid var(--line);
+  font-size:12.5px; font-weight:700; color:var(--ink-3);
+}
+.out pre{ margin:0; padding:15px 18px; overflow-x:auto; }
+.out code{
+  font-family:var(--font-la); font-size:13.2px; line-height:1.8;
+  color:var(--ink); white-space:pre; display:block;
+}
+/* كل سطر ناتج يأخذ اتجاهه من أول حرف قوي فيه، وأرقامه معزولة LTR
+   حتى لا ينعكس ترتيب الأعداد داخل السطر العربي */
+.out .ar-line{ unicode-bidi:plaintext; display:block; }
+.out bdi{ unicode-bidi:isolate; }
+
+/* ---------- صورة معاينة ---------- */
+.shot{
+  margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm);
+  overflow:hidden; background:#fff;
+}
+.shot img{ display:block; width:100%; height:auto; }
+.shot .cap{
+  padding:8px 15px; font-size:12.5px; color:var(--ink-3);
+  border-top:1px solid var(--line-2); background:var(--bg-2);
+}
+
+/* ---------- خطوات يدوية مرقّمة ---------- */
+.manual{ margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm); overflow:hidden; }
+.mrow{ display:flex; gap:14px; align-items:flex-start; padding:13px 16px; border-bottom:1px solid var(--line-2); background:#fff; }
+.mrow:last-child{ border-bottom:0; }
+.mrow:nth-child(even){ background:var(--bg-2); }
+.mn{ flex:none; width:28px; height:28px; border-radius:8px; background:var(--brand-soft);
+     color:var(--brand); border:1px solid var(--brand-line);
+     display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+.mt b{ display:block; font-weight:700; font-size:15.6px; }
+.mt span{ display:block; color:var(--ink-3); font-size:14.3px; margin-top:1px; }
+
+/* ---------- صناديق التنبيه ---------- */
+.note, .tip, .warn{
+  border-radius:var(--radius-sm); padding:14px 17px; margin:16px 0;
+  font-size:15.3px; line-height:1.85;
+}
+.note{ background:var(--brand-soft); border:1px solid var(--brand-line);
+       border-inline-start:3px solid var(--brand); color:#3A2159; }
+.tip{  background:var(--teal-soft);  border:1px solid var(--teal-line);
+       border-inline-start:3px solid var(--teal-dark); color:#0B4F50; }
+.warn{ background:var(--warn-soft);  border:1px solid var(--warn-line);
+       border-inline-start:3px solid var(--warn); color:#6E420B; }
+.note b, .tip b, .warn b{ font-weight:800; }
+
+/* ---------- التمارين ---------- */
+.ex{
+  margin-top:18px; padding:17px 19px;
+  background:var(--bg-2); border:1px dashed var(--brand-line);
+  border-radius:var(--radius-sm);
+}
+.ex .tag{
+  display:inline-block; background:var(--brand); color:#fff;
+  font-size:12px; font-weight:700; padding:3px 12px;
+  border-radius:999px; margin-bottom:9px;
+}
+.ex p{ margin:0; color:var(--ink-2); }
+.ex details{ margin-top:12px; }
+.ex summary{
+  cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  color:var(--teal-dark); font-weight:700; font-size:14.5px;
+  padding:7px 14px; min-height:34px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-radius:999px; list-style:none; user-select:none;
+}
+.ex summary::-webkit-details-marker{ display:none; }
+.ex summary::before{ content:"◂"; font-size:12px; transition:transform .18s ease; }
+.ex details[open] summary::before{ transform:rotate(-90deg); }
+.ex details > div{
+  margin-top:11px; padding:14px 16px;
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm);
+  color:var(--ink-2); font-size:15.3px;
+}
+
+/* ---------- تبويبات (اليوم الأول) ---------- */
+.tabs{ display:flex; gap:10px; margin:22px 0 0; flex-wrap:wrap; }
+.tabs button{
+  font-family:inherit; font-size:15.5px; font-weight:700;
+  padding:11px 24px; min-height:46px;
+  border-radius:999px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; color:var(--ink-2);
+}
+.tabs button[aria-selected="true"]{
+  background:var(--brand); color:#fff; border-color:var(--brand);
+}
+.tabs button:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.panel[hidden]{ display:none; }
+.os-head{
+  display:flex; align-items:center; gap:12px;
+  margin:26px 0 18px; padding-bottom:14px; border-bottom:2px solid var(--line);
+}
+.os-head .ic{
+  width:40px; height:40px; border-radius:11px; flex:none;
+  background:var(--brand-soft); border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+}
+.os-head .ic svg{ width:22px; height:22px; }
+.os-head h3{ margin:0; font-size:21px; font-weight:800; }
+
+/* ---------- جداول ---------- */
+table{ width:100%; border-collapse:collapse; margin:16px 0; font-size:15px; }
+th, td{ padding:11px 14px; border:1px solid var(--line); text-align:start; vertical-align:top; }
+th{ background:var(--brand-soft); font-weight:700; color:#3A2159; }
+tbody tr:nth-child(even) td{ background:var(--bg-2); }
+td code, p code, li code{
+  font-family:var(--font-la); font-size:13.4px; direction:ltr;
+  unicode-bidi:isolate; display:inline-block;
+  background:#F1EFF6; border:1px solid var(--line);
+  border-radius:6px; padding:1px 7px; color:#3A2159;
+}
+
+/* ---------- الروابط ---------- */
+.links{ display:grid; grid-template-columns:repeat(auto-fit, minmax(265px,1fr)); gap:12px; }
+.links a{
+  display:block; text-decoration:none; padding:15px 17px;
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius-sm); min-height:44px;
+}
+.links a:hover{ border-color:var(--brand); background:var(--brand-soft); }
+.links a:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.links .nm{ display:block; font-weight:700; color:var(--ink); font-size:15.5px; }
+.links .ur{
+  display:block; margin-top:3px; color:var(--teal-dark);
+  font-family:var(--font-la); font-size:12.8px;
+  direction:ltr; unicode-bidi:isolate; text-align:start; word-break:break-all;
+}
+
+/* ---------- الختام ---------- */
+.closing{
+  background:linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+  color:#fff; border-radius:var(--radius); padding:28px 30px; margin-top:8px;
+}
+.closing h3{ margin:0 0 10px; font-size:21px; font-weight:800; }
+.closing p{ margin:0; color:#EDE6F7; }
+.closing .next{
+  margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.22);
+  font-size:15px; font-weight:600;
+}
+.selftask{
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius); padding:22px 24px; margin:22px 0;
+}
+.selftask .t{ font-weight:800; font-size:17.5px; margin-bottom:8px; color:#0B4F50; }
+.selftask p{ margin:0; color:#124E4F; }
+
+/* ---------- التذييل ---------- */
+footer{
+  margin-top:50px; padding:26px 0;
+  background:var(--ink); color:#C9C3D6; font-size:13.5px; text-align:center;
+}
+footer .tag{ color:#fff; font-weight:700; margin-bottom:4px; }
+
+/* ---------- حالة المسودة ---------- */
+.draft{
+  background:var(--warn-soft); border:1px solid var(--warn-line);
+  border-inline-start:4px solid var(--warn);
+  border-radius:var(--radius); padding:18px 22px; margin:24px 0 0;
+}
+.draft .t{ font-weight:800; color:#6E420B; margin-bottom:6px; font-size:16.5px; }
+.draft p{ margin:0; color:#6E420B; font-size:15.3px; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+
+@media (max-width:640px){
+  body{ font-size:16px; }
+  .wrap{ padding:0 16px; }
+  .hero{ padding:38px 0 34px; }
+  .step, .concept{ padding:18px 16px; }
+}
+
+/* ============================================================
+   الطباعة على A4
+   ============================================================ */
+@media print{
+  @page{ size:A4; margin:16mm 14mm; }
+  html, body{ background:#fff !important; color:#000 !important; font-size:10.6pt; line-height:1.7; }
+  .topbar{ display:none !important; }
+  .wrap{ max-width:none; padding:0; }
+  section{ padding:14pt 0 0; }
+
+  .hero{
+    background:#fff !important; color:#000 !important;
+    padding:0 0 10pt; border-bottom:2pt solid var(--brand);
+    margin-bottom:6pt;
+  }
+  .hero h1{ font-size:21pt; }
+  .hero .sub{ color:#333 !important; font-size:11pt; }
+  .hero .daytag{ background:#fff !important; border:1pt solid var(--brand) !important; color:var(--brand) !important; }
+  .hero .chip{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+
+  .concept, .step, .goals, .selftask, .ex, .note, .tip, .warn, .out, .shot, .links a, .manual, table{
+    box-shadow:none !important; break-inside:avoid; page-break-inside:avoid;
+  }
+  .step, .concept{ border:1pt solid #CCC !important; }
+  .sec-head{ break-after:avoid; page-break-after:avoid; }
+  h1, h2, h3, h4{ break-after:avoid; page-break-after:avoid; }
+
+  .code{ border:1pt solid #AAA !important; background:#FAFAFA !important; }
+  .code .bar{ background:#F0F0F0 !important; color:#444 !important; border-bottom:1pt solid #DDD !important; }
+  .code code{ color:#111 !important; font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+  .tok-k{ color:#5B3190 !important; font-weight:700; }
+  .tok-s{ color:#017E80 !important; }
+  .tok-f{ color:#8A3B2F !important; }
+  .tok-c{ color:#666 !important; }
+  .out code{ font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+
+  /* الحلول تُفتح كلها في النسخة المطبوعة */
+  .ex details{ display:block; }
+  .ex details > div{ display:block !important; }
+  .ex summary{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+  .ex summary::before{ content:"الحل: "; }
+
+  .closing{ background:#fff !important; color:#000 !important; border:2pt solid var(--brand); }
+  .closing p, .closing .next{ color:#333 !important; }
+  footer{ background:#fff !important; color:#555 !important; border-top:1pt solid #CCC; }
+  .shot img{ max-height:95mm; object-fit:contain; }
+  a{ color:#000 !important; text-decoration:none; }
+  .links .ur{ color:#444 !important; }
+  .panel[hidden]{ display:block !important; }   /* التبويبان معا عند الطباعة */
+  .tabs{ display:none !important; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 242.186 102.814" role="img" aria-label="مركز أثر" fill="none"><title>مركز أثر</title><path d="M192.007 94.192L192.007 76.592L-0.003 35.672L-0.003 102.812L18.007 102.812L18.007 57.782Z M233.337 102.812L215.327 102.812L215.327 34.862L233.337 34.862Z M146.957 25.752L137.867 34.842L121.227 18.202L104.577 34.842L95.487 25.752L121.227 0.002Z M242.187 9.422L235.747 2.992L223.967 14.772L212.187 2.992L205.747 9.422L223.967 27.662Z" fill="currentColor"/></svg><span>البرنامج التأسيسي في الذكاء الاصطناعي</span></div>
+    <div class="sep"></div>
+    <div class="wk">الأسبوع الأول: برمجة Python وعلوم البيانات</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="daytag"><b>اليوم 03</b> · الاثنين 7 سبتمبر 2026م</div>
+    <h1>من الأوامر إلى البرنامج</h1>
+    <p class="sub">هياكل البيانات والدوال والملفات: اليوم نتوقف عن كتابة أوامر متفرقة، ونبني برنامجا كاملا يقرأ بيانات ويخرج تقريرا.</p>
+    <div class="meta"><div class="chip"><span class="dot"></span>المدة: ساعتان مع استراحة عشر دقائق</div><div class="chip"><span class="dot"></span>التوقيت: 5:00 مساءً إلى 7:00 مساءً</div><div class="chip"><span class="dot"></span>المنصة: افتراضيا عبر Zoom</div><div class="chip"><span class="dot"></span>الأداة: Google Colab</div></div>
+  </div>
+</div>
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">◆</div><div><h2>أهداف اليوم</h2>
+      <p>ما يُفترض أن يقدر عليه المتدرب بنهاية هذه الجلسة</p></div></div>
+    <div class="goals"><ol><li>أن يختار المتدرب الهيكل المناسب لبياناته: قائمة أم قاموس أم مجموعة.</li><li>أن يمر على البيانات بحلقة ويبني منها قائمة جديدة بشرط.</li><li>أن يحوّل كودا مكررا إلى دالة لها مدخلات ومخرجات، ويفرّق بين print و return.</li><li>أن يحمي برنامجه من الانهيار بـ try و except عند بيانات ناقصة أو تالفة.</li><li>أن يقرأ ملف CSV ويكتبه، ويتعامل مع كون كل ما يُقرأ منه نصا لا رقما.</li><li>أن يبني برنامجا كاملا يقرأ ملفا ويخرج تقريرا، مقسّما إلى دوال.</li></ol></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">١</div><div><h2>الجزء النظري</h2>
+      <p>المفاهيم الأساسية التي يقوم عليها التطبيق العملي</p></div></div>
+    <div class="concept"><div class="ch"><div class="badge">1</div><h3>لماذا لا تكفي المتغيرات المفردة؟</h3></div><p>أمس خزّنا قيمة واحدة في متغير واحد. لكن لو عندك درجات ثلاثين متدربا، هل تكتب ثلاثين متغيرا؟ هنا تظهر هياكل البيانات: وعاء واحد يحمل قيما كثيرة ويعطيك طريقة للمرور عليها كلها بسطر واحد.</p><div class="example">بدل: d1 = 85 و d2 = 90 و d3 = 78 ... نكتب: درجات = [85, 90, 78]</div></div><div class="concept"><div class="ch"><div class="badge">2</div><h3>القائمة: ترتيب ورقم</h3></div><p>القائمة (list) تحفظ القيم بالترتيب، وتصل لأي قيمة برقم موقعها. الترقيم يبدأ من صفر لا من واحد، وهذه أكثر نقطة يغلط فيها المبتدئ. القائمة قابلة للتعديل: تضيف وتحذف وتغيّر بعد الإنشاء.</p><div class="example">أسماء = ['أحمد', 'سارة', 'خالد'] ثم أسماء[0] تعطي أحمد، و أسماء[-1] تعطي خالد</div></div><div class="concept"><div class="ch"><div class="badge">3</div><h3>القاموس: اسم بدل رقم</h3></div><p>في القائمة تسأل: ما القيمة في الموقع 2؟ وفي القاموس (dict) تسأل: ما قيمة المفتاح اسم؟ القاموس يربط مفتاحا بقيمة، وهو الشكل الذي تأتي به أغلب بيانات العالم الحقيقي، ومنها ملفات JSON التي ترجعها واجهات الذكاء الاصطناعي.</p><div class="example">متدرب = {'الاسم': 'سارة', 'الدرجة': 92} ثم متدرب['الدرجة'] تعطي 92</div></div><div class="concept"><div class="ch"><div class="badge">4</div><h3>المجموعة: لا تكرار</h3></div><p>المجموعة (set) تشبه القائمة لكنها ترفض التكرار تلقائيا ولا تحفظ ترتيبا. استخدامها الأشهر: استخراج القيم الفريدة من بيانات فيها تكرار، وهذه خطوة تنظيف نحتاجها كثيرا في علوم البيانات.</p><div class="example">set(['رياض','جدة','رياض']) تعطي {'رياض','جدة'}</div></div><div class="concept"><div class="ch"><div class="badge">5</div><h3>الدالة: اكتب مرة، استخدم دائما</h3></div><p>الدالة قطعة كود لها اسم، تأخذ مدخلات وترجع مخرجات. فائدتها ليست الاختصار فقط، بل أن التعديل يصير في مكان واحد. لو كتبت معادلة النسبة المئوية في عشرة أماكن ثم تغيرت، ستصلح عشر مرات وتنسى واحدة.</p><div class="example">def نسبة(درجة, النهاية): return درجة / النهاية * 100</div></div><div class="concept"><div class="ch"><div class="badge">6</div><h3>الفرق بين print و return</h3></div><p>هذا أشهر التباس عند المبتدئ. print تعرض شيئا على الشاشة وتنتهي القصة. return ترجع قيمة تستطيع تخزينها في متغير واستخدامها في حساب آخر. الدالة التي تطبع ولا ترجع لا تصلح للبناء عليها.</p><div class="example">x = نسبة(45, 50) تعمل فقط إذا كانت الدالة تستخدم return</div></div><div class="concept"><div class="ch"><div class="badge">7</div><h3>معالجة الأخطاء: البرنامج لا ينهار</h3></div><p>في العالم الحقيقي الملف قد يكون ناقصا، والمستخدم قد يكتب حرفا مكان رقم. try و except تجعل برنامجك يتوقع المشكلة ويتعامل معها بدل أن يتوقف. هذا هو الفرق بين سكربت تجريبي ونظام يعتمد عليه الناس.</p><div class="example">جرّب التحويل، وإذا فشل اطبع رسالة واضحة واستمر</div></div><div class="concept"><div class="ch"><div class="badge">8</div><h3>الملف والمكتبة: نفس الفكرة</h3></div><p>عندما تحفظ دوالك في ملف باسم tools.py ثم تكتب import tools، فأنت صنعت مكتبة. هذا بالضبط ما هي numpy و pandas: ملفات فيها دوال كتبها أناس قبلك. pip install يعني نزّل هذه الملفات إلى جهازي.</p><div class="example">import math هو استيراد مكتبة جاهزة، و import tools استيراد مكتبتك أنت</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t2"><div class="n">٢</div><div><h2>الجزء العملي</h2>
+      <p>خطوات متدرجة، ومع كل خطوة تمرين وحله مخفي</p></div></div>
+    <div class="step"><div class="step-head"><div class="step-num">1</div><h4>القائمة: أول هيكل بيانات</h4></div><p class="desc">ننشئ قائمة بدرجات خمسة متدربين، ونصل إلى عناصرها بالموقع. انتبه أن أول عنصر رقمه صفر.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># القائمة تُكتب بين قوسين مربعين، والعناصر بينها فاصلة</span>
+درجات = [<span class="tok-f">85</span>, <span class="tok-f">92</span>, <span class="tok-f">78</span>, <span class="tok-f">95</span>, <span class="tok-f">64</span>]
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"القائمة كاملة:"</span>, درجات)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد العناصر:"</span>, <span class="tok-k">len</span>(درجات))   <span class="tok-c ar-cm"># len تعطي الطول</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"أول درجة:"</span>, درجات[<span class="tok-f">0</span>])        <span class="tok-c ar-cm"># الترقيم يبدأ من صفر</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"آخر درجة:"</span>, درجات[-<span class="tok-f">1</span>])       <span class="tok-c ar-cm"># السالب يعد من النهاية</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الدرجة الثالثة:"</span>, درجات[<span class="tok-f">2</span>])  <span class="tok-c ar-cm"># الموقع 2 هو العنصر الثالث</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">القائمة كاملة<bdi dir="ltr">: [85, 92, 78, 95, 64]</bdi></span>
+<span class="ar-line">عدد العناصر<bdi dir="ltr">: 5</bdi></span>
+<span class="ar-line">أول درجة<bdi dir="ltr">: 85</bdi></span>
+<span class="ar-line">آخر درجة<bdi dir="ltr">: 64</bdi></span>
+<span class="ar-line">الدرجة الثالثة<bdi dir="ltr">: 78</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> درجات[0] هو العنصر الأول وليس درجات[1]. ودرجات[-1] اختصار مفيد جدا للوصول إلى الأخير دون معرفة الطول.</div><div class="ex"><span class="tag">تمرين</span><p>أضف إلى الكود سطرا يطبع الدرجة الرابعة في القائمة. ما الرقم الذي تكتبه داخل القوسين؟</p><details><summary>اعرض الحل</summary><div>print(درجات[3]) والناتج 95. السبب أن الترقيم يبدأ من صفر، فالعنصر الرابع رقم موقعه ثلاثة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">2</div><h4>تعديل القائمة وأخذ شريحة منها</h4></div><p class="desc">القائمة قابلة للتعديل بعد إنشائها: نضيف ونحذف ونغيّر. والشريحة تعطينا جزءا من القائمة بسطر واحد.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>درجات = [<span class="tok-f">85</span>, <span class="tok-f">92</span>, <span class="tok-f">78</span>, <span class="tok-f">95</span>, <span class="tok-f">64</span>]
+
+درجات.append(<span class="tok-f">70</span>)        <span class="tok-c ar-cm"># إضافة في النهاية</span>
+درجات[<span class="tok-f">2</span>] = <span class="tok-f">80</span>           <span class="tok-c ar-cm"># تعديل قيمة موجودة</span>
+درجات.remove(<span class="tok-f">64</span>)        <span class="tok-c ar-cm"># حذف أول ظهور للقيمة 64</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"بعد التعديل:"</span>, درجات)
+
+<span class="tok-c ar-cm"># الشريحة: [من : إلى] والنهاية غير مشمولة</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"أول ثلاث درجات:"</span>, درجات[<span class="tok-f">0</span>:<span class="tok-f">3</span>])
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"من الثالثة للنهاية:"</span>, درجات[<span class="tok-f">2</span>:])
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"أعلى درجة:"</span>, <span class="tok-k">max</span>(درجات), <span class="tok-s ar-iso">"| أدنى درجة:"</span>, <span class="tok-k">min</span>(درجات))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"المجموع:"</span>, <span class="tok-k">sum</span>(درجات), <span class="tok-s ar-iso">"| المتوسط:"</span>, <span class="tok-k">sum</span>(درجات) / <span class="tok-k">len</span>(درجات))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">بعد التعديل<bdi dir="ltr">: [85, 92, 80, 95, 70]</bdi></span>
+<span class="ar-line">أول ثلاث درجات<bdi dir="ltr">: [85, 92, 80]</bdi></span>
+<span class="ar-line">من الثالثة للنهاية<bdi dir="ltr">: [80, 95, 70]</bdi></span>
+<span class="ar-line">أعلى درجة<bdi dir="ltr">: 95 |</bdi> أدنى درجة<bdi dir="ltr">: 70</bdi></span>
+<span class="ar-line">المجموع<bdi dir="ltr">: 422 |</bdi> المتوسط<bdi dir="ltr">: 84.4</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> في الشريحة [0:3] الرقم الثاني غير مشمول، فتحصل على المواقع 0 و1 و2 فقط. القاعدة: الطرف الأيسر داخل والطرف الأيمن خارج.</div><div class="ex"><span class="tag">تمرين</span><p>اطبع آخر عنصرين من القائمة باستخدام الشريحة فقط دون استخدام len.</p><details><summary>اعرض الحل</summary><div>print(درجات[-2:]) والناتج [95, 70]. الشريحة تقبل الأرقام السالبة أيضا.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">3</div><h4>حلقة for: نمر على كل عنصر</h4></div><p class="desc">بدل أن نكتب print خمس مرات، نكتب حلقة واحدة تمر على كل عنصر وتنفذ نفس العمل.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>درجات = [<span class="tok-f">85</span>, <span class="tok-f">92</span>, <span class="tok-f">80</span>, <span class="tok-f">95</span>, <span class="tok-f">70</span>]
+أسماء  = [<span class="tok-s ar-iso">"أحمد"</span>, <span class="tok-s ar-iso">"سارة"</span>, <span class="tok-s ar-iso">"خالد"</span>, <span class="tok-s ar-iso">"نورة"</span>, <span class="tok-s ar-iso">"فهد"</span>]
+
+<span class="tok-c ar-cm"># المرور على عنصرين معا بالتوازي باستخدام zip</span>
+<span class="tok-k">for</span> اسم, درجة <span class="tok-k">in</span> <span class="tok-k">zip</span>(أسماء, درجات):
+    حالة = <span class="tok-s ar-iso">"ناجح"</span> <span class="tok-k">if</span> درجة &gt;= <span class="tok-f">75</span> <span class="tok-k">else</span> <span class="tok-s ar-iso">"يحتاج متابعة"</span>
+    <span class="tok-k">print</span>(f"{اسم}: {درجة} ({حالة})")
+
+<span class="tok-k">print</span>(<span class="tok-s">"-"</span> * <span class="tok-f">30</span>)
+
+<span class="tok-c ar-cm"># enumerate تعطينا رقم الترتيب مع العنصر</span>
+<span class="tok-k">for</span> i, اسم <span class="tok-k">in</span> <span class="tok-k">enumerate</span>(أسماء, start=<span class="tok-f">1</span>):
+    <span class="tok-k">print</span>(i, اسم)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">أحمد<bdi dir="ltr">: 85 (</bdi>ناجح)</span>
+<span class="ar-line">سارة<bdi dir="ltr">: 92 (</bdi>ناجح)</span>
+<span class="ar-line">خالد<bdi dir="ltr">: 80 (</bdi>ناجح)</span>
+<span class="ar-line">نورة<bdi dir="ltr">: 95 (</bdi>ناجح)</span>
+<span class="ar-line">فهد<bdi dir="ltr">: 70 (</bdi>يحتاج متابعة)</span>
+<span class="ar-line">------------------------------</span>
+<span class="ar-line"><bdi dir="ltr">1</bdi> أحمد</span>
+<span class="ar-line"><bdi dir="ltr">2</bdi> سارة</span>
+<span class="ar-line"><bdi dir="ltr">3</bdi> خالد</span>
+<span class="ar-line"><bdi dir="ltr">4</bdi> نورة</span>
+<span class="ar-line"><bdi dir="ltr">5</bdi> فهد</span></code></pre></div><div class="note"><b>لاحظ:</b> zip تربط قائمتين عنصرا بعنصر، و enumerate تعطيك الرقم والعنصر معا. الاثنتان تغنيانك عن إدارة عداد يدوي.</div><div class="ex"><span class="tag">تمرين</span><p>عدّل الحلقة لتطبع أسماء الناجحين فقط، دون طباعة كلمة ناجح.</p><details><summary>اعرض الحل</summary><div>for اسم, درجة in zip(أسماء, درجات):\n if درجة &gt;= 75:\n print(اسم)\nوالناتج: أحمد، سارة، خالد، نورة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">4</div><h4>اختصار بناء القوائم</h4></div><p class="desc">طريقة بايثون المختصرة لبناء قائمة جديدة من قائمة قديمة في سطر واحد. تُسمى List Comprehension.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>درجات = [<span class="tok-f">85</span>, <span class="tok-f">92</span>, <span class="tok-f">80</span>, <span class="tok-f">95</span>, <span class="tok-f">70</span>]
+
+<span class="tok-c ar-cm"># الطريقة الطويلة</span>
+مرتفعة = []
+<span class="tok-k">for</span> د <span class="tok-k">in</span> درجات:
+    <span class="tok-k">if</span> د &gt;= <span class="tok-f">85</span>:
+        مرتفعة.append(د)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الطريقة الطويلة:"</span>, مرتفعة)
+
+<span class="tok-c ar-cm"># نفس النتيجة في سطر واحد</span>
+مرتفعة2 = [د <span class="tok-k">for</span> د <span class="tok-k">in</span> درجات <span class="tok-k">if</span> د &gt;= <span class="tok-f">85</span>]
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الطريقة المختصرة:"</span>, مرتفعة2)
+
+<span class="tok-c ar-cm"># يمكن أن نحسب أثناء البناء</span>
+نسب = [<span class="tok-k">round</span>(د / <span class="tok-f">100</span> * <span class="tok-f">5</span>, <span class="tok-f">2</span>) <span class="tok-k">for</span> د <span class="tok-k">in</span> درجات]   <span class="tok-c ar-cm"># تحويل من 100 إلى 5</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"من خمسة:"</span>, نسب)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">الطريقة الطويلة<bdi dir="ltr">: [85, 92, 95]</bdi></span>
+<span class="ar-line">الطريقة المختصرة<bdi dir="ltr">: [85, 92, 95]</bdi></span>
+<span class="ar-line">من خمسة<bdi dir="ltr">: [4.25, 4.6, 4.0, 4.75, 3.5]</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> الاختصار يُقرأ: خذ كل د من درجات، بشرط أن تكون 85 فأكثر، وضعها في القائمة الجديدة. نفس الترتيب الذي تقوله بلسانك.</div><div class="ex"><span class="tag">تمرين</span><p>ابن قائمة فيها أطوال الأسماء في قائمة أسماء السابقة، باستخدام الاختصار.</p><details><summary>اعرض الحل</summary><div>أطوال = [len(ا) for ا in أسماء] والناتج [4, 4, 4, 4, 3] لأن الأسماء أحمد وسارة وخالد ونورة من أربعة حروف وفهد من ثلاثة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">5</div><h4>القاموس: نصل بالاسم لا بالرقم</h4></div><p class="desc">القاموس يربط مفتاحا بقيمة. هذا شكل البيانات الذي ترجعه أغلب واجهات الذكاء الاصطناعي.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>متدرب = {
+    <span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"سارة"</span>,
+    <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"الرياض"</span>,
+    <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">92</span>,
+    <span class="tok-s ar-iso">"حضر"</span>: <span class="tok-k">True</span>
+}
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"القاموس:"</span>, متدرب)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الاسم:"</span>, متدرب[<span class="tok-s ar-iso">"الاسم"</span>])
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"المفاتيح:"</span>, <span class="tok-k">list</span>(متدرب.keys()))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"القيم:"</span>, <span class="tok-k">list</span>(متدرب.values()))
+
+متدرب[<span class="tok-s ar-iso">"الدرجة"</span>] = <span class="tok-f">95</span>          <span class="tok-c ar-cm"># تعديل قيمة</span>
+متدرب[<span class="tok-s ar-iso">"المستوى"</span>] = <span class="tok-s ar-iso">"متقدم"</span>    <span class="tok-c ar-cm"># إضافة مفتاح جديد</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"بعد التعديل:"</span>, متدرب)
+
+<span class="tok-c ar-cm"># get تتجنب الانهيار لو المفتاح غير موجود</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الجوال:"</span>, متدرب.get(<span class="tok-s ar-iso">"الجوال"</span>, <span class="tok-s ar-iso">"غير مسجل"</span>))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">القاموس: {'الاسم': 'سارة', 'المدينة': 'الرياض', 'الدرجة<bdi dir="ltr">': 92, '</bdi>حضر': True}</span>
+<span class="ar-line">الاسم: سارة</span>
+<span class="ar-line">المفاتيح<bdi dir="ltr">: ['</bdi>الاسم', 'المدينة', 'الدرجة', 'حضر<bdi dir="ltr">']</bdi></span>
+<span class="ar-line">القيم<bdi dir="ltr">: ['</bdi>سارة', 'الرياض<bdi dir="ltr">', 92, True]</bdi></span>
+<span class="ar-line">بعد التعديل: {'الاسم': 'سارة', 'المدينة': 'الرياض', 'الدرجة<bdi dir="ltr">': 95, '</bdi>حضر': True, 'المستوى': 'متقدم'}</span>
+<span class="ar-line">الجوال: غير مسجل</span></code></pre></div><div class="note"><b>لاحظ:</b> متدرب['الجوال'] ترمي خطأ إذا كان المفتاح غير موجود، بينما .get ترجع قيمة بديلة بهدوء. استخدم get كلما كنت غير متأكد من وجود المفتاح.</div><div class="ex"><span class="tag">تمرين</span><p>أضف مفتاحا اسمه الغياب قيمته 2، ثم اطبع عدد المفاتيح في القاموس.</p><details><summary>اعرض الحل</summary><div>متدرب['الغياب'] = 2 ثم print(len(متدرب)) والناتج 6 لأن القاموس صار فيه الاسم والمدينة والدرجة وحضر والمستوى والغياب.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">6</div><h4>قائمة من القواميس: شكل البيانات الحقيقي</h4></div><p class="desc">البيانات الحقيقية غالبا قائمة من القواميس: كل عنصر سجل كامل. نمر عليها ونبني تقريرا.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>متدربون = [
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"أحمد"</span>, <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"الرياض"</span>, <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">85</span>},
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"سارة"</span>, <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"جدة"</span>,    <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">92</span>},
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"خالد"</span>, <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"الرياض"</span>, <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">78</span>},
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"نورة"</span>, <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"الدمام"</span>, <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">95</span>},
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"فهد"</span>,  <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"جدة"</span>,    <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">64</span>},
+]
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد السجلات:"</span>, <span class="tok-k">len</span>(متدربون))
+
+<span class="tok-k">for</span> م <span class="tok-k">in</span> متدربون:
+    <span class="tok-k">print</span>(f"{م[<span class="tok-s ar-iso">'الاسم'</span>]:&lt;6} | {م[<span class="tok-s ar-iso">'المدينة'</span>]:&lt;7} | {م[<span class="tok-s ar-iso">'الدرجة'</span>]}")
+
+<span class="tok-c ar-cm"># نجمع الدرجات ونحسب المتوسط</span>
+كل_الدرجات = [م[<span class="tok-s ar-iso">"الدرجة"</span>] <span class="tok-k">for</span> م <span class="tok-k">in</span> متدربون]
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"المتوسط:"</span>, <span class="tok-k">round</span>(<span class="tok-k">sum</span>(كل_الدرجات) / <span class="tok-k">len</span>(كل_الدرجات), <span class="tok-f">2</span>))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">عدد السجلات<bdi dir="ltr">: 5</bdi></span>
+<span class="ar-line">أحمد   | الرياض  <bdi dir="ltr">| 85</bdi></span>
+<span class="ar-line">سارة   | جدة     <bdi dir="ltr">| 92</bdi></span>
+<span class="ar-line">خالد   | الرياض  <bdi dir="ltr">| 78</bdi></span>
+<span class="ar-line">نورة   | الدمام  <bdi dir="ltr">| 95</bdi></span>
+<span class="ar-line">فهد    | جدة     <bdi dir="ltr">| 64</bdi></span>
+<span class="ar-line">المتوسط<bdi dir="ltr">: 82.8</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> هذا هو الشكل الذي ستتحول منه البيانات إلى جدول Pandas غدا بسطر واحد. تعوّد عليه من اليوم.</div><div class="ex"><span class="tag">تمرين</span><p>اطبع اسم صاحب أعلى درجة فقط، دون ترتيب القائمة يدويا.</p><details><summary>اعرض الحل</summary><div>الأعلى = max(متدربون, key=lambda م: م['الدرجة']) ثم print(الأعلى['الاسم']) والناتج نورة. الدالة max تقبل مفتاح مقارنة تحدد أي حقل نقارن به.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">7</div><h4>المجموعة: نتخلص من التكرار</h4></div><p class="desc">خطوة تنظيف أساسية: استخراج القيم الفريدة، وعدّ تكرار كل قيمة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>مدن = [<span class="tok-s ar-iso">"الرياض"</span>, <span class="tok-s ar-iso">"جدة"</span>, <span class="tok-s ar-iso">"الرياض"</span>, <span class="tok-s ar-iso">"الدمام"</span>, <span class="tok-s ar-iso">"جدة"</span>, <span class="tok-s ar-iso">"الرياض"</span>]
+
+فريدة = <span class="tok-k">set</span>(مدن)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"المدن الفريدة:"</span>, فريدة)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عددها:"</span>, <span class="tok-k">len</span>(فريدة))
+
+<span class="tok-c ar-cm"># العدّ اليدوي باستخدام قاموس</span>
+عداد = {}
+<span class="tok-k">for</span> م <span class="tok-k">in</span> مدن:
+    عداد[م] = عداد.get(م, <span class="tok-f">0</span>) + <span class="tok-f">1</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"التكرار:"</span>, عداد)
+
+<span class="tok-c ar-cm"># نفس العمل بسطر واحد بمكتبة مدمجة في بايثون</span>
+<span class="tok-k">from</span> collections <span class="tok-k">import</span> Counter
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"بـ Counter:"</span>, Counter(مدن))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الأكثر تكرارا:"</span>, Counter(مدن).most_common(<span class="tok-f">1</span>))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">المدن الفريدة: {'الرياض', 'جدة', 'الدمام'}</span>
+<span class="ar-line">عددها<bdi dir="ltr">: 3</bdi></span>
+<span class="ar-line">التكرار: {'الرياض<bdi dir="ltr">': 3, '</bdi>جدة<bdi dir="ltr">': 2, '</bdi>الدمام<bdi dir="ltr">': 1}</bdi></span>
+<span class="ar-line">بـ Counter: Counter({'الرياض<bdi dir="ltr">': 3, '</bdi>جدة<bdi dir="ltr">': 2, '</bdi>الدمام<bdi dir="ltr">': 1})</bdi></span>
+<span class="ar-line">الأكثر تكرارا<bdi dir="ltr">: [('</bdi>الرياض<bdi dir="ltr">', 3)]</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> خدعة عداد[م] = عداد.get(م, 0) + 1 هي الطريقة الكلاسيكية للعد: إن لم يكن المفتاح موجودا اعتبره صفرا ثم زد واحدا.</div><div class="ex"><span class="tag">تمرين</span><p>اطبع عدد المدن التي تكررت أكثر من مرة واحدة.</p><details><summary>اعرض الحل</summary><div>print(len([م for م, ع in Counter(مدن).items() if ع &gt; 1])) والناتج 2 لأن الرياض وجدة تكررتا، والدمام ظهرت مرة واحدة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">8</div><h4>الدالة: اكتب مرة واستخدم دائما</h4></div><p class="desc">نحوّل حساب التقدير إلى دالة لها اسم ومدخل ومخرج، فنستخدمها في أي مكان.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">def</span> تقدير(درجة):
+    <span class="tok-s ar-iso">"""ترجع التقدير النصي المقابل للدرجة من 100"""</span>
+    <span class="tok-k">if</span> درجة &gt;= <span class="tok-f">90</span>:
+        <span class="tok-k">return</span> <span class="tok-s ar-iso">"ممتاز"</span>
+    <span class="tok-k">elif</span> درجة &gt;= <span class="tok-f">80</span>:
+        <span class="tok-k">return</span> <span class="tok-s ar-iso">"جيد جدا"</span>
+    <span class="tok-k">elif</span> درجة &gt;= <span class="tok-f">70</span>:
+        <span class="tok-k">return</span> <span class="tok-s ar-iso">"جيد"</span>
+    <span class="tok-k">else</span>:
+        <span class="tok-k">return</span> <span class="tok-s ar-iso">"يحتاج متابعة"</span>
+
+<span class="tok-c ar-cm"># نستخدمها الآن على كل متدرب</span>
+<span class="tok-k">for</span> اسم, د <span class="tok-k">in</span> [(<span class="tok-s ar-iso">"أحمد"</span>, <span class="tok-f">85</span>), (<span class="tok-s ar-iso">"سارة"</span>, <span class="tok-f">92</span>), (<span class="tok-s ar-iso">"فهد"</span>, <span class="tok-f">64</span>)]:
+    <span class="tok-k">print</span>(f"{اسم}: {د} -&gt; {تقدير(د)}")
+
+<span class="tok-c ar-cm"># والأهم: نستطيع تخزين الناتج في متغير</span>
+نتيجة = تقدير(<span class="tok-f">95</span>)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"نوع الناتج:"</span>, <span class="tok-k">type</span>(نتيجة), <span class="tok-s ar-iso">"| القيمة:"</span>, نتيجة)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">أحمد<bdi dir="ltr">: 85 -&gt;</bdi> جيد جدا</span>
+<span class="ar-line">سارة<bdi dir="ltr">: 92 -&gt;</bdi> ممتاز</span>
+<span class="ar-line">فهد<bdi dir="ltr">: 64 -&gt;</bdi> يحتاج متابعة</span>
+<span class="ar-line">نوع الناتج: &lt;class 'str'&gt; | القيمة: ممتاز</span></code></pre></div><div class="note"><b>لاحظ:</b> return ترجع قيمة نخزنها ونبني عليها، بعكس print التي تعرض وتنتهي. لو استبدلت return بـ print لصار نتيجة تساوي None.</div><div class="ex"><span class="tag">تمرين</span><p>اكتب دالة اسمها نسبة تأخذ درجة ونهاية عظمى وترجع النسبة المئوية مقرّبة لمنزلتين.</p><details><summary>اعرض الحل</summary><div>def نسبة(درجة, النهاية):\n return round(درجة / النهاية * 100, 2)\nوعند استدعاء نسبة(45, 50) يكون الناتج 90.0.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">9</div><h4>معاملات افتراضية: دالة مرنة</h4></div><p class="desc">نعطي المعامل قيمة افتراضية، فيصير اختياريا. هذا ما يجعل مكتبات مثل YOLO تعمل بسطر واحد رغم عشرات الخيارات.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># نستخدم دالة تقدير التي كتبناها في التطبيق السابق</span>
+<span class="tok-k">def</span> تقرير(اسم, درجة, النهاية=<span class="tok-f">100</span>, يظهر_التقدير=<span class="tok-k">True</span>):
+    نسبة = <span class="tok-k">round</span>(درجة / النهاية * <span class="tok-f">100</span>, <span class="tok-f">1</span>)
+    نص = f"{اسم}: {درجة}/{النهاية} = {نسبة}%"
+    <span class="tok-k">if</span> يظهر_التقدير:
+        نص += f" ({تقدير(نسبة)})"
+    <span class="tok-k">return</span> نص
+
+<span class="tok-k">print</span>(تقرير(<span class="tok-s ar-iso">"أحمد"</span>, <span class="tok-f">85</span>))                     <span class="tok-c ar-cm"># استخدمنا الافتراضي 100</span>
+<span class="tok-k">print</span>(تقرير(<span class="tok-s ar-iso">"سارة"</span>, <span class="tok-f">45</span>, <span class="tok-f">50</span>))                   <span class="tok-c ar-cm"># غيّرنا النهاية إلى 50</span>
+<span class="tok-k">print</span>(تقرير(<span class="tok-s ar-iso">"خالد"</span>, <span class="tok-f">30</span>, <span class="tok-f">50</span>, يظهر_التقدير=<span class="tok-k">False</span>))  <span class="tok-c ar-cm"># ألغينا التقدير بالاسم</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">أحمد<bdi dir="ltr">: 85/100 = 85.0% (</bdi>جيد جدا)</span>
+<span class="ar-line">سارة<bdi dir="ltr">: 45/50 = 90.0% (</bdi>ممتاز)</span>
+<span class="ar-line">خالد<bdi dir="ltr">: 30/50 = 60.0%</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> المعاملات ذات القيم الافتراضية تأتي دائما بعد المعاملات الإجبارية. ويمكن تمرير القيمة بالاسم فلا يهم ترتيبها.</div><div class="ex"><span class="tag">تمرين</span><p>استدعِ الدالة لطالب اسمه نورة درجته 19 من 20 مع إظهار التقدير.</p><details><summary>اعرض الحل</summary><div>print(تقرير('نورة', 19, 20)) والناتج: نورة: 19/20 = 95.0% (ممتاز). لم نحتج كتابة يظهر_التقدير لأن قيمتها الافتراضية True.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">10</div><h4>معالجة الأخطاء: البرنامج لا ينهار</h4></div><p class="desc">في البيانات الحقيقية تجد قيما ناقصة أو نصا مكان رقم. try و except تجعل البرنامج يكمل بدل أن يتوقف.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>قيم = [<span class="tok-s">"85"</span>, <span class="tok-s">"92"</span>, <span class="tok-s ar-iso">"ناقص"</span>, <span class="tok-s">"95"</span>, <span class="tok-s">""</span>, <span class="tok-s">"64"</span>]
+
+صالحة = []
+مرفوضة = []
+
+<span class="tok-k">for</span> ق <span class="tok-k">in</span> قيم:
+    <span class="tok-k">try</span>:
+        صالحة.append(<span class="tok-k">int</span>(ق))      <span class="tok-c ar-cm"># محاولة التحويل إلى رقم</span>
+    <span class="tok-k">except</span> ValueError:
+        مرفوضة.append(ق)          <span class="tok-c ar-cm"># ما فشل يُسجّل ولا يوقف البرنامج</span>
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"القيم الصالحة:"</span>, صالحة)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"القيم المرفوضة:"</span>, مرفوضة)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"نسبة الصلاحية:"</span>, <span class="tok-k">round</span>(<span class="tok-k">len</span>(صالحة) / <span class="tok-k">len</span>(قيم) * <span class="tok-f">100</span>, <span class="tok-f">1</span>), <span class="tok-s">"%"</span>)
+
+<span class="tok-c ar-cm"># ماذا لو لم نستخدم try؟ جرّب هذا السطر وشوف الفرق</span>
+<span class="tok-c ar-cm"># print(int("ناقص"))</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">القيم الصالحة<bdi dir="ltr">: [85, 92, 95, 64]</bdi></span>
+<span class="ar-line">القيم المرفوضة<bdi dir="ltr">: ['</bdi>ناقص<bdi dir="ltr">', '']</bdi></span>
+<span class="ar-line">نسبة الصلاحية<bdi dir="ltr">: 66.7 %</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> ValueError هو نوع الخطأ الذي يظهر عند فشل التحويل. تحديد نوع الخطأ أفضل من except المجردة، لأن الأخيرة تخفي أخطاء لم تتوقعها.</div><div class="ex"><span class="tag">تمرين</span><p>أضف طباعة لمتوسط القيم الصالحة فقط، مع حماية من القسمة على صفر.</p><details><summary>اعرض الحل</summary><div>if صالحة:\n print(round(sum(صالحة) / len(صالحة), 2))\nelse:\n print('لا توجد قيم صالحة')\nوالناتج 84.0 وهو متوسط 85 و92 و95 و64.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">11</div><h4>الملفات: نكتب ونقرأ</h4></div><p class="desc">حتى الآن كل شيء يختفي عند إغلاق الدفتر. الملف يجعل البيانات تبقى.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># الكتابة: w تنشئ الملف أو تمسح محتواه</span>
+<span class="tok-k">with</span> <span class="tok-k">open</span>(<span class="tok-s ar-iso">"ملاحظات.txt"</span>, <span class="tok-s">"w"</span>, encoding=<span class="tok-s">"utf-8"</span>) <span class="tok-k">as</span> f:
+    f.write(<span class="tok-s ar-iso">"اليوم الثاني من الأسبوع الأول\n"</span>)
+    f.write(<span class="tok-s ar-iso">"تعلمنا القوائم والقواميس والدوال\n"</span>)
+    f.write(<span class="tok-s ar-iso">"والملفات\n"</span>)
+
+<span class="tok-c ar-cm"># القراءة: r تقرأ ما كُتب</span>
+<span class="tok-k">with</span> <span class="tok-k">open</span>(<span class="tok-s ar-iso">"ملاحظات.txt"</span>, <span class="tok-s">"r"</span>, encoding=<span class="tok-s">"utf-8"</span>) <span class="tok-k">as</span> f:
+    محتوى = f.read()
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"المحتوى كاملا:"</span>)
+<span class="tok-k">print</span>(محتوى)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد الأسطر:"</span>, <span class="tok-k">len</span>(محتوى.strip().split(<span class="tok-s">"\n"</span>)))
+
+<span class="tok-c ar-cm"># الإضافة: a تضيف في النهاية دون مسح</span>
+<span class="tok-k">with</span> <span class="tok-k">open</span>(<span class="tok-s ar-iso">"ملاحظات.txt"</span>, <span class="tok-s">"a"</span>, encoding=<span class="tok-s">"utf-8"</span>) <span class="tok-k">as</span> f:
+    f.write(<span class="tok-s ar-iso">"سطر أضيف لاحقا\n"</span>)
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"بعد الإضافة:"</span>, <span class="tok-k">len</span>(<span class="tok-k">open</span>(<span class="tok-s ar-iso">"ملاحظات.txt"</span>, encoding=<span class="tok-s">"utf-8"</span>).readlines()), <span class="tok-s ar-iso">"أسطر"</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">المحتوى كاملا:</span>
+<span class="ar-line">اليوم الثاني من الأسبوع الأول</span>
+<span class="ar-line">تعلمنا القوائم والقواميس والدوال</span>
+<span class="ar-line">والملفات</span>
+<span class="ar-line"></span>
+<span class="ar-line">عدد الأسطر<bdi dir="ltr">: 3</bdi></span>
+<span class="ar-line">بعد الإضافة<bdi dir="ltr">: 4</bdi> أسطر</span></code></pre></div><div class="note"><b>لاحظ:</b> encoding='utf-8' ضرورية مع العربية، وبدونها قد تظهر رموز غريبة. و with تغلق الملف تلقائيا حتى لو حدث خطأ.</div><div class="ex"><span class="tag">تمرين</span><p>اكتب ملفا جديدا اسمه أسماء.txt فيه كل اسم من قائمة أسماء في سطر مستقل.</p><details><summary>اعرض الحل</summary><div>with open('أسماء.txt', 'w', encoding='utf-8') as f:\n for ا in أسماء:\n f.write(ا + '\\n')\nويمكن اختصارها بـ f.write('\\n'.join(أسماء)).</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">12</div><h4>ملف CSV: أول بيانات حقيقية</h4></div><p class="desc">CSV هو أشهر صيغة لتبادل الجداول. ننشئ ملفا ثم نقرأه سجلا سجلا.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">import</span> csv
+
+متدربون = [
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"أحمد"</span>, <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"الرياض"</span>, <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">85</span>},
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"سارة"</span>, <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"جدة"</span>,    <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">92</span>},
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"خالد"</span>, <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"الرياض"</span>, <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">78</span>},
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"نورة"</span>, <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"الدمام"</span>, <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">95</span>},
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"فهد"</span>,  <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"جدة"</span>,    <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">64</span>},
+]
+
+<span class="tok-c ar-cm"># الكتابة: DictWriter يكتب قائمة القواميس مباشرة</span>
+<span class="tok-k">with</span> <span class="tok-k">open</span>(<span class="tok-s ar-iso">"متدربون.csv"</span>, <span class="tok-s">"w"</span>, encoding=<span class="tok-s">"utf-8-sig"</span>, newline=<span class="tok-s">""</span>) <span class="tok-k">as</span> f:
+    w = csv.DictWriter(f, fieldnames=[<span class="tok-s ar-iso">"الاسم"</span>, <span class="tok-s ar-iso">"المدينة"</span>, <span class="tok-s ar-iso">"الدرجة"</span>])
+    w.writeheader()
+    w.writerows(متدربون)
+
+<span class="tok-c ar-cm"># القراءة: DictReader يرجع كل سطر كقاموس</span>
+<span class="tok-k">with</span> <span class="tok-k">open</span>(<span class="tok-s ar-iso">"متدربون.csv"</span>, <span class="tok-s">"r"</span>, encoding=<span class="tok-s">"utf-8-sig"</span>) <span class="tok-k">as</span> f:
+    مقروء = <span class="tok-k">list</span>(csv.DictReader(f))
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد السجلات المقروءة:"</span>, <span class="tok-k">len</span>(مقروء))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"أول سجل:"</span>, مقروء[<span class="tok-f">0</span>])
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"نوع الدرجة بعد القراءة:"</span>, <span class="tok-k">type</span>(مقروء[<span class="tok-f">0</span>][<span class="tok-s ar-iso">"الدرجة"</span>]))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">عدد السجلات المقروءة<bdi dir="ltr">: 5</bdi></span>
+<span class="ar-line">أول سجل: {'الاسم': 'أحمد', 'المدينة': 'الرياض', 'الدرجة<bdi dir="ltr">': '85'}</bdi></span>
+<span class="ar-line">نوع الدرجة بعد القراءة: &lt;class 'str'&gt;</span></code></pre></div><div class="note"><b>لاحظ:</b> انتبه للسطر الأخير: كل ما يُقرأ من CSV يأتي نصا لا رقما، حتى لو كتبته رقما. هذا سبب أول خطأ في أغلب مشاريع البيانات.</div><div class="ex"><span class="tag">تمرين</span><p>احسب متوسط الدرجات من الملف المقروء. ما الخطوة الإضافية التي يجب فعلها؟</p><details><summary>اعرض الحل</summary><div>لازم نحوّل النص إلى رقم أولا: د = [int(س['الدرجة']) for س in مقروء] ثم print(sum(د)/len(د)) والناتج 82.8. بدون int سيحدث خطأ لأن بايثون لا يجمع نصوصا بهذه الطريقة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">13</div><h4>مكتبة خارجية: pip install</h4></div><p class="desc">نثبّت مكتبة من الإنترنت ونستخدمها. هذه نفس الخطوة التي سنثبت بها OpenCV وYOLO الأسبوع القادم.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>!pip install -q tabulate
+
+<span class="tok-k">from</span> tabulate <span class="tok-k">import</span> tabulate
+
+متدربون = [
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"أحمد"</span>, <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"الرياض"</span>, <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">85</span>},
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"سارة"</span>, <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"جدة"</span>,    <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">92</span>},
+    {<span class="tok-s ar-iso">"الاسم"</span>: <span class="tok-s ar-iso">"نورة"</span>, <span class="tok-s ar-iso">"المدينة"</span>: <span class="tok-s ar-iso">"الدمام"</span>, <span class="tok-s ar-iso">"الدرجة"</span>: <span class="tok-f">95</span>},
+]
+
+جدول = [[م[<span class="tok-s ar-iso">"الاسم"</span>], م[<span class="tok-s ar-iso">"المدينة"</span>], م[<span class="tok-s ar-iso">"الدرجة"</span>]] <span class="tok-k">for</span> م <span class="tok-k">in</span> متدربون]
+<span class="tok-k">print</span>(tabulate(جدول, headers=[<span class="tok-s ar-iso">"الاسم"</span>, <span class="tok-s ar-iso">"المدينة"</span>, <span class="tok-s ar-iso">"الدرجة"</span>], tablefmt=<span class="tok-s">"grid"</span>))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">+---------+-----------+----------+</span>
+<span class="ar-line">| الاسم   | المدينة   |   الدرجة |</span>
+<span class="ar-line">+=========+===========+==========+</span>
+<span class="ar-line">| أحمد    | الرياض    <bdi dir="ltr">|       85 |</bdi></span>
+<span class="ar-line">+---------+-----------+----------+</span>
+<span class="ar-line">| سارة    | جدة       <bdi dir="ltr">|       92 |</bdi></span>
+<span class="ar-line">+---------+-----------+----------+</span>
+<span class="ar-line">| نورة    | الدمام    <bdi dir="ltr">|       95 |</bdi></span>
+<span class="ar-line">+---------+-----------+----------+</span></code></pre></div><div class="note"><b>لاحظ:</b> علامة التعجب قبل pip تعني نفّذ هذا كأمر نظام لا ككود بايثون. والعلامة -q تختصر رسائل التثبيت.</div><div class="ex"><span class="tag">تمرين</span><p>غيّر شكل الجدول إلى simple ولاحظ الفرق. ما المعامل الذي تعدّله؟</p><details><summary>اعرض الحل</summary><div>tablefmt='simple' وينتج جدولا بخطوط أفقية فقط دون إطار كامل، وهو أنسب للطباعة في تقرير نصي.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">14</div><h4>مكتبتنا الخاصة: نكتب ملف py ونستورده</h4></div><p class="desc">نحفظ دوالنا في ملف مستقل ثم نستوردها. هذه هي حقيقة أي مكتبة: ملف فيه دوال.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># نكتب ملف بايثون من داخل الدفتر</span>
+كود = <span class="tok-s ar-iso">'''
+def تقدير(درجة):
+    if درجة &gt;= 90: return "ممتاز"
+    if درجة &gt;= 80: return "جيد جدا"
+    if درجة &gt;= 70: return "جيد"
+    return "يحتاج متابعة"
+
+def نسبة(درجة, النهاية=100):
+    return round(درجة / النهاية * 100, 1)
+'''</span>
+
+<span class="tok-k">with</span> <span class="tok-k">open</span>(<span class="tok-s ar-iso">"أدواتي.py"</span>, <span class="tok-s">"w"</span>, encoding=<span class="tok-s">"utf-8"</span>) <span class="tok-k">as</span> f:
+    f.write(كود)
+
+<span class="tok-c ar-cm"># الآن نستوردها كأي مكتبة</span>
+<span class="tok-k">import</span> أدواتي
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"التقدير:"</span>, أدواتي.تقدير(<span class="tok-f">88</span>))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"النسبة:"</span>, أدواتي.نسبة(<span class="tok-f">45</span>, <span class="tok-f">50</span>))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الدوال المتاحة:"</span>, [د <span class="tok-k">for</span> د <span class="tok-k">in</span> dir(أدواتي) <span class="tok-k">if</span> <span class="tok-k">not</span> د.startswith(<span class="tok-s">"_"</span>)])
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">التقدير: جيد جدا</span>
+<span class="ar-line">النسبة<bdi dir="ltr">: 90.0</bdi></span>
+<span class="ar-line">الدوال المتاحة<bdi dir="ltr">: ['</bdi>تقدير', 'نسبة<bdi dir="ltr">']</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> import أدواتي يبحث عن ملف أدواتي.py في نفس المجلد. هذا حرفيا ما يحدث عند import numpy، فقط أن ملفاتها في مكان التثبيت.</div><div class="ex"><span class="tag">تمرين</span><p>أضف إلى الملف دالة اسمها ناجح ترجع True إذا كانت الدرجة 75 فأكثر، ثم استوردها واستخدمها.</p><details><summary>اعرض الحل</summary><div>أضف داخل النص: def ناجح(درجة): return درجة &gt;= 75\nثم أعد كتابة الملف واستخدم importlib.reload(أدواتي) لأن بايثون يحفظ نسخة الاستيراد الأولى في الذاكرة ولا يعيد قراءتها تلقائيا.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">15</div><h4>المشروع المصغر: تقرير كامل من ملف</h4></div><p class="desc">نجمع كل ما تعلمناه اليوم في برنامج واحد: يقرأ CSV، ينظّف، يحسب، ويصدّر تقريرا.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">import</span> csv
+<span class="tok-k">from</span> collections <span class="tok-k">import</span> Counter
+
+<span class="tok-k">def</span> حمّل(مسار):
+    <span class="tok-s ar-iso">"""يقرأ CSV ويحوّل الدرجة إلى رقم مع تجاهل السجلات التالفة"""</span>
+    سجلات, تالف = [], <span class="tok-f">0</span>
+    <span class="tok-k">with</span> <span class="tok-k">open</span>(مسار, encoding=<span class="tok-s">"utf-8-sig"</span>) <span class="tok-k">as</span> f:
+        <span class="tok-k">for</span> س <span class="tok-k">in</span> csv.DictReader(f):
+            <span class="tok-k">try</span>:
+                س[<span class="tok-s ar-iso">"الدرجة"</span>] = <span class="tok-k">int</span>(س[<span class="tok-s ar-iso">"الدرجة"</span>])
+                سجلات.append(س)
+            <span class="tok-k">except</span> (ValueError, KeyError):
+                تالف += <span class="tok-f">1</span>
+    <span class="tok-k">return</span> سجلات, تالف
+
+<span class="tok-k">def</span> لخّص(سجلات):
+    درجات = [س[<span class="tok-s ar-iso">"الدرجة"</span>] <span class="tok-k">for</span> س <span class="tok-k">in</span> سجلات]
+    <span class="tok-k">return</span> {
+        <span class="tok-s ar-iso">"العدد"</span>: <span class="tok-k">len</span>(سجلات),
+        <span class="tok-s ar-iso">"المتوسط"</span>: <span class="tok-k">round</span>(<span class="tok-k">sum</span>(درجات) / <span class="tok-k">len</span>(درجات), <span class="tok-f">2</span>),
+        <span class="tok-s ar-iso">"الأعلى"</span>: <span class="tok-k">max</span>(سجلات, key=<span class="tok-k">lambda</span> س: س[<span class="tok-s ar-iso">"الدرجة"</span>])[<span class="tok-s ar-iso">"الاسم"</span>],
+        <span class="tok-s ar-iso">"الناجحون"</span>: <span class="tok-k">sum</span>(<span class="tok-f">1</span> <span class="tok-k">for</span> د <span class="tok-k">in</span> درجات <span class="tok-k">if</span> د &gt;= <span class="tok-f">75</span>),
+        <span class="tok-s ar-iso">"المدن"</span>: <span class="tok-k">dict</span>(Counter(س[<span class="tok-s ar-iso">"المدينة"</span>] <span class="tok-k">for</span> س <span class="tok-k">in</span> سجلات)),
+    }
+
+سجلات, تالف = حمّل(<span class="tok-s ar-iso">"متدربون.csv"</span>)
+تقرير = لخّص(سجلات)
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"سجلات تالفة:"</span>, تالف)
+<span class="tok-k">for</span> مفتاح, قيمة <span class="tok-k">in</span> تقرير.items():
+    <span class="tok-k">print</span>(f"{مفتاح}: {قيمة}")
+
+<span class="tok-k">with</span> <span class="tok-k">open</span>(<span class="tok-s ar-iso">"التقرير.txt"</span>, <span class="tok-s">"w"</span>, encoding=<span class="tok-s">"utf-8"</span>) <span class="tok-k">as</span> f:
+    <span class="tok-k">for</span> مفتاح, قيمة <span class="tok-k">in</span> تقرير.items():
+        f.write(f"{مفتاح}: {قيمة}\n")
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"\nتم حفظ التقرير في التقرير.txt"</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">سجلات تالفة<bdi dir="ltr">: 0</bdi></span>
+<span class="ar-line">العدد<bdi dir="ltr">: 5</bdi></span>
+<span class="ar-line">المتوسط<bdi dir="ltr">: 82.8</bdi></span>
+<span class="ar-line">الأعلى: نورة</span>
+<span class="ar-line">الناجحون<bdi dir="ltr">: 4</bdi></span>
+<span class="ar-line">المدن: {'الرياض<bdi dir="ltr">': 2, '</bdi>جدة<bdi dir="ltr">': 2, '</bdi>الدمام<bdi dir="ltr">': 1}</bdi></span>
+<span class="ar-line"></span>
+<span class="ar-line">تم حفظ التقرير في التقرير.txt</span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ البنية: دالة تحمّل، ودالة تلخّص، وكود يربط بينهما. هذا التقسيم هو ما يحوّل سكربتا إلى برنامج قابل للصيانة.</div><div class="ex"><span class="tag">تمرين</span><p>أضف إلى التقرير مفتاحا اسمه نسبة_النجاح يحسب نسبة الناجحين المئوية.</p><details><summary>اعرض الحل</summary><div>داخل القاموس المرجَع أضف: 'نسبة_النجاح': round(sum(1 for د in درجات if د &gt;= 75) / len(درجات) * 100, 1)\nوالناتج 80.0 لأن أربعة من خمسة حصلوا على 75 فأكثر.</div></details></div></div>
+  </div>
+</section>
+
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t3"><div class="n">⟶</div><div><h2>الروابط والمصادر</h2>
+      <p>روابط رسمية مستخدمة في هذا اليوم</p></div></div>
+    <div class="links"><a href="https://colab.research.google.com" target="_blank" rel="noopener"><span class="nm">Google Colab</span><span class="ur">colab.research.google.com</span></a><a href="https://docs.python.org/3/tutorial/datastructures.html" target="_blank" rel="noopener"><span class="nm">توثيق بايثون العربي</span><span class="ur">docs.python.org/3/tutorial</span></a><a href="https://pypi.org/project/tabulate/" target="_blank" rel="noopener"><span class="nm">مكتبة tabulate</span><span class="ur">pypi.org/project/tabulate</span></a></div>
+  </div>
+</section>
+
+<section><div class="wrap"><div class="selftask"><div class="t">تمرين ذاتي قبل اليوم الثالث</div><p>أنشئ ملف CSV فيه عشرة منتجات بأعمدة: الاسم والفئة والسعر والكمية. ثم اكتب برنامجا يقرأه ويطبع: إجمالي قيمة المخزون، وأغلى منتج، وعدد المنتجات في كل فئة. استخدم دالتين على الأقل، وضع التحويل إلى رقم داخل try. احفظ الناتج في ملف نصي.</p></div><div class="closing"><h3>ماذا أنجزنا اليوم</h3><p>بدأنا بقائمة بسيطة وانتهينا ببرنامج يقرأ ملفا ويصدّر تقريرا. تعلمنا أن القائمة للترتيب والقاموس للمعنى والمجموعة للتفرد، وأن الدالة تجعل التعديل في مكان واحد، وأن المكتبة ليست إلا ملف دوال كتبه غيرنا. وأهم ملاحظة عملية اليوم: كل ما يُقرأ من ملف يصل نصا، والتحويل مسؤوليتك أنت.</p><div class="next">التالي: اليوم الثالث: نترك الحلقات اليدوية ونفتح NumPy وPandas، فنعمل على آلاف السجلات بسطر واحد ونرسم أول رسم بياني</div></div></div></section>
+
+<footer>
+  <div class="wrap">
+    <div class="tag">مركز أثر للتدريب · من هنا يبدأ الأثر</div>
+    <div>البرنامج التأسيسي في الذكاء الاصطناعي · الأسبوع الأول: برمجة Python وعلوم البيانات · اليوم 03 · الاثنين 7 سبتمبر 2026م</div>
+  </div>
+</footer>
+
+<script>(function(){var d=function(){return document.querySelectorAll('.ex details')};var was=[];function open_(){was=[];d().forEach(function(x,i){was[i]=x.open;x.open=true;});}function back(){d().forEach(function(x,i){x.open=was[i];});}if(window.matchMedia){var m=window.matchMedia('print');if(m.addEventListener)m.addEventListener('change',function(e){e.matches?open_():back();});}window.addEventListener('beforeprint',open_);window.addEventListener('afterprint',back);})();</script>
+</body>
+</html>

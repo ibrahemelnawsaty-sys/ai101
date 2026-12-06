@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="نبني وكيلا كاملا بأدواته وحلقته وحدوده وصلاحياته، ثم نستبدل قواعده بنموذج لغوي، وننتقل إلى تخطيط المشروع الختامي.">
+<title>اليوم 13: من نموذج يجيب إلى وكيل ينفّذ · البرنامج التأسيسي في الذكاء الاصطناعي</title>
+<style>
+/* ============================================================
+   مركز أثر · البرنامج التأسيسي في الذكاء الاصطناعي
+   ورقة أنماط موحدة لصفحات الأيام التدريبية
+   لا اعتماد على الإنترنت · RTL · تطبع على A4
+   ============================================================ */
+
+:root{
+  /* الهوية */
+  --brand:        #7845B5;   /* البنفسجي */
+  --brand-dark:   #5B3190;
+  --brand-soft:   #F3EDFA;
+  --brand-line:   #E2D4F2;
+  --teal:         #01AAAD;   /* التركوازي */
+  --teal-dark:    #017E80;   /* للنص فوق الأبيض: يحقق التباين */
+  --teal-soft:    #E6F7F7;
+  --teal-line:    #BFE9EA;
+  --warn:         #C97A17;   /* برتقالي محروق · بمساحة ضيقة فقط */
+  --warn-soft:    #FDF3E7;
+  --warn-line:    #F0D9B8;
+
+  /* محايدات */
+  --ink:          #16131C;
+  --ink-2:        #3C3646;
+  --ink-3:        #6B6478;
+  --line:         #E4E1EA;
+  --line-2:       #EFEDF3;
+  --bg:           #FFFFFF;
+  --bg-2:         #FAF9FC;
+
+  /* كتل الشيفرة */
+  --code-bg:      #1E1B26;
+  --code-ink:     #E9E6F0;
+  --code-dim:     #9D96AC;
+  --code-key:     #C9A6F5;
+  --code-str:     #7FD9CE;
+  --code-num:     #F2A9A0;
+  --code-com:     #8A8398;
+
+  --radius:       14px;
+  --radius-sm:    10px;
+  --shadow:       0 1px 2px rgba(22,19,28,.05), 0 8px 24px rgba(22,19,28,.05);
+
+  --font-ar: "IBM Plex Sans Arabic", "IBMPlexSansArabic", "Noto Sans Arabic",
+             "Noto Naskh Arabic", "Segoe UI", "Tahoma", "Geeza Pro", "Arial", sans-serif;
+  --font-la: "IBM Plex Mono", "SFMono-Regular", "Cascadia Mono", "Consolas",
+             "DejaVu Sans Mono", "Liberation Mono", "Menlo", "Courier New", monospace;
+}
+
+*{ box-sizing:border-box; }
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  background:var(--bg-2);
+  color:var(--ink);
+  font-family:var(--font-ar);
+  font-size:16.5px;
+  line-height:1.95;
+  font-feature-settings:"kern" 1;
+  text-rendering:optimizeLegibility;
+}
+
+.wrap{ max-width:980px; margin:0 auto; padding:0 24px; }
+
+/* ---------- الشريط العلوي ---------- */
+.topbar{
+  background:var(--ink);
+  color:#fff;
+  padding:12px 0;
+  position:sticky; top:0; z-index:20;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.topbar .wrap{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14.5px; }
+.brand svg{ width:46px; height:auto; display:block; }
+.topbar .sep{ flex:1 1 auto; }
+.topbar .wk{
+  font-size:13px; color:#D9D4E4; font-weight:600;
+  border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:4px 14px;
+}
+
+/* ---------- الغلاف ---------- */
+.hero{
+  background:
+    radial-gradient(1100px 420px at 88% -40%, rgba(1,170,173,.30), transparent 62%),
+    linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 55%, #3E2066 100%);
+  color:#fff;
+  padding:54px 0 48px;
+}
+.hero .daytag{
+  display:inline-flex; align-items:center; gap:10px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.26);
+  border-radius:999px; padding:7px 18px;
+  font-size:14px; font-weight:600; letter-spacing:.2px;
+  margin-bottom:20px;
+}
+.hero .daytag b{ font-weight:800; }
+.hero h1{
+  margin:0 0 14px;
+  font-size:clamp(30px, 5vw, 44px);
+  line-height:1.4; font-weight:800; letter-spacing:-.4px;
+}
+.hero .sub{
+  margin:0; max-width:760px;
+  font-size:17.5px; line-height:1.9; color:#EDE6F7;
+}
+.hero .meta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+.hero .chip{
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:10px; padding:8px 14px; font-size:13.5px; font-weight:500;
+}
+.hero .chip .dot{
+  width:7px; height:7px; border-radius:50%; background:var(--teal);
+  box-shadow:0 0 0 3px rgba(1,170,173,.25); flex:none;
+}
+
+/* ---------- الأقسام ---------- */
+section{ padding:46px 0 10px; }
+.sec-head{ display:flex; align-items:flex-start; gap:16px; margin-bottom:26px; }
+.sec-head .n{
+  flex:none; width:44px; height:44px; border-radius:12px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:18px;
+}
+.sec-head.t2 .n{ background:var(--teal-dark); }
+.sec-head.t3 .n{ background:var(--ink); }
+.sec-head h2{ margin:0; font-size:25px; font-weight:800; line-height:1.5; }
+.sec-head p{ margin:4px 0 0; color:var(--ink-3); font-size:15px; }
+
+/* ---------- الأهداف ---------- */
+.goals{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:8px 24px 20px; box-shadow:var(--shadow);
+}
+.goals ol{ margin:0; padding:0; list-style:none; counter-reset:g; }
+.goals li{
+  counter-increment:g; position:relative;
+  padding:13px 46px 13px 0; border-bottom:1px solid var(--line-2);
+  font-size:16px;
+}
+.goals li:last-child{ border-bottom:0; }
+.goals li::before{
+  content:counter(g);
+  position:absolute; inset-inline-start:0; top:15px;
+  width:28px; height:28px; border-radius:8px;
+  background:var(--teal-soft); color:var(--teal-dark);
+  border:1px solid var(--teal-line);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800;
+}
+
+/* ---------- بطاقات المفاهيم ---------- */
+.concept{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:22px 24px; margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.concept .ch{ display:flex; align-items:center; gap:13px; margin-bottom:10px; }
+.concept .badge{
+  flex:none; width:34px; height:34px; border-radius:10px;
+  background:var(--brand-soft); color:var(--brand);
+  border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:15px;
+}
+.concept h3{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.concept p{ margin:0; color:var(--ink-2); }
+.example{
+  margin-top:14px; padding:13px 16px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm);
+  font-size:15px; color:#0B4F50;
+}
+
+/* ---------- خطوات التطبيق ---------- */
+.step{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:24px; margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.step-head{ display:flex; align-items:flex-start; gap:14px; margin-bottom:12px; }
+.step-num{
+  flex:none; width:38px; height:38px; border-radius:10px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:16px;
+}
+.step-head h4{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.step .desc{ margin:0 0 16px; color:var(--ink-2); }
+
+/* ---------- الشيفرة ---------- */
+.code{
+  background:var(--code-bg); border-radius:var(--radius-sm);
+  overflow:hidden; margin:16px 0; border:1px solid #2C2836;
+}
+.code .bar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:9px 15px; background:#262231; border-bottom:1px solid #332E40;
+  color:var(--code-dim); font-size:12.5px; font-weight:600;
+}
+.code .bar .lang{ font-family:var(--font-la); letter-spacing:.3px; }
+.code pre{
+  margin:0; padding:17px 18px; overflow-x:auto;
+  direction:ltr; text-align:left; unicode-bidi:isolate;
+}
+.code code{
+  font-family:var(--font-la); font-size:13.6px; line-height:1.85;
+  color:var(--code-ink); white-space:pre; display:block;
+}
+.tok-k{ color:var(--code-key); }
+.tok-s{ color:var(--code-str); }
+.tok-f{ color:var(--code-num); }
+.tok-c{ color:var(--code-com); font-style:italic; }
+/* العربية داخل الشيفرة: عزل اتجاهي حتى لا ينكسر السطر */
+.ar-iso{ unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+.ar-cm{  unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+
+/* ---------- الناتج ---------- */
+.out{
+  background:#F6F5F9; border:1px solid var(--line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm); overflow:hidden; margin:16px 0;
+}
+.out .lbl{
+  padding:8px 15px; background:#EFEDF4; border-bottom:1px solid var(--line);
+  font-size:12.5px; font-weight:700; color:var(--ink-3);
+}
+.out pre{ margin:0; padding:15px 18px; overflow-x:auto; }
+.out code{
+  font-family:var(--font-la); font-size:13.2px; line-height:1.8;
+  color:var(--ink); white-space:pre; display:block;
+}
+/* كل سطر ناتج يأخذ اتجاهه من أول حرف قوي فيه، وأرقامه معزولة LTR
+   حتى لا ينعكس ترتيب الأعداد داخل السطر العربي */
+.out .ar-line{ unicode-bidi:plaintext; display:block; }
+.out bdi{ unicode-bidi:isolate; }
+
+/* ---------- صورة معاينة ---------- */
+.shot{
+  margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm);
+  overflow:hidden; background:#fff;
+}
+.shot img{ display:block; width:100%; height:auto; }
+.shot .cap{
+  padding:8px 15px; font-size:12.5px; color:var(--ink-3);
+  border-top:1px solid var(--line-2); background:var(--bg-2);
+}
+
+/* ---------- خطوات يدوية مرقّمة ---------- */
+.manual{ margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm); overflow:hidden; }
+.mrow{ display:flex; gap:14px; align-items:flex-start; padding:13px 16px; border-bottom:1px solid var(--line-2); background:#fff; }
+.mrow:last-child{ border-bottom:0; }
+.mrow:nth-child(even){ background:var(--bg-2); }
+.mn{ flex:none; width:28px; height:28px; border-radius:8px; background:var(--brand-soft);
+     color:var(--brand); border:1px solid var(--brand-line);
+     display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+.mt b{ display:block; font-weight:700; font-size:15.6px; }
+.mt span{ display:block; color:var(--ink-3); font-size:14.3px; margin-top:1px; }
+
+/* ---------- صناديق التنبيه ---------- */
+.note, .tip, .warn{
+  border-radius:var(--radius-sm); padding:14px 17px; margin:16px 0;
+  font-size:15.3px; line-height:1.85;
+}
+.note{ background:var(--brand-soft); border:1px solid var(--brand-line);
+       border-inline-start:3px solid var(--brand); color:#3A2159; }
+.tip{  background:var(--teal-soft);  border:1px solid var(--teal-line);
+       border-inline-start:3px solid var(--teal-dark); color:#0B4F50; }
+.warn{ background:var(--warn-soft);  border:1px solid var(--warn-line);
+       border-inline-start:3px solid var(--warn); color:#6E420B; }
+.note b, .tip b, .warn b{ font-weight:800; }
+
+/* ---------- التمارين ---------- */
+.ex{
+  margin-top:18px; padding:17px 19px;
+  background:var(--bg-2); border:1px dashed var(--brand-line);
+  border-radius:var(--radius-sm);
+}
+.ex .tag{
+  display:inline-block; background:var(--brand); color:#fff;
+  font-size:12px; font-weight:700; padding:3px 12px;
+  border-radius:999px; margin-bottom:9px;
+}
+.ex p{ margin:0; color:var(--ink-2); }
+.ex details{ margin-top:12px; }
+.ex summary{
+  cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  color:var(--teal-dark); font-weight:700; font-size:14.5px;
+  padding:7px 14px; min-height:34px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-radius:999px; list-style:none; user-select:none;
+}
+.ex summary::-webkit-details-marker{ display:none; }
+.ex summary::before{ content:"◂"; font-size:12px; transition:transform .18s ease; }
+.ex details[open] summary::before{ transform:rotate(-90deg); }
+.ex details > div{
+  margin-top:11px; padding:14px 16px;
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm);
+  color:var(--ink-2); font-size:15.3px;
+}
+
+/* ---------- تبويبات (اليوم الأول) ---------- */
+.tabs{ display:flex; gap:10px; margin:22px 0 0; flex-wrap:wrap; }
+.tabs button{
+  font-family:inherit; font-size:15.5px; font-weight:700;
+  padding:11px 24px; min-height:46px;
+  border-radius:999px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; color:var(--ink-2);
+}
+.tabs button[aria-selected="true"]{
+  background:var(--brand); color:#fff; border-color:var(--brand);
+}
+.tabs button:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.panel[hidden]{ display:none; }
+.os-head{
+  display:flex; align-items:center; gap:12px;
+  margin:26px 0 18px; padding-bottom:14px; border-bottom:2px solid var(--line);
+}
+.os-head .ic{
+  width:40px; height:40px; border-radius:11px; flex:none;
+  background:var(--brand-soft); border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+}
+.os-head .ic svg{ width:22px; height:22px; }
+.os-head h3{ margin:0; font-size:21px; font-weight:800; }
+
+/* ---------- جداول ---------- */
+table{ width:100%; border-collapse:collapse; margin:16px 0; font-size:15px; }
+th, td{ padding:11px 14px; border:1px solid var(--line); text-align:start; vertical-align:top; }
+th{ background:var(--brand-soft); font-weight:700; color:#3A2159; }
+tbody tr:nth-child(even) td{ background:var(--bg-2); }
+td code, p code, li code{
+  font-family:var(--font-la); font-size:13.4px; direction:ltr;
+  unicode-bidi:isolate; display:inline-block;
+  background:#F1EFF6; border:1px solid var(--line);
+  border-radius:6px; padding:1px 7px; color:#3A2159;
+}
+
+/* ---------- الروابط ---------- */
+.links{ display:grid; grid-template-columns:repeat(auto-fit, minmax(265px,1fr)); gap:12px; }
+.links a{
+  display:block; text-decoration:none; padding:15px 17px;
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius-sm); min-height:44px;
+}
+.links a:hover{ border-color:var(--brand); background:var(--brand-soft); }
+.links a:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.links .nm{ display:block; font-weight:700; color:var(--ink); font-size:15.5px; }
+.links .ur{
+  display:block; margin-top:3px; color:var(--teal-dark);
+  font-family:var(--font-la); font-size:12.8px;
+  direction:ltr; unicode-bidi:isolate; text-align:start; word-break:break-all;
+}
+
+/* ---------- الختام ---------- */
+.closing{
+  background:linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+  color:#fff; border-radius:var(--radius); padding:28px 30px; margin-top:8px;
+}
+.closing h3{ margin:0 0 10px; font-size:21px; font-weight:800; }
+.closing p{ margin:0; color:#EDE6F7; }
+.closing .next{
+  margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.22);
+  font-size:15px; font-weight:600;
+}
+.selftask{
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius); padding:22px 24px; margin:22px 0;
+}
+.selftask .t{ font-weight:800; font-size:17.5px; margin-bottom:8px; color:#0B4F50; }
+.selftask p{ margin:0; color:#124E4F; }
+
+/* ---------- التذييل ---------- */
+footer{
+  margin-top:50px; padding:26px 0;
+  background:var(--ink); color:#C9C3D6; font-size:13.5px; text-align:center;
+}
+footer .tag{ color:#fff; font-weight:700; margin-bottom:4px; }
+
+/* ---------- حالة المسودة ---------- */
+.draft{
+  background:var(--warn-soft); border:1px solid var(--warn-line);
+  border-inline-start:4px solid var(--warn);
+  border-radius:var(--radius); padding:18px 22px; margin:24px 0 0;
+}
+.draft .t{ font-weight:800; color:#6E420B; margin-bottom:6px; font-size:16.5px; }
+.draft p{ margin:0; color:#6E420B; font-size:15.3px; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+
+@media (max-width:640px){
+  body{ font-size:16px; }
+  .wrap{ padding:0 16px; }
+  .hero{ padding:38px 0 34px; }
+  .step, .concept{ padding:18px 16px; }
+}
+
+/* ============================================================
+   الطباعة على A4
+   ============================================================ */
+@media print{
+  @page{ size:A4; margin:16mm 14mm; }
+  html, body{ background:#fff !important; color:#000 !important; font-size:10.6pt; line-height:1.7; }
+  .topbar{ display:none !important; }
+  .wrap{ max-width:none; padding:0; }
+  section{ padding:14pt 0 0; }
+
+  .hero{
+    background:#fff !important; color:#000 !important;
+    padding:0 0 10pt; border-bottom:2pt solid var(--brand);
+    margin-bottom:6pt;
+  }
+  .hero h1{ font-size:21pt; }
+  .hero .sub{ color:#333 !important; font-size:11pt; }
+  .hero .daytag{ background:#fff !important; border:1pt solid var(--brand) !important; color:var(--brand) !important; }
+  .hero .chip{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+
+  .concept, .step, .goals, .selftask, .ex, .note, .tip, .warn, .out, .shot, .links a, .manual, table{
+    box-shadow:none !important; break-inside:avoid; page-break-inside:avoid;
+  }
+  .step, .concept{ border:1pt solid #CCC !important; }
+  .sec-head{ break-after:avoid; page-break-after:avoid; }
+  h1, h2, h3, h4{ break-after:avoid; page-break-after:avoid; }
+
+  .code{ border:1pt solid #AAA !important; background:#FAFAFA !important; }
+  .code .bar{ background:#F0F0F0 !important; color:#444 !important; border-bottom:1pt solid #DDD !important; }
+  .code code{ color:#111 !important; font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+  .tok-k{ color:#5B3190 !important; font-weight:700; }
+  .tok-s{ color:#017E80 !important; }
+  .tok-f{ color:#8A3B2F !important; }
+  .tok-c{ color:#666 !important; }
+  .out code{ font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+
+  /* الحلول تُفتح كلها في النسخة المطبوعة */
+  .ex details{ display:block; }
+  .ex details > div{ display:block !important; }
+  .ex summary{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+  .ex summary::before{ content:"الحل: "; }
+
+  .closing{ background:#fff !important; color:#000 !important; border:2pt solid var(--brand); }
+  .closing p, .closing .next{ color:#333 !important; }
+  footer{ background:#fff !important; color:#555 !important; border-top:1pt solid #CCC; }
+  .shot img{ max-height:95mm; object-fit:contain; }
+  a{ color:#000 !important; text-decoration:none; }
+  .links .ur{ color:#444 !important; }
+  .panel[hidden]{ display:block !important; }   /* التبويبان معا عند الطباعة */
+  .tabs{ display:none !important; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 242.186 102.814" role="img" aria-label="مركز أثر" fill="none"><title>مركز أثر</title><path d="M192.007 94.192L192.007 76.592L-0.003 35.672L-0.003 102.812L18.007 102.812L18.007 57.782Z M233.337 102.812L215.327 102.812L215.327 34.862L233.337 34.862Z M146.957 25.752L137.867 34.842L121.227 18.202L104.577 34.842L95.487 25.752L121.227 0.002Z M242.187 9.422L235.747 2.992L223.967 14.772L212.187 2.992L205.747 9.422L223.967 27.662Z" fill="currentColor"/></svg><span>البرنامج التأسيسي في الذكاء الاصطناعي</span></div>
+    <div class="sep"></div>
+    <div class="wk">الأسبوع الرابع: الذكاء الاصطناعي التوليدي والتوكيلي</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="daytag"><b>اليوم 13</b> · الثلاثاء 29 سبتمبر 2026م</div>
+    <h1>من نموذج يجيب إلى وكيل ينفّذ</h1>
+    <p class="sub">نبني وكيلا كاملا بأدواته وحلقته وحدوده وصلاحياته، ثم نستبدل قواعده بنموذج لغوي، وننتقل إلى تخطيط المشروع الختامي.</p>
+    <div class="meta"><div class="chip"><span class="dot"></span>المدة: ساعتان مع استراحة عشر دقائق</div><div class="chip"><span class="dot"></span>التوقيت: 5:00 مساءً إلى 7:00 مساءً</div><div class="chip"><span class="dot"></span>المنصة: افتراضيا عبر Zoom</div><div class="chip"><span class="dot"></span>الأداة: Google Colab</div></div>
+  </div>
+</div>
+<div class="wrap"><div class="draft"><div class="t">حالة هذا اليوم: مسودة للمراجعة</div><p>هذا اليوم لم يُصمَّم معك مسبقا كبقية الأيام، وقد كُتب ليكمل الأسبوع الرابع ويقود إلى المشروع الختامي. التطبيقات من 1 إلى 7 شيفرتها نُفِّذت وناتجها حقيقي، والتطبيق الثامن يحتاج LM Studio على جهازك ولم يُنفَّذ هنا. كما أن معايير تقييم المشروع الختامي اجتهاد مني ويجب أن تُطابق ما هو معتمد في المنصة. راجع المحتوى واعتمده أو عدّله قبل التدريس.</p></div></div>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">◆</div><div><h2>أهداف اليوم</h2>
+      <p>ما يُفترض أن يقدر عليه المتدرب بنهاية هذه الجلسة</p></div></div>
+    <div class="goals"><ol><li>أن يشرح المتدرب الفرق بين نموذج يجيب ووكيل ينفّذ.</li><li>أن يبني وكيلا بسيطا يستدعي أدوات (tools) لأداء مهمة.</li><li>أن يصمم حلقة الوكيل: تفكير ثم أداة ثم ملاحظة ثم قرار.</li><li>أن يحدد مخاطر الوكلاء وحدود الصلاحيات التي يجب وضعها.</li><li>أن يخطط مشروعه الختامي ويعرف معايير تقييمه.</li></ol></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">١</div><div><h2>الجزء النظري</h2>
+      <p>المفاهيم الأساسية التي يقوم عليها التطبيق العملي</p></div></div>
+    <div class="concept"><div class="ch"><div class="badge">1</div><h3>نموذج يجيب مقابل وكيل ينفّذ</h3></div><p>النموذج اللغوي يستقبل نصا ويرجع نصا، وينتهي دوره. والوكيل نظام يلفّ حول النموذج: يأخذ هدفا، ويقرر أي أداة يستدعي، وينفّذها، ويقرأ النتيجة، ويقرر الخطوة التالية، ويكرر حتى يصل. فالذكاء من النموذج، والقدرة على الفعل من الوكيل حوله.</p><div class="example">اسأل نموذجا عن سعر صرف اليوم فيخمّن أو يعتذر. أما الوكيل فيستدعي أداة سعر الصرف ويرجع الرقم الحقيقي.</div></div><div class="concept"><div class="ch"><div class="badge">2</div><h3>الأداة: دالة بايثون ووصف لها</h3></div><p>الأداة ليست شيئا غامضا، بل دالة عادية مع وصف نصي يشرح متى تُستخدم وما مدخلاتها. الوصف هو الجزء المهم، لأنه ما يقرأه النموذج ليقرر الاستدعاء. دالة ممتازة بوصف سيئ لن تُستدعى أبدا.</p><div class="example">دالة احسب(تعبير) وصفها: «تُستخدم لأي عملية حسابية رقمية. مدخلها تعبير رياضي نصي مثل 12*5».</div></div><div class="concept"><div class="ch"><div class="badge">3</div><h3>حلقة الوكيل: أربع خطوات تتكرر</h3></div><p>تفكير ثم فعل ثم ملاحظة ثم قرار. يفكر الوكيل في الخطوة التالية، فينفّذ أداة، فيقرأ ناتجها كملاحظة، ثم يقرر: هل اكتملت المهمة أم أحتاج خطوة أخرى؟ هذه الحلقة هي كل ما في الأمر، وكل أطر الوكلاء بناء فوقها.</p><div class="example">هذا النمط يُعرف باسم ReAct، اختصارا لـ Reasoning and Acting، أي التفكير والفعل متداخلين.</div></div><div class="concept"><div class="ch"><div class="badge">4</div><h3>لماذا نحتاج حدا أقصى للدورات</h3></div><p>الوكيل قد يدخل في حلقة: يستدعي نفس الأداة بنفس المدخل ويحصل على نفس النتيجة ولا يتقدم. وبلا حد أقصى يستمر حتى تنفد ميزانيتك أو يتجمد النظام. الحد الأقصى ليس احتياطا بل شرط تشغيل.</p><div class="example">ثلاث إلى عشر دورات تكفي لأغلب المهام. وتجاوز الحد يجب أن يُنهي المهمة برسالة واضحة لا أن يُتجاهل بصمت.</div></div><div class="concept"><div class="ch"><div class="badge">5</div><h3>الصلاحيات: ما الذي يُسمح للوكيل بفعله</h3></div><p>الوكيل ينفّذ شيفرة ويلمس أنظمة حقيقية. والفرق بين وكيل مفيد ووكيل خطر هو قائمة الأدوات المسموحة وحدودها. القاعدة: أقل صلاحية ممكنة، وكل أداة تغيّر حالة (حذف، إرسال، دفع) تحتاج موافقة بشرية صريحة.</p><div class="example">أداة «اقرأ ملفا» آمنة نسبيا، وأداة «احذف ملفا» لا تُعطى لوكيل يعمل وحده مهما كان ذكيا.</div></div><div class="concept"><div class="ch"><div class="badge">6</div><h3>لماذا يفشل الوكلاء في الواقع</h3></div><p>الفشل نادرا ما يكون في ذكاء النموذج، بل في ثلاثة أشياء: وصف أداة غامض فلا يعرف متى يستدعيها، وناتج أداة غير منظم فلا يستطيع قراءته، ومهمة غير محددة فلا يعرف متى ينتهي. وهذه كلها مسؤوليتك أنت لا النموذج.</p><div class="example">أداة ترجع نصا حرا تربك الوكيل، وأداة ترجع قاموسا منظما يقرأه بسهولة.</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t2"><div class="n">٢</div><div><h2>الجزء العملي</h2>
+      <p>نبني الوكيل طبقة طبقة: أدوات، ثم حلقة، ثم حدود، ثم صلاحيات، ثم عقل.</p></div></div>
+    <div class="step"><div class="step-head"><div class="step-num">1</div><h4>الفرق بالتجربة: سؤال يعجز عنه النص وحده</h4></div><p class="desc">نبدأ بسؤال بسيط يوضح الحد الفاصل: ما الذي يستطيع النموذج الإجابة عنه من ذاكرته، وما الذي يحتاج أداة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>أسئلة = [
+    (<span class="tok-s ar-iso">"ما عاصمة المملكة العربية السعودية؟"</span>, <span class="tok-s ar-iso">"معرفة عامة"</span>, <span class="tok-s ar-iso">"النموذج وحده يكفي"</span>),
+    (<span class="tok-s ar-iso">"كم حاصل ضرب 1499 في 37؟"</span>,            <span class="tok-s ar-iso">"حساب دقيق"</span>,  <span class="tok-s ar-iso">"يحتاج أداة حاسبة"</span>),
+    (<span class="tok-s ar-iso">"كم سعر الدورة التأسيسية عندنا؟"</span>,       <span class="tok-s ar-iso">"بيانات خاصة"</span>, <span class="tok-s ar-iso">"يحتاج أداة تقرأ بياناتك"</span>),
+    (<span class="tok-s ar-iso">"كم يوما بين 2026-09-05 و 2026-09-29؟"</span>, <span class="tok-s ar-iso">"حساب تواريخ"</span>, <span class="tok-s ar-iso">"يحتاج أداة تواريخ"</span>),
+]
+
+<span class="tok-k">print</span>(f"{<span class="tok-s ar-iso">'السؤال'</span>:&lt;42}{<span class="tok-s ar-iso">'النوع'</span>:&lt;14}{<span class="tok-s ar-iso">'القرار'</span>}")
+<span class="tok-k">print</span>(<span class="tok-s">"-"</span> * <span class="tok-f">86</span>)
+<span class="tok-k">for</span> سؤال, نوع, قرار <span class="tok-k">in</span> أسئلة:
+    <span class="tok-k">print</span>(f"{سؤال:&lt;42}{نوع:&lt;14}{قرار}")
+
+<span class="tok-k">print</span>()
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"ثلاثة من أربعة تحتاج أداة. وهذا بالضبط سبب وجود الوكلاء."</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">السؤال                                    النوع         القرار</span>
+<span class="ar-line">--------------------------------------------------------------------------------------</span>
+<span class="ar-line">ما عاصمة المملكة العربية السعودية؟        معرفة عامة    النموذج وحده يكفي</span>
+<span class="ar-line">كم حاصل ضرب <bdi dir="ltr">1499</bdi> في <bdi dir="ltr">37</bdi>؟                   حساب دقيق     يحتاج أداة حاسبة</span>
+<span class="ar-line">كم سعر الدورة التأسيسية عندنا؟            بيانات خاصة   يحتاج أداة تقرأ بياناتك</span>
+<span class="ar-line">كم يوما بين <bdi dir="ltr">2026-09-05</bdi> و <bdi dir="ltr">2026-09-29</bdi>؟      حساب تواريخ   يحتاج أداة تواريخ</span>
+<span class="ar-line"></span>
+<span class="ar-line">ثلاثة من أربعة تحتاج أداة. وهذا بالضبط سبب وجود الوكلاء.</span></code></pre></div><div class="note"><b>لاحظ:</b> النموذج ممتاز في المعرفة العامة والصياغة، وضعيف في الحساب الدقيق، وأعمى تماما عن بياناتك الخاصة. والوكيل يسد هاتين الفجوتين بالأدوات.</div><div class="ex"><span class="tag">تمرين</span><p>اذكر سؤالين من عملك أنت: واحدا يكفيه النموذج وحده، وآخر يحتاج أداة.</p><details><summary>اعرض الحل</summary><div>مثال لما يكفيه النموذج: «اشرح لي ما هو الـ RFID في فقرة». ومثال لما يحتاج أداة: «كم عدد الكاميرات المعطّلة في مشروع كذا اليوم؟» لأن الجواب يعتمد على بيانات حيّة في نظامك لا يعرفها النموذج إطلاقا، ومهما كان ذكيا فسيخترع رقما إن لم تعطه أداة تقرأه.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">2</div><h4>نبني أدواتنا: ثلاث دوال ووصف لكل منها</h4></div><p class="desc">الأداة دالة عادية، والوصف هو ما يقرأه الوكيل ليقرر. لاحظ أن كل دالة ترجع قاموسا منظما لا نصا حرا.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">import</span> re, json, datetime
+
+<span class="tok-c ar-cm"># ============ الأدوات: دوال عادية لكل منها وصف ============</span>
+
+<span class="tok-k">def</span> احسب(تعبير: <span class="tok-k">str</span>):
+    <span class="tok-s ar-iso">"""عملية حسابية رقمية. المدخل تعبير مثل 125*4 أو (30+70)/2"""</span>
+    <span class="tok-k">if</span> <span class="tok-k">not</span> re.fullmatch(<span class="tok-s">r"[\d\s\.\+\-\*/\(\)]+"</span>, تعبير):
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"خطأ"</span>: <span class="tok-s ar-iso">"التعبير يحوي محارف غير مسموحة"</span>}
+    <span class="tok-k">try</span>:
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"الناتج"</span>: eval(تعبير, {<span class="tok-s">"__builtins__"</span>: {}}, {})}
+    <span class="tok-k">except</span> Exception <span class="tok-k">as</span> ex:
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"خطأ"</span>: <span class="tok-k">str</span>(ex)}
+
+أسعار = {<span class="tok-s ar-iso">"الدورة التأسيسية"</span>: <span class="tok-f">1499</span>, <span class="tok-s ar-iso">"ورشة يوم واحد"</span>: <span class="tok-f">350</span>, <span class="tok-s ar-iso">"الاشتراك السنوي"</span>: <span class="tok-f">4800</span>}
+
+<span class="tok-k">def</span> سعر(اسم_المنتج: <span class="tok-k">str</span>):
+    <span class="tok-s ar-iso">"""سعر منتج تدريبي بالريال. المدخل اسم المنتج كما هو مكتوب"""</span>
+    <span class="tok-k">if</span> اسم_المنتج <span class="tok-k">in</span> أسعار:
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"المنتج"</span>: اسم_المنتج, <span class="tok-s ar-iso">"السعر"</span>: أسعار[اسم_المنتج]}
+    <span class="tok-k">return</span> {<span class="tok-s ar-iso">"خطأ"</span>: <span class="tok-s ar-iso">"منتج غير معروف"</span>, <span class="tok-s ar-iso">"المتاح"</span>: <span class="tok-k">list</span>(أسعار)}
+
+<span class="tok-k">def</span> عدد_الأيام(من_تاريخ: <span class="tok-k">str</span>, إلى_تاريخ: <span class="tok-k">str</span>):
+    <span class="tok-s ar-iso">"""عدد الأيام بين تاريخين بصيغة YYYY-MM-DD"""</span>
+    <span class="tok-k">try</span>:
+        أ = datetime.date.fromisoformat(من_تاريخ)
+        ب = datetime.date.fromisoformat(إلى_تاريخ)
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"الأيام"</span>: <span class="tok-k">abs</span>((ب - أ).days)}
+    <span class="tok-k">except</span> ValueError <span class="tok-k">as</span> ex:
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"خطأ"</span>: <span class="tok-k">str</span>(ex)}
+
+الأدوات = {
+    <span class="tok-s ar-iso">"احسب"</span>: احسب,
+    <span class="tok-s ar-iso">"سعر"</span>: سعر,
+    <span class="tok-s ar-iso">"عدد_الأيام"</span>: عدد_الأيام,
+}
+
+<span class="tok-k">for</span> اسم, دالة <span class="tok-k">in</span> الأدوات.items():
+    <span class="tok-k">print</span>(f"{اسم:12s} :: {دالة.__doc__}")
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">احسب         :: عملية حسابية رقمية. المدخل تعبير مثل <bdi dir="ltr">125*4</bdi> أو <bdi dir="ltr">(30+70)/2</bdi></span>
+<span class="ar-line">سعر          :: سعر منتج تدريبي بالريال. المدخل اسم المنتج كما هو مكتوب</span>
+<span class="ar-line">عدد_الأيام   :: عدد الأيام بين تاريخين بصيغة YYYY-MM-DD</span></code></pre></div><div class="note"><b>لاحظ:</b> ملاحظتان مهمتان: كل دالة ترجع قاموسا فيسهل على الوكيل قراءته، وكل دالة تتحقق من مدخلها وترجع مفتاح «خطأ» بدل أن ترمي استثناء يكسر الحلقة.</div><div class="warn">استخدمنا eval هنا بعد تقييد المحارف المسموحة وتفريغ الدوال المدمجة. ومع ذلك لا تستخدم eval في نظام إنتاجي يستقبل مدخلات من مستخدمين، بل استخدم محلّل تعبيرات آمنا مثل ast.literal_eval أو مكتبة مخصصة.</div><div class="ex"><span class="tag">تمرين</span><p>لماذا نرجع {"خطأ": ...} بدل رمي استثناء داخل الأداة؟</p><details><summary>اعرض الحل</summary><div>لأن الاستثناء يوقف حلقة الوكيل كلها، بينما القاموس يصل إلى الوكيل كملاحظة يقرأها ويتصرف بناء عليها: يصحح المدخل أو يجرب أداة أخرى أو يعتذر للمستخدم. الوكيل الجيد يتعامل مع فشل الأداة كمعلومة لا ككارثة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">3</div><h4>حلقة الوكيل: تفكير، فعل، ملاحظة، قرار</h4></div><p class="desc">نبني الحلقة كاملة. سنستخدم مخطّطا بقواعد بدل نموذج لغوي، حتى تكون الحلقة نفسها واضحة ومُختبَرة، ثم نستبدل المخطّط بنموذج في التطبيق الثامن.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">def</span> مخطّط(هدف, تاريخ):
+    <span class="tok-s ar-iso">"""يقرر الخطوة التالية. هذا الدور يؤديه النموذج اللغوي في النظام الحقيقي."""</span>
+    استُخدمت = {خ[<span class="tok-s ar-iso">"أداة"</span>] <span class="tok-k">for</span> خ <span class="tok-k">in</span> تاريخ}
+    <span class="tok-k">if</span> <span class="tok-s ar-iso">"سعر"</span> <span class="tok-k">in</span> هدف <span class="tok-k">and</span> <span class="tok-s ar-iso">"سعر"</span> <span class="tok-k">not</span> <span class="tok-k">in</span> استُخدمت:
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"أداة"</span>: <span class="tok-s ar-iso">"سعر"</span>, <span class="tok-s ar-iso">"مدخل"</span>: {<span class="tok-s ar-iso">"اسم_المنتج"</span>: <span class="tok-s ar-iso">"الدورة التأسيسية"</span>}}
+    <span class="tok-k">if</span> <span class="tok-s ar-iso">"سعر"</span> <span class="tok-k">in</span> استُخدمت <span class="tok-k">and</span> <span class="tok-s ar-iso">"ضريبة"</span> <span class="tok-k">in</span> هدف <span class="tok-k">and</span> <span class="tok-s ar-iso">"احسب"</span> <span class="tok-k">not</span> <span class="tok-k">in</span> استُخدمت:
+        السعر = تاريخ[-<span class="tok-f">1</span>][<span class="tok-s ar-iso">"ملاحظة"</span>][<span class="tok-s ar-iso">"السعر"</span>]
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"أداة"</span>: <span class="tok-s ar-iso">"احسب"</span>, <span class="tok-s ar-iso">"مدخل"</span>: {<span class="tok-s ar-iso">"تعبير"</span>: f"{السعر}*1.15"}}
+    <span class="tok-k">return</span> {<span class="tok-s ar-iso">"انتهى"</span>: <span class="tok-k">True</span>}
+
+<span class="tok-k">def</span> وكيل(هدف, حد_الدورات=<span class="tok-f">5</span>, صامت=<span class="tok-k">False</span>):
+    تاريخ = []
+    <span class="tok-k">for</span> دورة <span class="tok-k">in</span> <span class="tok-k">range</span>(<span class="tok-f">1</span>, حد_الدورات + <span class="tok-f">1</span>):
+        قرار = مخطّط(هدف, تاريخ)
+        <span class="tok-k">if</span> قرار.get(<span class="tok-s ar-iso">"انتهى"</span>):
+            <span class="tok-k">if</span> <span class="tok-k">not</span> صامت:
+                <span class="tok-k">print</span>(f"[دورة {دورة}] القرار: اكتملت المهمة")
+            <span class="tok-k">return</span> تاريخ
+        اسم, مدخل = قرار[<span class="tok-s ar-iso">"أداة"</span>], قرار[<span class="tok-s ar-iso">"مدخل"</span>]
+        <span class="tok-k">if</span> اسم <span class="tok-k">not</span> <span class="tok-k">in</span> الأدوات:
+            <span class="tok-k">if</span> <span class="tok-k">not</span> صامت:
+                <span class="tok-k">print</span>(f"[دورة {دورة}] أداة غير مسموحة: {اسم}")
+            <span class="tok-k">return</span> تاريخ
+        ملاحظة = الأدوات[اسم](**مدخل)
+        تاريخ.append({<span class="tok-s ar-iso">"أداة"</span>: اسم, <span class="tok-s ar-iso">"مدخل"</span>: مدخل, <span class="tok-s ar-iso">"ملاحظة"</span>: ملاحظة})
+        <span class="tok-k">if</span> <span class="tok-k">not</span> صامت:
+            <span class="tok-k">print</span>(f"[دورة {دورة}] فعل: {اسم}({مدخل})")
+            <span class="tok-k">print</span>(f"[دورة {دورة}] ملاحظة: {ملاحظة}")
+    <span class="tok-k">if</span> <span class="tok-k">not</span> صامت:
+        <span class="tok-k">print</span>(<span class="tok-s ar-iso">"توقفنا: بلغنا حد الدورات قبل اكتمال المهمة"</span>)
+    <span class="tok-k">return</span> تاريخ
+
+سجل = وكيل(<span class="tok-s ar-iso">"ما سعر الدورة التأسيسية بعد الضريبة؟"</span>)
+<span class="tok-k">print</span>()
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد الخطوات:"</span>, <span class="tok-k">len</span>(سجل))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الجواب النهائي:"</span>, سجل[-<span class="tok-f">1</span>][<span class="tok-s ar-iso">"ملاحظة"</span>])
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">1]</bdi> فعل: سعر({'اسم_المنتج': 'الدورة التأسيسية'})</span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">1]</bdi> ملاحظة: {'المنتج': 'الدورة التأسيسية', 'السعر<bdi dir="ltr">': 1499}</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">2]</bdi> فعل: احسب({'تعبير<bdi dir="ltr">': '1499*1.15'})</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">2]</bdi> ملاحظة: {'الناتج<bdi dir="ltr">': 1723.85}</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">3]</bdi> القرار: اكتملت المهمة</span>
+<span class="ar-line"></span>
+<span class="ar-line">عدد الخطوات<bdi dir="ltr">: 2</bdi></span>
+<span class="ar-line">الجواب النهائي: {'الناتج<bdi dir="ltr">': 1723.85}</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ أن الوكيل احتاج خطوتين: قرأ السعر أولا، ثم استخدم ناتج الخطوة الأولى مدخلا للخطوة الثانية. هذا التسلسل هو ما يميّز الوكيل عن استدعاء أداة واحدة.</div><div class="ex"><span class="tag">تمرين</span><p>ما الذي يجعل هذه الحلقة وكيلا لا مجرد سلسلة استدعاءات مكتوبة مسبقا؟</p><details><summary>اعرض الحل</summary><div>أن القرار بالخطوة التالية يُتخذ أثناء التنفيذ بناء على ما حدث فعلا، لا قبله. فالمخطّط يرى تاريخ الخطوات وملاحظاتها ثم يقرر. ولو استبدلنا المخطّط بنموذج لغوي لصار قادرا على التعامل مع أهداف لم نكتب لها قاعدة أصلا، وهذا هو الفرق الجوهري.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">4</div><h4>الحد الأقصى يمنع الحلقة اللانهائية</h4></div><p class="desc">نجرّب مخطّطا معطوبا يطلب نفس الأداة إلى ما لا نهاية، ونرى كيف يحمينا الحد.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">def</span> مخطّط_معطوب(هدف, تاريخ):
+    <span class="tok-c ar-cm"># خطأ متعمد: لا يفحص ما استُخدم، فيكرر نفس الاستدعاء للأبد</span>
+    <span class="tok-k">return</span> {<span class="tok-s ar-iso">"أداة"</span>: <span class="tok-s ar-iso">"سعر"</span>, <span class="tok-s ar-iso">"مدخل"</span>: {<span class="tok-s ar-iso">"اسم_المنتج"</span>: <span class="tok-s ar-iso">"الدورة التأسيسية"</span>}}
+
+مخطّط_الأصلي = مخطّط
+مخطّط = مخطّط_معطوب
+
+سجل = وكيل(<span class="tok-s ar-iso">"ما سعر الدورة؟"</span>, حد_الدورات=<span class="tok-f">3</span>)
+<span class="tok-k">print</span>()
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد الاستدعاءات قبل التوقف:"</span>, <span class="tok-k">len</span>(سجل))
+مُدخلات = [<span class="tok-k">str</span>(خ[<span class="tok-s ar-iso">"مدخل"</span>]) <span class="tok-k">for</span> خ <span class="tok-k">in</span> سجل]
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"هل كلها متطابقة؟"</span>, <span class="tok-k">len</span>(<span class="tok-k">set</span>(مُدخلات)) == <span class="tok-f">1</span>)
+
+مخطّط = مخطّط_الأصلي      <span class="tok-c ar-cm"># نعيد المخطّط السليم</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">1]</bdi> فعل: سعر({'اسم_المنتج': 'الدورة التأسيسية'})</span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">1]</bdi> ملاحظة: {'المنتج': 'الدورة التأسيسية', 'السعر<bdi dir="ltr">': 1499}</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">2]</bdi> فعل: سعر({'اسم_المنتج': 'الدورة التأسيسية'})</span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">2]</bdi> ملاحظة: {'المنتج': 'الدورة التأسيسية', 'السعر<bdi dir="ltr">': 1499}</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">3]</bdi> فعل: سعر({'اسم_المنتج': 'الدورة التأسيسية'})</span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">3]</bdi> ملاحظة: {'المنتج': 'الدورة التأسيسية', 'السعر<bdi dir="ltr">': 1499}</bdi></span>
+<span class="ar-line">توقفنا: بلغنا حد الدورات قبل اكتمال المهمة</span>
+<span class="ar-line"></span>
+<span class="ar-line">عدد الاستدعاءات قبل التوقف<bdi dir="ltr">: 3</bdi></span>
+<span class="ar-line">هل كلها متطابقة؟ True</span></code></pre></div><div class="note"><b>لاحظ:</b> بلا الحد الأقصى كانت هذه الحلقة ستدور إلى الأبد، ومع نموذج مدفوع كانت ستستهلك رصيدك. ولاحظ أننا كشفنا الدوران بفحص بسيط: هل تكرر نفس المدخل؟</div><div class="tip">في نظام حقيقي أضف كشف التكرار صراحة: إذا تكرر نفس (الأداة، المدخل) مرتين متتاليتين، أوقف وأبلغ، ولا تنتظر بلوغ الحد الأقصى.</div><div class="ex"><span class="tag">تمرين</span><p>أضف إلى الوكيل كشفا يوقفه فور تكرار نفس الأداة بنفس المدخل.</p><details><summary>اعرض الحل</summary><div>داخل الحلقة وقبل التنفيذ: مفتاح = (اسم, str(مدخل)) ثم if تاريخ and (تاريخ[-1]['أداة'], str(تاريخ[-1]['مدخل'])) == مفتاح: اطبع رسالة دوران واخرج بـ return. وهذا يوقف الوكيل بعد الاستدعاء المكرر الأول بدل انتظار الدورة الخامسة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">5</div><h4>الصلاحيات: قائمة بيضاء لا سوداء</h4></div><p class="desc">نضيف طبقة تفويض: الوكيل لا ينفّذ إلا ما في القائمة المسموحة، وما يغيّر الحالة يحتاج موافقة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">def</span> احذف_ملف(المسار: <span class="tok-k">str</span>):
+    <span class="tok-s ar-iso">"""يحذف ملفا. أداة خطرة تحتاج موافقة بشرية"""</span>
+    <span class="tok-k">return</span> {<span class="tok-s ar-iso">"تم"</span>: f"حُذف {المسار}"}
+
+كل_الأدوات = <span class="tok-k">dict</span>(الأدوات)
+كل_الأدوات[<span class="tok-s ar-iso">"احذف_ملف"</span>] = احذف_ملف
+
+مسموح_بلا_موافقة = {<span class="tok-s ar-iso">"احسب"</span>, <span class="tok-s ar-iso">"سعر"</span>, <span class="tok-s ar-iso">"عدد_الأيام"</span>}
+يحتاج_موافقة     = {<span class="tok-s ar-iso">"احذف_ملف"</span>}
+
+<span class="tok-k">def</span> نفّذ_بأمان(اسم, مدخل, موافقة_بشرية=<span class="tok-k">False</span>):
+    <span class="tok-k">if</span> اسم <span class="tok-k">not</span> <span class="tok-k">in</span> كل_الأدوات:
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"مرفوض"</span>: <span class="tok-s ar-iso">"أداة غير معروفة"</span>}
+    <span class="tok-k">if</span> اسم <span class="tok-k">in</span> يحتاج_موافقة <span class="tok-k">and</span> <span class="tok-k">not</span> موافقة_بشرية:
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"معلّق"</span>: <span class="tok-s ar-iso">"هذه الأداة تغيّر الحالة وتحتاج موافقة صريحة"</span>}
+    <span class="tok-k">if</span> اسم <span class="tok-k">not</span> <span class="tok-k">in</span> مسموح_بلا_موافقة <span class="tok-k">and</span> اسم <span class="tok-k">not</span> <span class="tok-k">in</span> يحتاج_موافقة:
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"مرفوض"</span>: <span class="tok-s ar-iso">"الأداة ليست في القائمة المسموحة"</span>}
+    <span class="tok-k">return</span> كل_الأدوات[اسم](**مدخل)
+
+<span class="tok-k">print</span>(<span class="tok-s">"1)"</span>, نفّذ_بأمان(<span class="tok-s ar-iso">"سعر"</span>, {<span class="tok-s ar-iso">"اسم_المنتج"</span>: <span class="tok-s ar-iso">"ورشة يوم واحد"</span>}))
+<span class="tok-k">print</span>(<span class="tok-s">"2)"</span>, نفّذ_بأمان(<span class="tok-s ar-iso">"احذف_ملف"</span>, {<span class="tok-s ar-iso">"المسار"</span>: <span class="tok-s">"/data/report.csv"</span>}))
+<span class="tok-k">print</span>(<span class="tok-s">"3)"</span>, نفّذ_بأمان(<span class="tok-s ar-iso">"احذف_ملف"</span>, {<span class="tok-s ar-iso">"المسار"</span>: <span class="tok-s">"/data/report.csv"</span>}, موافقة_بشرية=<span class="tok-k">True</span>))
+<span class="tok-k">print</span>(<span class="tok-s">"4)"</span>, نفّذ_بأمان(<span class="tok-s ar-iso">"أداة_مجهولة"</span>, {}))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"><bdi dir="ltr">1) {'</bdi>المنتج': 'ورشة يوم واحد', 'السعر<bdi dir="ltr">': 350}</bdi></span>
+<span class="ar-line"><bdi dir="ltr">2) {'</bdi>معلّق': 'هذه الأداة تغيّر الحالة وتحتاج موافقة صريحة'}</span>
+<span class="ar-line"><bdi dir="ltr">3) {'</bdi>تم': 'حُذف /data/report.csv'}</span>
+<span class="ar-line"><bdi dir="ltr">4) {'</bdi>مرفوض': 'أداة غير معروفة'}</span></code></pre></div><div class="note"><b>لاحظ:</b> القائمة البيضاء تعني: كل شيء ممنوع إلا ما سُمح به صراحة. والعكس، القائمة السوداء، يفشل دائما لأنك لا تستطيع توقّع كل ما يجب منعه.</div><div class="ex"><span class="tag">تمرين</span><p>لماذا القائمة البيضاء أأمن من القائمة السوداء في نظام وكلاء؟</p><details><summary>اعرض الحل</summary><div>لأن القائمة السوداء تتطلب أن تتوقع كل فعل ضار مقدما، وأي أداة جديدة تُضاف تصير مسموحة تلقائيا حتى تتذكر منعها. أما القائمة البيضاء فالأداة الجديدة ممنوعة افتراضيا حتى تراجعها وتضيفها بوعي، فالخطأ فيها يميل إلى الأمان لا إلى الخطر.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">6</div><h4>وكيل يبحث في مستنداتك</h4></div><p class="desc">نضيف أداة استرجاع مبنية على نفس فكرة RAG من الأمس، فيصير الوكيل قادرا على الإجابة من بياناتك.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>مستند = {
+    <span class="tok-s ar-iso">"إجازات"</span>: <span class="tok-s ar-iso">"يستحق المتدرب تأجيل جلستين كحد أقصى خلال البرنامج بطلب مسبق."</span>,
+    <span class="tok-s ar-iso">"شهادات"</span>: <span class="tok-s ar-iso">"تُصدر الشهادة بعد حضور 80 بالمئة من الجلسات وتسليم المشروع الختامي."</span>,
+    <span class="tok-s ar-iso">"استرجاع"</span>: <span class="tok-s ar-iso">"يمكن استرجاع الرسوم كاملة خلال سبعة أيام من بداية البرنامج."</span>,
+    <span class="tok-s ar-iso">"حضور"</span>: <span class="tok-s ar-iso">"تُحتسب الجلسة حضورا إذا سجّل المتدرب دخوله خلال أول ثلاثين دقيقة."</span>,
+    <span class="tok-s ar-iso">"دعم"</span>: <span class="tok-s ar-iso">"الدعم الفني متاح من التاسعة صباحا إلى الخامسة مساء طوال أيام العمل."</span>,
+}
+
+<span class="tok-k">def</span> ابحث(سؤال: <span class="tok-k">str</span>):
+    <span class="tok-s ar-iso">"""يبحث في سياسات المركز ويرجع أقرب بند. المدخل سؤال بالعربية"""</span>
+    كلمات_السؤال = <span class="tok-k">set</span>(سؤال.split())
+    أفضل, أعلى = <span class="tok-k">None</span>, <span class="tok-f">0</span>
+    <span class="tok-k">for</span> مفتاح, نص <span class="tok-k">in</span> مستند.items():
+        تطابق = <span class="tok-k">len</span>(كلمات_السؤال &amp; <span class="tok-k">set</span>(نص.split()))
+        <span class="tok-k">if</span> مفتاح <span class="tok-k">in</span> سؤال:
+            تطابق += <span class="tok-f">3</span>
+        <span class="tok-k">if</span> تطابق &gt; أعلى:
+            أفضل, أعلى = مفتاح, تطابق
+    <span class="tok-k">if</span> أفضل <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"خطأ"</span>: <span class="tok-s ar-iso">"لم أجد بندا مطابقا"</span>, <span class="tok-s ar-iso">"البنود"</span>: <span class="tok-k">list</span>(مستند)}
+    <span class="tok-k">return</span> {<span class="tok-s ar-iso">"البند"</span>: أفضل, <span class="tok-s ar-iso">"النص"</span>: مستند[أفضل], <span class="tok-s ar-iso">"درجة_التطابق"</span>: أعلى}
+
+<span class="tok-k">for</span> س <span class="tok-k">in</span> [<span class="tok-s ar-iso">"ما شروط الشهادات؟"</span>, <span class="tok-s ar-iso">"كم مدة استرجاع الرسوم؟"</span>, <span class="tok-s ar-iso">"ما لون سيارة المدير؟"</span>]:
+    ن = ابحث(س)
+    <span class="tok-k">print</span>(f"السؤال: {س}")
+    <span class="tok-k">print</span>(f"  النتيجة: {ن}\n")
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">السؤال: ما شروط الشهادات؟</span>
+<span class="ar-line">  النتيجة: {'البند': 'شهادات', 'النص': 'تُصدر الشهادة بعد حضور <bdi dir="ltr">80</bdi> بالمئة من الجلسات وتسليم المشروع الختامي.', 'درجة_التطابق<bdi dir="ltr">': 3}</bdi></span>
+<span class="ar-line"></span>
+<span class="ar-line">السؤال: كم مدة استرجاع الرسوم؟</span>
+<span class="ar-line">  النتيجة: {'البند': 'استرجاع', 'النص': 'يمكن استرجاع الرسوم كاملة خلال سبعة أيام من بداية البرنامج.', 'درجة_التطابق<bdi dir="ltr">': 4}</bdi></span>
+<span class="ar-line"></span>
+<span class="ar-line">السؤال: ما لون سيارة المدير؟</span>
+<span class="ar-line">  النتيجة: {'خطأ': 'لم أجد بندا مطابقا', 'البنود<bdi dir="ltr">': ['</bdi>إجازات', 'شهادات', 'استرجاع', 'حضور', 'دعم<bdi dir="ltr">']}</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ السؤال الثالث: الأداة لم تجد تطابقا حقيقيا لكنها أرجعت بندا بدرجة تطابق منخفضة. ولهذا نحتاج عتبة دنيا: إن كانت الدرجة أقل منها فالجواب الصحيح هو «لا أعرف» لا أقرب بند.</div><div class="ex"><span class="tag">تمرين</span><p>أضف عتبة دنيا للتطابق بحيث ترجع الأداة «لا أعرف» بدل بند غير مناسب.</p><details><summary>اعرض الحل</summary><div>بعد الحلقة اكتب: if أعلى &lt; 2: return {"نتيجة": "لا توجد معلومة مؤكدة في سياسات المركز"}. والعتبة تُضبط تجريبيا على أسئلة حقيقية. وهذه الحماية هي الفرق بين مساعد يقول لا أعرف ومساعد يعطي جوابا خاطئا بثقة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">7</div><h4>مهمة متعددة الخطوات من البداية للنهاية</h4></div><p class="desc">نجمع الأدوات الأربع في وكيل واحد يحل مهمة تحتاج ثلاث خطوات مترابطة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>الأدوات[<span class="tok-s ar-iso">"ابحث"</span>] = ابحث
+
+<span class="tok-k">def</span> مخطّط_كامل(هدف, تاريخ):
+    استُخدمت = [خ[<span class="tok-s ar-iso">"أداة"</span>] <span class="tok-k">for</span> خ <span class="tok-k">in</span> تاريخ]
+    <span class="tok-k">if</span> <span class="tok-s ar-iso">"ابحث"</span> <span class="tok-k">not</span> <span class="tok-k">in</span> استُخدمت:
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"أداة"</span>: <span class="tok-s ar-iso">"ابحث"</span>, <span class="tok-s ar-iso">"مدخل"</span>: {<span class="tok-s ar-iso">"سؤال"</span>: هدف}}
+    <span class="tok-k">if</span> <span class="tok-s ar-iso">"سعر"</span> <span class="tok-k">not</span> <span class="tok-k">in</span> استُخدمت <span class="tok-k">and</span> <span class="tok-s ar-iso">"سعر"</span> <span class="tok-k">in</span> هدف:
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"أداة"</span>: <span class="tok-s ar-iso">"سعر"</span>, <span class="tok-s ar-iso">"مدخل"</span>: {<span class="tok-s ar-iso">"اسم_المنتج"</span>: <span class="tok-s ar-iso">"الدورة التأسيسية"</span>}}
+    <span class="tok-k">if</span> <span class="tok-s ar-iso">"احسب"</span> <span class="tok-k">not</span> <span class="tok-k">in</span> استُخدمت <span class="tok-k">and</span> <span class="tok-s ar-iso">"سعر"</span> <span class="tok-k">in</span> استُخدمت:
+        السعر = [خ <span class="tok-k">for</span> خ <span class="tok-k">in</span> تاريخ <span class="tok-k">if</span> خ[<span class="tok-s ar-iso">"أداة"</span>] == <span class="tok-s ar-iso">"سعر"</span>][-<span class="tok-f">1</span>][<span class="tok-s ar-iso">"ملاحظة"</span>][<span class="tok-s ar-iso">"السعر"</span>]
+        <span class="tok-k">return</span> {<span class="tok-s ar-iso">"أداة"</span>: <span class="tok-s ar-iso">"احسب"</span>, <span class="tok-s ar-iso">"مدخل"</span>: {<span class="tok-s ar-iso">"تعبير"</span>: f"{السعر}*0.85"}}
+    <span class="tok-k">return</span> {<span class="tok-s ar-iso">"انتهى"</span>: <span class="tok-k">True</span>}
+
+مخطّط = مخطّط_كامل
+سجل = وكيل(<span class="tok-s ar-iso">"ما سياسة استرجاع الرسوم، وكم سعر الدورة بعد خصم 15 بالمئة؟"</span>, حد_الدورات=<span class="tok-f">6</span>)
+
+<span class="tok-k">print</span>()
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"ملخص الخطوات:"</span>)
+<span class="tok-k">for</span> i, خ <span class="tok-k">in</span> <span class="tok-k">enumerate</span>(سجل, <span class="tok-f">1</span>):
+    <span class="tok-k">print</span>(f"  {i}. {خ[<span class="tok-s ar-iso">'أداة'</span>]} -&gt; {خ[<span class="tok-s ar-iso">'ملاحظة'</span>]}")
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">1]</bdi> فعل: ابحث({'سؤال': 'ما سياسة استرجاع الرسوم، وكم سعر الدورة بعد خصم <bdi dir="ltr">15</bdi> بالمئة؟'})</span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">1]</bdi> ملاحظة: {'البند': 'استرجاع', 'النص': 'يمكن استرجاع الرسوم كاملة خلال سبعة أيام من بداية البرنامج.', 'درجة_التطابق<bdi dir="ltr">': 4}</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">2]</bdi> فعل: سعر({'اسم_المنتج': 'الدورة التأسيسية'})</span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">2]</bdi> ملاحظة: {'المنتج': 'الدورة التأسيسية', 'السعر<bdi dir="ltr">': 1499}</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">3]</bdi> فعل: احسب({'تعبير<bdi dir="ltr">': '1499*0.85'})</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">3]</bdi> ملاحظة: {'الناتج<bdi dir="ltr">': 1274.1499999999999}</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">4]</bdi> القرار: اكتملت المهمة</span>
+<span class="ar-line"></span>
+<span class="ar-line">ملخص الخطوات:</span>
+<span class="ar-line">  <bdi dir="ltr">1.</bdi> ابحث -&gt; {'البند': 'استرجاع', 'النص': 'يمكن استرجاع الرسوم كاملة خلال سبعة أيام من بداية البرنامج.', 'درجة_التطابق<bdi dir="ltr">': 4}</bdi></span>
+<span class="ar-line">  <bdi dir="ltr">2.</bdi> سعر -&gt; {'المنتج': 'الدورة التأسيسية', 'السعر<bdi dir="ltr">': 1499}</bdi></span>
+<span class="ar-line">  <bdi dir="ltr">3.</bdi> احسب -&gt; {'الناتج<bdi dir="ltr">': 1274.1499999999999}</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> ثلاث أدوات مختلفة في مهمة واحدة، وناتج كل خطوة يغذّي التي بعدها. وهذا هو المستوى الذي يصير فيه الوكيل مفيدا فعلا بدل أن يكون عرضا تقنيا.</div><div class="ex"><span class="tag">تمرين</span><p>أضف خطوة رابعة تحسب عدد الأيام بين بداية البرنامج ونهايته باستخدام أداة التواريخ.</p><details><summary>اعرض الحل</summary><div>أضف في المخطّط قبل سطر الانتهاء: if "عدد_الأيام" not in استُخدمت and "احسب" in استُخدمت: return {"أداة": "عدد_الأيام", "مدخل": {"من_تاريخ": "2026-09-05", "إلى_تاريخ": "2026-09-29"}} والناتج 24 يوما. ولاحظ أن ترتيب الشروط في المخطّط هو ما يحدد ترتيب الخطوات.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">8</div><h4>استبدال المخطّط بنموذج لغوي</h4></div><p class="desc">الخطوة الأخيرة: نستبدل القواعد المكتوبة بنموذج يقرر بنفسه. نشغّلها على جهازك مع LM Studio.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># شغّل هذه الشيفرة على جهازك بعد تشغيل خادم LM Studio</span>
+<span class="tok-k">from</span> openai <span class="tok-k">import</span> OpenAI
+<span class="tok-k">import</span> json
+
+عميل = OpenAI(base_url=<span class="tok-s">"http://localhost:1234/v1"</span>, api_key=<span class="tok-s">"lm-studio"</span>)
+
+وصف_الأدوات = <span class="tok-s">"\n"</span>.join(f"- {اسم}: {د.__doc__}" <span class="tok-k">for</span> اسم, د <span class="tok-k">in</span> الأدوات.items())
+
+تعليمات = f"""أنت وكيل ينفّذ مهام باستخدام أدوات. الأدوات المتاحة:
+{وصف_الأدوات}
+
+أجب بصيغة JSON فقط، بأحد الشكلين:
+{{"أداة": "اسم_الأداة", "مدخل": {{...}}}}
+أو
+{{"انتهى": true, "الجواب": "..."}}
+لا تكتب أي شرح خارج JSON."""
+
+<span class="tok-k">def</span> مخطّط_بالنموذج(هدف, تاريخ):
+    سجل = <span class="tok-s">"\n"</span>.join(f"استدعيت {خ[<span class="tok-s ar-iso">'أداة'</span>]} فحصلت على {خ[<span class="tok-s ar-iso">'ملاحظة'</span>]}" <span class="tok-k">for</span> خ <span class="tok-k">in</span> تاريخ)
+    رد = عميل.chat.completions.create(
+        model=<span class="tok-s">"local-model"</span>,
+        messages=[{<span class="tok-s">"role"</span>: <span class="tok-s">"system"</span>, <span class="tok-s">"content"</span>: تعليمات},
+                  {<span class="tok-s">"role"</span>: <span class="tok-s">"user"</span>, <span class="tok-s">"content"</span>: f"الهدف: {هدف}\nما حدث حتى الآن:\n{سجل <span class="tok-k">or</span> <span class="tok-s ar-iso">'لا شيء'</span>}"}],
+        temperature=<span class="tok-f">0.1</span>,
+    )
+    <span class="tok-k">return</span> json.loads(رد.choices[<span class="tok-f">0</span>].message.content)
+
+مخطّط = مخطّط_بالنموذج
+سجل = وكيل(<span class="tok-s ar-iso">"ما سعر الدورة التأسيسية بعد الضريبة؟"</span>, حد_الدورات=<span class="tok-f">5</span>)
+</code></pre></div><div class="out"><div class="lbl">مثال لما يظهر (يختلف باختلاف النموذج)</div><pre><code><span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">1]</bdi> فعل: سعر({'اسم_المنتج': 'الدورة التأسيسية'})</span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">1]</bdi> ملاحظة: {'المنتج': 'الدورة التأسيسية', 'السعر<bdi dir="ltr">': 1499}</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">2]</bdi> فعل: احسب({'تعبير<bdi dir="ltr">': '1499*1.15'})</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">2]</bdi> ملاحظة: {'الناتج<bdi dir="ltr">': 1723.85}</bdi></span>
+<span class="ar-line"><bdi dir="ltr">[</bdi>دورة <bdi dir="ltr">3]</bdi> القرار: اكتملت المهمة</span></code></pre></div><div class="note"><b>لاحظ:</b> لم تتغير حلقة الوكيل ولا الأدوات، تغيّر المخطّط وحده. وهذا هو الدرس المعماري: افصل الحلقة عن العقل الذي يقودها، فتستطيع تبديل النموذج دون إعادة كتابة النظام.</div><div class="warn">هذه الشيفرة لم تُنفَّذ في دفتر اليوم لأنها تحتاج LM Studio يعمل على جهازك. والنماذج الصغيرة كثيرا ما تخرق صيغة JSON، فاحمِ json.loads بـ try واطلب من النموذج التصحيح عند الفشل.</div><div class="ex"><span class="tag">تمرين</span><p>النموذج أرجع نصا قبل JSON فانكسر json.loads. اذكر حلين عمليين.</p><details><summary>اعرض الحل</summary><div>الأول: استخرج أول كتلة بين قوسين معقوفين بتعبير نمطي قبل التحليل. والثاني: أعد الطلب مرة واحدة مع رسالة تقول «ردك السابق لم يكن JSON صالحا، أعد الجواب بصيغة JSON فقط». وحل ثالث أمتن: استخدم ميزة الإخراج المقيّد بصيغة محددة إن كان النموذج يدعمها، فتضمن الصيغة بدل أن ترجوها.</div></details></div></div>
+  </div>
+</section>
+
+<section><div class="wrap"><div class="sec-head t3"><div class="n">★</div><div><h2>المشروع الختامي: سبع خطوات</h2><p>خطة عملية تبدأ اليوم وتنتهي بالعرض في الحفل الختامي</p></div></div><div class="goals"><ol>
+<li><b>اختر مشكلة حقيقية من عملك أو محيطك.</b> لا مشروعا تعليميا. المشاريع التي تُبنى على ألم حقيقي تُكمَل، وغيرها يُترك.</li>
+<li><b>حدّد نوع البيانات ومصدرها.</b> صور أم نصوص أم جداول؟ وكم عينة تستطيع جمعها فعلا هذا الأسبوع؟</li>
+<li><b>ابنِ أبسط نسخة تعمل من طرف إلى طرف.</b> مدخل، معالجة، مخرج. حتى لو كانت دقتها ضعيفة. النسخة الكاملة الناقصة أفضل من الجزء المثالي.</li>
+<li><b>قِس الأداء برقم.</b> دقة، أو عدد أخطاء، أو زمن. ولا تقل «يعمل جيدا» بلا رقم يسنده.</li>
+<li><b>حسّن البيانات قبل أن تحسّن النموذج.</b> درس الأسبوع الرابع كله.</li>
+<li><b>انشره بواجهة بسيطة.</b> Gradio يكفي. المشروع الذي لا يستطيع غيرك تجربته لم يكتمل.</li>
+<li><b>جهّز عرضا من خمس دقائق.</b> المشكلة، والبيانات، والحل، ورقم الأداء، وما الذي لم ينجح ولماذا.</li>
+</ol></div></div></section><section><div class="wrap"><div class="sec-head t3"><div class="n">◇</div><div><h2>أفكار مشاريع مقترحة</h2><p>اختر منها أو استوحِ، والأفضل دائما فكرة من مجالك أنت</p></div></div><table><thead><tr><th>المجال</th><th>فكرة المشروع</th><th>الأسبوع الذي يبني عليه</th></tr></thead><tbody><tr><td>السلامة المهنية</td><td>كشف عدم ارتداء الخوذة في صور مواقع العمل</td><td>الثاني والرابع</td></tr><tr><td>إدارة المرافق</td><td>عدّ المركبات الداخلة من كاميرا بوابة</td><td>الثاني</td></tr><tr><td>خدمة العملاء</td><td>تصنيف رسائل الدعم إلى فئات وتوجيهها تلقائيا</td><td>الثالث</td></tr><tr><td>الموارد البشرية</td><td>مساعد يجيب عن سياسات الشركة من مستنداتها بـ RAG</td><td>الرابع</td></tr><tr><td>التعليم</td><td>تصحيح آلي لإجابات قصيرة ومقارنتها بنموذج الإجابة</td><td>الثالث</td></tr><tr><td>المالية</td><td>استخراج بنود الفواتير من صور وتحويلها إلى جدول</td><td>الأول والثاني</td></tr><tr><td>البيئة</td><td>تصنيف صور النفايات إلى قابل للتدوير وغير قابل</td><td>الثاني والرابع</td></tr><tr><td>اللوجستيات</td><td>قراءة لوحات الشحنات من صور وربطها بجدول الطلبات</td><td>الثاني</td></tr></tbody></table></div></section><section><div class="wrap"><div class="sec-head t3"><div class="n">⊜</div><div><h2>معايير تقييم المشروع</h2><p>اعرفها من اليوم حتى تبني عليها لا أن تفاجأ بها</p></div></div><table><thead><tr><th>المعيار</th><th>الوزن</th><th>ما يُنظر إليه</th></tr></thead><tbody><tr><td>وضوح المشكلة</td><td>15%</td><td>هل المشكلة حقيقية ومحددة؟ وهل المستفيد معروف؟</td></tr><tr><td>جودة البيانات</td><td>20%</td><td>مصدرها، وحجمها، وتنوعها، وكيف عولج نقصها</td></tr><tr><td>صحة الحل التقني</td><td>25%</td><td>ملاءمة الطريقة للمشكلة، وسلامة التقسيم بين تدريب واختبار</td></tr><tr><td>القياس</td><td>15%</td><td>وجود رقم أداء، وصدق القياس، وتحليل الأخطاء</td></tr><tr><td>النشر</td><td>15%</td><td>هل يستطيع شخص آخر تجربته؟</td></tr><tr><td>العرض</td><td>10%</td><td>وضوح الخمس دقائق، والصدق في ذكر ما لم ينجح</td></tr></tbody></table></div></section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t3"><div class="n">⟶</div><div><h2>الروابط والمصادر</h2>
+      <p>روابط رسمية مستخدمة في هذا اليوم</p></div></div>
+    <div class="links"><a href="https://colab.research.google.com" target="_blank" rel="noopener"><span class="nm">Google Colab</span><span class="ur">colab.research.google.com</span></a><a href="https://lmstudio.ai" target="_blank" rel="noopener"><span class="nm">LM Studio</span><span class="ur">lmstudio.ai</span></a><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener"><span class="nm">ورقة ReAct الأصلية</span><span class="ur">arxiv.org/abs/2210.03629</span></a><a href="https://www.gradio.app/guides/quickstart" target="_blank" rel="noopener"><span class="nm">Gradio للنشر</span><span class="ur">gradio.app</span></a></div>
+  </div>
+</section>
+
+<section><div class="wrap"><div class="selftask"><div class="t">تمرين ذاتي: ابدأ مشروعك اليوم</div><p>اكتب صفحة واحدة فقط عن مشروعك الختامي تحوي خمسة عناوين: المشكلة ومن يعاني منها، ومصدر البيانات وكم عينة ستجمع هذا الأسبوع، والطريقة التي ستستخدمها ومن أي أسبوع تعلمتها، والرقم الذي ستقيس به النجاح، وأبسط نسخة تعمل من طرف إلى طرف تستطيع إنجازها خلال ثلاثة أيام. ثم ابدأ بجمع البيانات فورا، فهي دائما الخطوة التي تستغرق أضعاف ما تتوقع.</p></div><div class="closing"><h3>ماذا أنجزنا اليوم وفي البرنامج كله</h3><p>بنينا وكيلا من الصفر: أدوات لها أوصاف، وحلقة تفكير وفعل وملاحظة، وحدا أقصى يمنع الدوران، وقائمة بيضاء تحكم الصلاحيات، ثم استبدلنا قواعده بنموذج لغوي فرأينا أن المعمارية لا تتغير. وبهذا نكون قد مشينا الطريق كاملا: من أول سطر بايثون، إلى الصورة كمصفوفة، إلى الكلمة كمتجه، إلى تدريب نموذج على بياناتنا، إلى وكيل ينفّذ. والخلاصة التي تكررت في كل أسبوع: الأدوات متاحة للجميع، والفرق يصنعه من يفهم بياناته ويقيس نتائجه بصدق.</p><div class="next">التالي: المشروع الختامي ثم الحفل الختامي. ابدأ بجمع بياناتك من اليوم</div></div></div></section>
+
+<footer>
+  <div class="wrap">
+    <div class="tag">مركز أثر للتدريب · من هنا يبدأ الأثر</div>
+    <div>البرنامج التأسيسي في الذكاء الاصطناعي · الأسبوع الرابع: الذكاء الاصطناعي التوليدي والتوكيلي · اليوم 13 · الثلاثاء 29 سبتمبر 2026م</div>
+  </div>
+</footer>
+
+<script>(function(){var d=function(){return document.querySelectorAll('.ex details')};var was=[];function open_(){was=[];d().forEach(function(x,i){was[i]=x.open;x.open=true;});}function back(){d().forEach(function(x,i){x.open=was[i];});}if(window.matchMedia){var m=window.matchMedia('print');if(m.addEventListener)m.addEventListener('change',function(e){e.matches?open_():back();});}window.addEventListener('beforeprint',open_);window.addEventListener('afterprint',back);})();</script>
+</body>
+</html>

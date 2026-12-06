@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="نفتح Colab ونكتب أول شيفرة: المتغيرات والأنواع والشروط والحلقات، وننتهي ببرنامج يحسب تقديرات صف كامل.">
+<title>اليوم 02: أول خطوة في بايثون · البرنامج التأسيسي في الذكاء الاصطناعي</title>
+<style>
+/* ============================================================
+   مركز أثر · البرنامج التأسيسي في الذكاء الاصطناعي
+   ورقة أنماط موحدة لصفحات الأيام التدريبية
+   لا اعتماد على الإنترنت · RTL · تطبع على A4
+   ============================================================ */
+
+:root{
+  /* الهوية */
+  --brand:        #7845B5;   /* البنفسجي */
+  --brand-dark:   #5B3190;
+  --brand-soft:   #F3EDFA;
+  --brand-line:   #E2D4F2;
+  --teal:         #01AAAD;   /* التركوازي */
+  --teal-dark:    #017E80;   /* للنص فوق الأبيض: يحقق التباين */
+  --teal-soft:    #E6F7F7;
+  --teal-line:    #BFE9EA;
+  --warn:         #C97A17;   /* برتقالي محروق · بمساحة ضيقة فقط */
+  --warn-soft:    #FDF3E7;
+  --warn-line:    #F0D9B8;
+
+  /* محايدات */
+  --ink:          #16131C;
+  --ink-2:        #3C3646;
+  --ink-3:        #6B6478;
+  --line:         #E4E1EA;
+  --line-2:       #EFEDF3;
+  --bg:           #FFFFFF;
+  --bg-2:         #FAF9FC;
+
+  /* كتل الشيفرة */
+  --code-bg:      #1E1B26;
+  --code-ink:     #E9E6F0;
+  --code-dim:     #9D96AC;
+  --code-key:     #C9A6F5;
+  --code-str:     #7FD9CE;
+  --code-num:     #F2A9A0;
+  --code-com:     #8A8398;
+
+  --radius:       14px;
+  --radius-sm:    10px;
+  --shadow:       0 1px 2px rgba(22,19,28,.05), 0 8px 24px rgba(22,19,28,.05);
+
+  --font-ar: "IBM Plex Sans Arabic", "IBMPlexSansArabic", "Noto Sans Arabic",
+             "Noto Naskh Arabic", "Segoe UI", "Tahoma", "Geeza Pro", "Arial", sans-serif;
+  --font-la: "IBM Plex Mono", "SFMono-Regular", "Cascadia Mono", "Consolas",
+             "DejaVu Sans Mono", "Liberation Mono", "Menlo", "Courier New", monospace;
+}
+
+*{ box-sizing:border-box; }
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  background:var(--bg-2);
+  color:var(--ink);
+  font-family:var(--font-ar);
+  font-size:16.5px;
+  line-height:1.95;
+  font-feature-settings:"kern" 1;
+  text-rendering:optimizeLegibility;
+}
+
+.wrap{ max-width:980px; margin:0 auto; padding:0 24px; }
+
+/* ---------- الشريط العلوي ---------- */
+.topbar{
+  background:var(--ink);
+  color:#fff;
+  padding:12px 0;
+  position:sticky; top:0; z-index:20;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.topbar .wrap{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14.5px; }
+.brand svg{ width:46px; height:auto; display:block; }
+.topbar .sep{ flex:1 1 auto; }
+.topbar .wk{
+  font-size:13px; color:#D9D4E4; font-weight:600;
+  border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:4px 14px;
+}
+
+/* ---------- الغلاف ---------- */
+.hero{
+  background:
+    radial-gradient(1100px 420px at 88% -40%, rgba(1,170,173,.30), transparent 62%),
+    linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 55%, #3E2066 100%);
+  color:#fff;
+  padding:54px 0 48px;
+}
+.hero .daytag{
+  display:inline-flex; align-items:center; gap:10px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.26);
+  border-radius:999px; padding:7px 18px;
+  font-size:14px; font-weight:600; letter-spacing:.2px;
+  margin-bottom:20px;
+}
+.hero .daytag b{ font-weight:800; }
+.hero h1{
+  margin:0 0 14px;
+  font-size:clamp(30px, 5vw, 44px);
+  line-height:1.4; font-weight:800; letter-spacing:-.4px;
+}
+.hero .sub{
+  margin:0; max-width:760px;
+  font-size:17.5px; line-height:1.9; color:#EDE6F7;
+}
+.hero .meta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+.hero .chip{
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:10px; padding:8px 14px; font-size:13.5px; font-weight:500;
+}
+.hero .chip .dot{
+  width:7px; height:7px; border-radius:50%; background:var(--teal);
+  box-shadow:0 0 0 3px rgba(1,170,173,.25); flex:none;
+}
+
+/* ---------- الأقسام ---------- */
+section{ padding:46px 0 10px; }
+.sec-head{ display:flex; align-items:flex-start; gap:16px; margin-bottom:26px; }
+.sec-head .n{
+  flex:none; width:44px; height:44px; border-radius:12px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:18px;
+}
+.sec-head.t2 .n{ background:var(--teal-dark); }
+.sec-head.t3 .n{ background:var(--ink); }
+.sec-head h2{ margin:0; font-size:25px; font-weight:800; line-height:1.5; }
+.sec-head p{ margin:4px 0 0; color:var(--ink-3); font-size:15px; }
+
+/* ---------- الأهداف ---------- */
+.goals{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:8px 24px 20px; box-shadow:var(--shadow);
+}
+.goals ol{ margin:0; padding:0; list-style:none; counter-reset:g; }
+.goals li{
+  counter-increment:g; position:relative;
+  padding:13px 46px 13px 0; border-bottom:1px solid var(--line-2);
+  font-size:16px;
+}
+.goals li:last-child{ border-bottom:0; }
+.goals li::before{
+  content:counter(g);
+  position:absolute; inset-inline-start:0; top:15px;
+  width:28px; height:28px; border-radius:8px;
+  background:var(--teal-soft); color:var(--teal-dark);
+  border:1px solid var(--teal-line);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800;
+}
+
+/* ---------- بطاقات المفاهيم ---------- */
+.concept{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:22px 24px; margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.concept .ch{ display:flex; align-items:center; gap:13px; margin-bottom:10px; }
+.concept .badge{
+  flex:none; width:34px; height:34px; border-radius:10px;
+  background:var(--brand-soft); color:var(--brand);
+  border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:15px;
+}
+.concept h3{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.concept p{ margin:0; color:var(--ink-2); }
+.example{
+  margin-top:14px; padding:13px 16px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm);
+  font-size:15px; color:#0B4F50;
+}
+
+/* ---------- خطوات التطبيق ---------- */
+.step{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:24px; margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.step-head{ display:flex; align-items:flex-start; gap:14px; margin-bottom:12px; }
+.step-num{
+  flex:none; width:38px; height:38px; border-radius:10px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:16px;
+}
+.step-head h4{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.step .desc{ margin:0 0 16px; color:var(--ink-2); }
+
+/* ---------- الشيفرة ---------- */
+.code{
+  background:var(--code-bg); border-radius:var(--radius-sm);
+  overflow:hidden; margin:16px 0; border:1px solid #2C2836;
+}
+.code .bar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:9px 15px; background:#262231; border-bottom:1px solid #332E40;
+  color:var(--code-dim); font-size:12.5px; font-weight:600;
+}
+.code .bar .lang{ font-family:var(--font-la); letter-spacing:.3px; }
+.code pre{
+  margin:0; padding:17px 18px; overflow-x:auto;
+  direction:ltr; text-align:left; unicode-bidi:isolate;
+}
+.code code{
+  font-family:var(--font-la); font-size:13.6px; line-height:1.85;
+  color:var(--code-ink); white-space:pre; display:block;
+}
+.tok-k{ color:var(--code-key); }
+.tok-s{ color:var(--code-str); }
+.tok-f{ color:var(--code-num); }
+.tok-c{ color:var(--code-com); font-style:italic; }
+/* العربية داخل الشيفرة: عزل اتجاهي حتى لا ينكسر السطر */
+.ar-iso{ unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+.ar-cm{  unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+
+/* ---------- الناتج ---------- */
+.out{
+  background:#F6F5F9; border:1px solid var(--line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm); overflow:hidden; margin:16px 0;
+}
+.out .lbl{
+  padding:8px 15px; background:#EFEDF4; border-bottom:1px solid var(--line);
+  font-size:12.5px; font-weight:700; color:var(--ink-3);
+}
+.out pre{ margin:0; padding:15px 18px; overflow-x:auto; }
+.out code{
+  font-family:var(--font-la); font-size:13.2px; line-height:1.8;
+  color:var(--ink); white-space:pre; display:block;
+}
+/* كل سطر ناتج يأخذ اتجاهه من أول حرف قوي فيه، وأرقامه معزولة LTR
+   حتى لا ينعكس ترتيب الأعداد داخل السطر العربي */
+.out .ar-line{ unicode-bidi:plaintext; display:block; }
+.out bdi{ unicode-bidi:isolate; }
+
+/* ---------- صورة معاينة ---------- */
+.shot{
+  margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm);
+  overflow:hidden; background:#fff;
+}
+.shot img{ display:block; width:100%; height:auto; }
+.shot .cap{
+  padding:8px 15px; font-size:12.5px; color:var(--ink-3);
+  border-top:1px solid var(--line-2); background:var(--bg-2);
+}
+
+/* ---------- خطوات يدوية مرقّمة ---------- */
+.manual{ margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm); overflow:hidden; }
+.mrow{ display:flex; gap:14px; align-items:flex-start; padding:13px 16px; border-bottom:1px solid var(--line-2); background:#fff; }
+.mrow:last-child{ border-bottom:0; }
+.mrow:nth-child(even){ background:var(--bg-2); }
+.mn{ flex:none; width:28px; height:28px; border-radius:8px; background:var(--brand-soft);
+     color:var(--brand); border:1px solid var(--brand-line);
+     display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+.mt b{ display:block; font-weight:700; font-size:15.6px; }
+.mt span{ display:block; color:var(--ink-3); font-size:14.3px; margin-top:1px; }
+
+/* ---------- صناديق التنبيه ---------- */
+.note, .tip, .warn{
+  border-radius:var(--radius-sm); padding:14px 17px; margin:16px 0;
+  font-size:15.3px; line-height:1.85;
+}
+.note{ background:var(--brand-soft); border:1px solid var(--brand-line);
+       border-inline-start:3px solid var(--brand); color:#3A2159; }
+.tip{  background:var(--teal-soft);  border:1px solid var(--teal-line);
+       border-inline-start:3px solid var(--teal-dark); color:#0B4F50; }
+.warn{ background:var(--warn-soft);  border:1px solid var(--warn-line);
+       border-inline-start:3px solid var(--warn); color:#6E420B; }
+.note b, .tip b, .warn b{ font-weight:800; }
+
+/* ---------- التمارين ---------- */
+.ex{
+  margin-top:18px; padding:17px 19px;
+  background:var(--bg-2); border:1px dashed var(--brand-line);
+  border-radius:var(--radius-sm);
+}
+.ex .tag{
+  display:inline-block; background:var(--brand); color:#fff;
+  font-size:12px; font-weight:700; padding:3px 12px;
+  border-radius:999px; margin-bottom:9px;
+}
+.ex p{ margin:0; color:var(--ink-2); }
+.ex details{ margin-top:12px; }
+.ex summary{
+  cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  color:var(--teal-dark); font-weight:700; font-size:14.5px;
+  padding:7px 14px; min-height:34px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-radius:999px; list-style:none; user-select:none;
+}
+.ex summary::-webkit-details-marker{ display:none; }
+.ex summary::before{ content:"◂"; font-size:12px; transition:transform .18s ease; }
+.ex details[open] summary::before{ transform:rotate(-90deg); }
+.ex details > div{
+  margin-top:11px; padding:14px 16px;
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm);
+  color:var(--ink-2); font-size:15.3px;
+}
+
+/* ---------- تبويبات (اليوم الأول) ---------- */
+.tabs{ display:flex; gap:10px; margin:22px 0 0; flex-wrap:wrap; }
+.tabs button{
+  font-family:inherit; font-size:15.5px; font-weight:700;
+  padding:11px 24px; min-height:46px;
+  border-radius:999px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; color:var(--ink-2);
+}
+.tabs button[aria-selected="true"]{
+  background:var(--brand); color:#fff; border-color:var(--brand);
+}
+.tabs button:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.panel[hidden]{ display:none; }
+.os-head{
+  display:flex; align-items:center; gap:12px;
+  margin:26px 0 18px; padding-bottom:14px; border-bottom:2px solid var(--line);
+}
+.os-head .ic{
+  width:40px; height:40px; border-radius:11px; flex:none;
+  background:var(--brand-soft); border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+}
+.os-head .ic svg{ width:22px; height:22px; }
+.os-head h3{ margin:0; font-size:21px; font-weight:800; }
+
+/* ---------- جداول ---------- */
+table{ width:100%; border-collapse:collapse; margin:16px 0; font-size:15px; }
+th, td{ padding:11px 14px; border:1px solid var(--line); text-align:start; vertical-align:top; }
+th{ background:var(--brand-soft); font-weight:700; color:#3A2159; }
+tbody tr:nth-child(even) td{ background:var(--bg-2); }
+td code, p code, li code{
+  font-family:var(--font-la); font-size:13.4px; direction:ltr;
+  unicode-bidi:isolate; display:inline-block;
+  background:#F1EFF6; border:1px solid var(--line);
+  border-radius:6px; padding:1px 7px; color:#3A2159;
+}
+
+/* ---------- الروابط ---------- */
+.links{ display:grid; grid-template-columns:repeat(auto-fit, minmax(265px,1fr)); gap:12px; }
+.links a{
+  display:block; text-decoration:none; padding:15px 17px;
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius-sm); min-height:44px;
+}
+.links a:hover{ border-color:var(--brand); background:var(--brand-soft); }
+.links a:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.links .nm{ display:block; font-weight:700; color:var(--ink); font-size:15.5px; }
+.links .ur{
+  display:block; margin-top:3px; color:var(--teal-dark);
+  font-family:var(--font-la); font-size:12.8px;
+  direction:ltr; unicode-bidi:isolate; text-align:start; word-break:break-all;
+}
+
+/* ---------- الختام ---------- */
+.closing{
+  background:linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+  color:#fff; border-radius:var(--radius); padding:28px 30px; margin-top:8px;
+}
+.closing h3{ margin:0 0 10px; font-size:21px; font-weight:800; }
+.closing p{ margin:0; color:#EDE6F7; }
+.closing .next{
+  margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.22);
+  font-size:15px; font-weight:600;
+}
+.selftask{
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius); padding:22px 24px; margin:22px 0;
+}
+.selftask .t{ font-weight:800; font-size:17.5px; margin-bottom:8px; color:#0B4F50; }
+.selftask p{ margin:0; color:#124E4F; }
+
+/* ---------- التذييل ---------- */
+footer{
+  margin-top:50px; padding:26px 0;
+  background:var(--ink); color:#C9C3D6; font-size:13.5px; text-align:center;
+}
+footer .tag{ color:#fff; font-weight:700; margin-bottom:4px; }
+
+/* ---------- حالة المسودة ---------- */
+.draft{
+  background:var(--warn-soft); border:1px solid var(--warn-line);
+  border-inline-start:4px solid var(--warn);
+  border-radius:var(--radius); padding:18px 22px; margin:24px 0 0;
+}
+.draft .t{ font-weight:800; color:#6E420B; margin-bottom:6px; font-size:16.5px; }
+.draft p{ margin:0; color:#6E420B; font-size:15.3px; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+
+@media (max-width:640px){
+  body{ font-size:16px; }
+  .wrap{ padding:0 16px; }
+  .hero{ padding:38px 0 34px; }
+  .step, .concept{ padding:18px 16px; }
+}
+
+/* ============================================================
+   الطباعة على A4
+   ============================================================ */
+@media print{
+  @page{ size:A4; margin:16mm 14mm; }
+  html, body{ background:#fff !important; color:#000 !important; font-size:10.6pt; line-height:1.7; }
+  .topbar{ display:none !important; }
+  .wrap{ max-width:none; padding:0; }
+  section{ padding:14pt 0 0; }
+
+  .hero{
+    background:#fff !important; color:#000 !important;
+    padding:0 0 10pt; border-bottom:2pt solid var(--brand);
+    margin-bottom:6pt;
+  }
+  .hero h1{ font-size:21pt; }
+  .hero .sub{ color:#333 !important; font-size:11pt; }
+  .hero .daytag{ background:#fff !important; border:1pt solid var(--brand) !important; color:var(--brand) !important; }
+  .hero .chip{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+
+  .concept, .step, .goals, .selftask, .ex, .note, .tip, .warn, .out, .shot, .links a, .manual, table{
+    box-shadow:none !important; break-inside:avoid; page-break-inside:avoid;
+  }
+  .step, .concept{ border:1pt solid #CCC !important; }
+  .sec-head{ break-after:avoid; page-break-after:avoid; }
+  h1, h2, h3, h4{ break-after:avoid; page-break-after:avoid; }
+
+  .code{ border:1pt solid #AAA !important; background:#FAFAFA !important; }
+  .code .bar{ background:#F0F0F0 !important; color:#444 !important; border-bottom:1pt solid #DDD !important; }
+  .code code{ color:#111 !important; font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+  .tok-k{ color:#5B3190 !important; font-weight:700; }
+  .tok-s{ color:#017E80 !important; }
+  .tok-f{ color:#8A3B2F !important; }
+  .tok-c{ color:#666 !important; }
+  .out code{ font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+
+  /* الحلول تُفتح كلها في النسخة المطبوعة */
+  .ex details{ display:block; }
+  .ex details > div{ display:block !important; }
+  .ex summary{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+  .ex summary::before{ content:"الحل: "; }
+
+  .closing{ background:#fff !important; color:#000 !important; border:2pt solid var(--brand); }
+  .closing p, .closing .next{ color:#333 !important; }
+  footer{ background:#fff !important; color:#555 !important; border-top:1pt solid #CCC; }
+  .shot img{ max-height:95mm; object-fit:contain; }
+  a{ color:#000 !important; text-decoration:none; }
+  .links .ur{ color:#444 !important; }
+  .panel[hidden]{ display:block !important; }   /* التبويبان معا عند الطباعة */
+  .tabs{ display:none !important; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 242.186 102.814" role="img" aria-label="مركز أثر" fill="none"><title>مركز أثر</title><path d="M192.007 94.192L192.007 76.592L-0.003 35.672L-0.003 102.812L18.007 102.812L18.007 57.782Z M233.337 102.812L215.327 102.812L215.327 34.862L233.337 34.862Z M146.957 25.752L137.867 34.842L121.227 18.202L104.577 34.842L95.487 25.752L121.227 0.002Z M242.187 9.422L235.747 2.992L223.967 14.772L212.187 2.992L205.747 9.422L223.967 27.662Z" fill="currentColor"/></svg><span>البرنامج التأسيسي في الذكاء الاصطناعي</span></div>
+    <div class="sep"></div>
+    <div class="wk">الأسبوع الأول: برمجة Python وعلوم البيانات</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="daytag"><b>اليوم 02</b> · السبت 5 سبتمبر 2026م</div>
+    <h1>أول خطوة في بايثون</h1>
+    <p class="sub">نفتح Colab ونكتب أول شيفرة: المتغيرات والأنواع والشروط والحلقات، وننتهي ببرنامج يحسب تقديرات صف كامل.</p>
+    <div class="meta"><div class="chip"><span class="dot"></span>المدة: ساعتان مع استراحة عشر دقائق</div><div class="chip"><span class="dot"></span>التوقيت: 5:00 مساءً إلى 7:00 مساءً</div><div class="chip"><span class="dot"></span>المنصة: افتراضيا عبر Zoom</div><div class="chip"><span class="dot"></span>الأداة: Google Colab</div></div>
+  </div>
+</div>
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">◆</div><div><h2>أهداف اليوم</h2>
+      <p>ما يُفترض أن يقدر عليه المتدرب بنهاية هذه الجلسة</p></div></div>
+    <div class="goals"><ol><li>أن يفرّق المتدرب بين الذكاء الاصطناعي وتعلم الآلة والتعلم العميق بأمثلة لا بتعريفات.</li><li>أن يفتح دفتر Colab ويشغّل خلية ويفهم معنى رقم التنفيذ بجوارها.</li><li>أن يستخدم المتغيرات والأنواع الأساسية ويعرف متى يحتاج التحويل بينها.</li><li>أن يكتب شرطا وحلقة تكرار لحل مسألة صغيرة كاملة.</li><li>أن يقرأ رسالة خطأ بايثون ويحدد السطر والسبب.</li></ol></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">١</div><div><h2>الجزء النظري</h2>
+      <p>المفاهيم الأساسية التي يقوم عليها التطبيق العملي</p></div></div>
+    <div class="concept"><div class="ch"><div class="badge">1</div><h3>ذكاء اصطناعي، تعلم آلة، تعلم عميق: ثلاث دوائر لا ثلاثة مرادفات</h3></div><p>الذكاء الاصطناعي هو الدائرة الكبرى: أي نظام يؤدي مهمة تحتاج ذكاء. وتعلم الآلة دائرة داخله: نظام يتعلم من أمثلة بدل أن نكتب له قواعد. والتعلم العميق دائرة أصغر داخل تعلم الآلة: شبكات عصبية بطبقات كثيرة. فكل تعلم عميق تعلم آلة، وليس كل ذكاء اصطناعي تعلم آلة.</p><div class="example">آلة حاسبة تحسب الضريبة بقاعدة مكتوبة: ذكاء اصطناعي تقليدي. نظام يتعلم من ألف فاتورة كيف يميّز الفاتورة المزوّرة: تعلم آلة.</div></div><div class="concept"><div class="ch"><div class="badge">2</div><h3>لماذا بايثون تحديدا؟</h3></div><p>ليست أسرع اللغات ولا أقدمها، لكن مكتبات الذكاء الاصطناعي كلها كُتبت لها: NumPy و Pandas و PyTorch و TensorFlow. ولغتها قريبة من الإنجليزية فيقرأها غير المبرمج. فاختيارها قرار عملي لا تفضيل ذوقي.</p><div class="example">سطر واحد في بايثون قد يساوي عشرين سطرا في لغة أخرى، وهذا يعني وقتا أقل في الكتابة ووقتا أكثر في التفكير.</div></div><div class="concept"><div class="ch"><div class="badge">3</div><h3>Colab: مختبرك بلا تثبيت</h3></div><p>دفتر Colab صفحة ويب فيها خلايا، كل خلية تكتب فيها شيفرة وتشغّلها فترى الناتج تحتها مباشرة. يعمل على خوادم Google فلا يستهلك جهازك، ويعطيك معالجا رسوميا مجانا عند الحاجة.</p><div class="example">الرقم بين قوسين مربعين بجوار الخلية ليس رقم السطر، بل ترتيب تنفيذها. فالخلية [5] هي خامس خلية شغّلتها في هذه الجلسة.</div></div><div class="concept"><div class="ch"><div class="badge">4</div><h3>المتغير: صندوق له اسم</h3></div><p>المتغير اسم تضع فيه قيمة لتستعملها لاحقا. وفي بايثون لا تعلن نوعه، بل يُستنتج من القيمة نفسها. والنوع مهم لأن ما تستطيع فعله بالقيمة يعتمد عليه: الأرقام تُجمع، والنصوص تُلصق، وخلطهما خطأ.</p><div class="example">العمر = 25 يجعله عددا صحيحا، و العمر = "25" يجعله نصا. والفرق بينهما سبب كثير من الأخطاء.</div></div><div class="concept"><div class="ch"><div class="badge">5</div><h3>الشرط: البرنامج يقرر</h3></div><p>if تنفّذ كتلة إذا تحقق الشرط، و else تنفّذ البديل. وبهذه الأداة البسيطة ينتقل البرنامج من سلسلة أوامر ثابتة إلى سلوك يتغير حسب المدخل. وفي بايثون الإزاحة بالمسافات هي التي تحدد ما ينتمي للكتلة، لا الأقواس.</p><div class="example">أربع مسافات في بداية السطر تعني أن هذا السطر داخل الشرط. وخطأ الإزاحة من أشهر أخطاء المبتدئ.</div></div><div class="concept"><div class="ch"><div class="badge">6</div><h3>الحلقة: نكرر بلا تكرار الكتابة</h3></div><p>الحلقة تنفّذ نفس الكتلة عدة مرات. ونوعها الأشهر for: تمر على مجموعة عناصر وتعالج كل عنصر. وهي الفرق بين كتابة الأمر مئة مرة وكتابته مرة واحدة داخل حلقة.</p><div class="example">for يوم in أيام الأسبوع: اطبع اليوم. سبع طباعات بسطرين.</div></div><div class="concept"><div class="ch"><div class="badge">7</div><h3>رسالة الخطأ صديقك لا عدوك</h3></div><p>عندما يفشل البرنامج يطبع بايثون رسالة تحدد نوع الخطأ ورقم السطر. أغلب المبتدئين يخافون من اللون الأحمر ولا يقرأون. والحقيقة أن آخر سطرين في الرسالة يحويان الجواب غالبا.</p><div class="example">NameError يعني اسما غير معرّف، و TypeError يعني عملية على نوع لا يقبلها، و IndentationError يعني إزاحة خاطئة.</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t2"><div class="n">٢</div><div><h2>الجزء العملي</h2>
+      <p>12 تطبيقا متدرجا من أول أمر طباعة إلى برنامج كامل. ومع كل تطبيق تمرين وحله مخفي.</p></div></div>
+    <div class="step"><div class="step-head"><div class="step-num">1</div><h4>أول خلية: الطباعة</h4></div><p class="desc">افتح Colab وأنشئ دفترا جديدا. اكتب في الخلية الأولى وشغّلها بـ Shift + Enter.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">print</span>(<span class="tok-s ar-iso">"مرحبا بالعالم"</span>)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"أهلا بكم في البرنامج التأسيسي"</span>)
+<span class="tok-k">print</span>(<span class="tok-s">"2 + 3 ="</span>, <span class="tok-f">2</span> + <span class="tok-f">3</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">مرحبا بالعالم</span>
+<span class="ar-line">أهلا بكم في البرنامج التأسيسي</span>
+<span class="ar-line"><bdi dir="ltr">2 + 3 = 5</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> print تطبع ما بين قوسيها. وعند الفصل بفاصلة تطبع القيم متتابعة وتضع مسافة بينها تلقائيا.</div><div class="ex"><span class="tag">تمرين</span><p>اطبع في سطر واحد اسمك ومدينتك مفصولين بفاصلة.</p><details><summary>اعرض الحل</summary><div>print("إبراهيم", "الرياض") وينتج: إبراهيم الرياض. ولو أردت فاصلة ظاهرة بينهما اكتب print("إبراهيم", "الرياض", sep="، ")</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">2</div><h4>المتغيرات والأنواع الأربعة</h4></div><p class="desc">نخزّن قيما ونفحص نوع كل واحدة. الأنواع الأربعة التي ستلازمك طوال البرنامج.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>الاسم   = <span class="tok-s ar-iso">"نورة"</span>          <span class="tok-c ar-cm"># نص str</span>
+العمر   = <span class="tok-f">25</span>               <span class="tok-c ar-cm"># عدد صحيح int</span>
+الدرجة  = <span class="tok-f">92.5</span>             <span class="tok-c ar-cm"># عدد عشري float</span>
+ناجح    = <span class="tok-k">True</span>             <span class="tok-c ar-cm"># قيمة منطقية bool</span>
+
+<span class="tok-k">print</span>(الاسم, <span class="tok-s">"|"</span>, <span class="tok-k">type</span>(الاسم))
+<span class="tok-k">print</span>(العمر, <span class="tok-s">"|"</span>, <span class="tok-k">type</span>(العمر))
+<span class="tok-k">print</span>(الدرجة, <span class="tok-s">"|"</span>, <span class="tok-k">type</span>(الدرجة))
+<span class="tok-k">print</span>(ناجح, <span class="tok-s">"|"</span>, <span class="tok-k">type</span>(ناجح))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">نورة | &lt;class 'str'&gt;</span>
+<span class="ar-line"><bdi dir="ltr">25 | &lt;class 'int'&gt;</bdi></span>
+<span class="ar-line"><bdi dir="ltr">92.5 | &lt;class 'float'&gt;</bdi></span>
+<span class="ar-line">True | &lt;class 'bool'&gt;</span></code></pre></div><div class="note"><b>لاحظ:</b> لم نعلن النوع في أي سطر، بل استنتجه بايثون من القيمة. وهذا يسمى التحديد الديناميكي للأنواع.</div><div class="ex"><span class="tag">تمرين</span><p>ما نوع القيمة الناتجة عن 10 / 2 ولماذا؟</p><details><summary>اعرض الحل</summary><div>النوع float والقيمة 5.0 وليست 5. لأن عامل القسمة / يرجع عشريا دائما في بايثون حتى لو كانت القسمة بلا باقٍ. وللحصول على عدد صحيح استخدم القسمة الصحيحة // فيعطي 5.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">3</div><h4>فخ النصوص والأرقام</h4></div><p class="desc">أشهر خطأ في اليوم الأول: جمع نص مع رقم. نراه ثم نتعلم التحويل.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>العمر_نصا = <span class="tok-s">"25"</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"النوع:"</span>, <span class="tok-k">type</span>(العمر_نصا))
+
+<span class="tok-c ar-cm"># هذا السطر يفشل، ولهذا كتبناه داخل try لنرى الرسالة</span>
+<span class="tok-k">try</span>:
+    <span class="tok-k">print</span>(العمر_نصا + <span class="tok-f">5</span>)
+<span class="tok-k">except</span> TypeError <span class="tok-k">as</span> خطأ:
+    <span class="tok-k">print</span>(<span class="tok-s ar-iso">"الخطأ:"</span>, خطأ)
+
+<span class="tok-c ar-cm"># الحل: التحويل الصريح</span>
+العمر = <span class="tok-k">int</span>(العمر_نصا)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"بعد التحويل:"</span>, العمر + <span class="tok-f">5</span>)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"والعكس:"</span>, <span class="tok-k">str</span>(العمر) + <span class="tok-s ar-iso">" سنة"</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">النوع: &lt;class 'str'&gt;</span>
+<span class="ar-line">الخطأ: can only concatenate str (not "int") to str</span>
+<span class="ar-line">بعد التحويل<bdi dir="ltr">: 30</bdi></span>
+<span class="ar-line">والعكس<bdi dir="ltr">: 25</bdi> سنة</span></code></pre></div><div class="note"><b>لاحظ:</b> رسالة الخطأ تقول حرفيا: لا يمكن لصق عدد صحيح بنص. وهي رسالة دقيقة تخبرك بالمشكلة والحل معا، لو قرأتها.</div><div class="ex"><span class="tag">تمرين</span><p>المستخدم أدخل "12" و"8" نصا وتريد مجموعهما. اكتب السطر الصحيح.</p><details><summary>اعرض الحل</summary><div>print(int("12") + int("8")) وينتج 20. ولو كتبت "12" + "8" بلا تحويل فالناتج النص "128" لأن علامة الجمع بين نصين تعني اللصق لا الجمع.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">4</div><h4>النصوص المنسقة والعمليات عليها</h4></div><p class="desc">نبني جملة من متغيرات، ونجرّب أشهر دوال النصوص.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>الاسم = <span class="tok-s ar-iso">"  نورة الحربي  "</span>
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الطول قبل التنظيف:"</span>, <span class="tok-k">len</span>(الاسم))
+نظيف = الاسم.strip()
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الطول بعد التنظيف:"</span>, <span class="tok-k">len</span>(نظيف))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"أول كلمة:"</span>, نظيف.split()[<span class="tok-f">0</span>])
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"هل يبدأ بنورة؟"</span>, نظيف.startswith(<span class="tok-s ar-iso">"نورة"</span>))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"بالاستبدال:"</span>, نظيف.replace(<span class="tok-s ar-iso">"الحربي"</span>, <span class="tok-s ar-iso">"القحطاني"</span>))
+
+الدرجة = <span class="tok-f">92.456</span>
+<span class="tok-k">print</span>(f"حصلت {نظيف} على {الدرجة:.1f} درجة")
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">الطول قبل التنظيف<bdi dir="ltr">: 15</bdi></span>
+<span class="ar-line">الطول بعد التنظيف<bdi dir="ltr">: 11</bdi></span>
+<span class="ar-line">أول كلمة: نورة</span>
+<span class="ar-line">هل يبدأ بنورة؟ True</span>
+<span class="ar-line">بالاستبدال: نورة القحطاني</span>
+<span class="ar-line">حصلت نورة الحربي على <bdi dir="ltr">92.5</bdi> درجة</span></code></pre></div><div class="note"><b>لاحظ:</b> الصيغة f تسمح بوضع المتغير داخل النص مباشرة، و .1f تعني اعرض منزلة عشرية واحدة. هذه الصيغة ستستخدمها كل يوم بعد اليوم.</div><div class="ex"><span class="tag">تمرين</span><p>اطبع الاسم بأحرف كبيرة إن كان إنجليزيا. وما أثر الدالة على النص العربي؟</p><details><summary>اعرض الحل</summary><div>نظيف.upper() وعلى العربية لا أثر لها إطلاقا لأن الأبجدية العربية ليس فيها حالة كبيرة وصغيرة. وهذه نقطة مهمة: كثير من دوال تنظيف النصوص الجاهزة مصممة للإنجليزية ولا تفيد مع العربية، وسنرى بديلها في أسبوع معالجة اللغات.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">5</div><h4>الإدخال من المستخدم</h4></div><p class="desc">نستقبل قيمة من المستخدم ونتعامل معها. وانتبه: input ترجع نصا دائما.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># في Colab يظهر مربع إدخال أسفل الخلية</span>
+الاسم = <span class="tok-k">input</span>(<span class="tok-s ar-iso">"اكتب اسمك: "</span>)
+العمر = <span class="tok-k">input</span>(<span class="tok-s ar-iso">"اكتب عمرك: "</span>)
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"نوع ما أدخلته في العمر:"</span>, <span class="tok-k">type</span>(العمر))
+
+العمر_رقما = <span class="tok-k">int</span>(العمر)
+<span class="tok-k">print</span>(f"أهلا {الاسم}، بعد عشر سنوات سيكون عمرك {العمر_رقما + <span class="tok-f">10</span>}")
+</code></pre></div><div class="out"><div class="lbl">مثال لجلسة تشغيل</div><pre><code><span class="ar-line">اكتب اسمك: نورة</span>
+<span class="ar-line">اكتب عمرك<bdi dir="ltr">: 25</bdi></span>
+<span class="ar-line">نوع ما أدخلته في العمر: &lt;class 'str'&gt;</span>
+<span class="ar-line">أهلا نورة، بعد عشر سنوات سيكون عمرك <bdi dir="ltr">35</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> input ترجع نصا حتى لو كتب المستخدم رقما. نسيان int هنا هو سبب الخطأ الأكثر تكرارا في برامج المبتدئين.</div><div class="ex"><span class="tag">تمرين</span><p>ماذا يحدث لو كتب المستخدم كلمة بدل الرقم؟ وكيف تحمي برنامجك؟</p><details><summary>اعرض الحل</summary><div>يفشل int برسالة ValueError ويتوقف البرنامج. والحماية بوضع التحويل داخل try و except ValueError، وطباعة رسالة واضحة تطلب رقما. سنتوسع في هذا في اليوم الثالث.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">6</div><h4>الشرط: البرنامج يقرر</h4></div><p class="desc">نحوّل درجة إلى تقدير. انتبه إلى الإزاحة بأربع مسافات، فهي التي تحدد الكتلة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>درجة = <span class="tok-f">84</span>
+
+<span class="tok-k">if</span> درجة &gt;= <span class="tok-f">90</span>:
+    <span class="tok-k">print</span>(<span class="tok-s ar-iso">"ممتاز"</span>)
+<span class="tok-k">elif</span> درجة &gt;= <span class="tok-f">80</span>:
+    <span class="tok-k">print</span>(<span class="tok-s ar-iso">"جيد جدا"</span>)
+<span class="tok-k">elif</span> درجة &gt;= <span class="tok-f">70</span>:
+    <span class="tok-k">print</span>(<span class="tok-s ar-iso">"جيد"</span>)
+<span class="tok-k">else</span>:
+    <span class="tok-k">print</span>(<span class="tok-s ar-iso">"يحتاج متابعة"</span>)
+
+<span class="tok-c ar-cm"># شرط مختصر في سطر واحد</span>
+الحالة = <span class="tok-s ar-iso">"ناجح"</span> <span class="tok-k">if</span> درجة &gt;= <span class="tok-f">60</span> <span class="tok-k">else</span> <span class="tok-s ar-iso">"راسب"</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الحالة:"</span>, الحالة)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">جيد جدا</span>
+<span class="ar-line">الحالة: ناجح</span></code></pre></div><div class="note"><b>لاحظ:</b> elif تعني وإلا إذا. وبايثون يفحص الشروط بالترتيب ويتوقف عند أول شرط يتحقق، ولهذا نرتبها من الأعلى إلى الأدنى.</div><div class="ex"><span class="tag">تمرين</span><p>لو كتبنا الشروط من الأصغر للأكبر، أي شرط سيتحقق دائما للدرجة 95 ولماذا؟</p><details><summary>اعرض الحل</summary><div>سيتحقق أول شرط وهو درجة &gt;= 70 فيطبع جيد، ولن تصل أبدا إلى شرط الممتاز. لأن بايثون يتوقف عند أول شرط صحيح. ولهذا الترتيب من الأعلى إلى الأدنى ليس تفضيلا بل شرط صحة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">7</div><h4>العوامل المنطقية</h4></div><p class="desc">نركّب أكثر من شرط بـ and و or و not.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>درجة = <span class="tok-f">85</span>
+حضور = <span class="tok-f">18</span>
+
+مؤهل = درجة &gt;= <span class="tok-f">75</span> <span class="tok-k">and</span> حضور &gt;= <span class="tok-f">15</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"مؤهل للشهادة؟"</span>, مؤهل)
+
+يحتاج_متابعة = درجة &lt; <span class="tok-f">60</span> <span class="tok-k">or</span> حضور &lt; <span class="tok-f">10</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"يحتاج متابعة؟"</span>, يحتاج_متابعة)
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"ليس مؤهلا؟"</span>, <span class="tok-k">not</span> مؤهل)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"في المدى 80 إلى 90؟"</span>, <span class="tok-f">80</span> &lt;= درجة &lt;= <span class="tok-f">90</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">مؤهل للشهادة؟ True</span>
+<span class="ar-line">يحتاج متابعة؟ False</span>
+<span class="ar-line">ليس مؤهلا؟ False</span>
+<span class="ar-line">في المدى <bdi dir="ltr">80</bdi> إلى <bdi dir="ltr">90</bdi>؟ True</span></code></pre></div><div class="note"><b>لاحظ:</b> السطر الأخير ميزة جميلة في بايثون: تستطيع كتابة المدى كما تكتبه في الرياضيات، بينما تحتاج أغلب اللغات شرطين منفصلين.</div><div class="ex"><span class="tag">تمرين</span><p>اكتب شرطا يكون صحيحا إذا كانت الدرجة 90 فأعلى أو كان الحضور كاملا 20.</p><details><summary>اعرض الحل</summary><div>متميز = درجة &gt;= 90 or حضور == 20 وفي مثالنا النتيجة False لأن الدرجة 85 والحضور 18. ولاحظ المساواة بعلامتين == لأن العلامة الواحدة = معناها الإسناد لا المقارنة، وخلطهما خطأ شائع.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">8</div><h4>حلقة for على مجموعة</h4></div><p class="desc">نمر على عناصر ونعالج كل واحد. هذه أكثر بنية ستستخدمها في البرنامج كله.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>أيام = [<span class="tok-s ar-iso">"السبت"</span>, <span class="tok-s ar-iso">"الاثنين"</span>, <span class="tok-s ar-iso">"الثلاثاء"</span>]
+
+<span class="tok-k">for</span> يوم <span class="tok-k">in</span> أيام:
+    <span class="tok-k">print</span>(<span class="tok-s ar-iso">"جلسة يوم"</span>, يوم)
+
+<span class="tok-k">print</span>(<span class="tok-s">"-"</span> * <span class="tok-f">25</span>)
+
+<span class="tok-k">for</span> رقم <span class="tok-k">in</span> <span class="tok-k">range</span>(<span class="tok-f">1</span>, <span class="tok-f">6</span>):
+    <span class="tok-k">print</span>(f"{رقم} × 7 = {رقم * <span class="tok-f">7</span>}")
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">جلسة يوم السبت</span>
+<span class="ar-line">جلسة يوم الاثنين</span>
+<span class="ar-line">جلسة يوم الثلاثاء</span>
+<span class="ar-line">-------------------------</span>
+<span class="ar-line"><bdi dir="ltr">1 × 7 = 7</bdi></span>
+<span class="ar-line"><bdi dir="ltr">2 × 7 = 14</bdi></span>
+<span class="ar-line"><bdi dir="ltr">3 × 7 = 21</bdi></span>
+<span class="ar-line"><bdi dir="ltr">4 × 7 = 28</bdi></span>
+<span class="ar-line"><bdi dir="ltr">5 × 7 = 35</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> range(1, 6) تنتج الأرقام من 1 إلى 5، والرقم الثاني غير مشمول. هذه القاعدة نفسها ستلاحقك في الشرائح والمصفوفات لاحقا.</div><div class="ex"><span class="tag">تمرين</span><p>اطبع جدول ضرب الرقم 9 من 1 إلى 10.</p><details><summary>اعرض الحل</summary><div>for i in range(1, 11):\n    print(f"{i} × 9 = {i * 9}")\nولاحظ أننا كتبنا 11 لا 10، لأن الطرف الثاني في range غير مشمول.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">9</div><h4>جمع نتيجة داخل حلقة</h4></div><p class="desc">النمط الأشهر: نبدأ بمتغير فارغ ونملؤه أثناء الدوران.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>درجات = [<span class="tok-f">85</span>, <span class="tok-f">92</span>, <span class="tok-f">78</span>, <span class="tok-f">95</span>, <span class="tok-f">64</span>]
+
+المجموع = <span class="tok-f">0</span>
+الأعلى = درجات[<span class="tok-f">0</span>]
+
+<span class="tok-k">for</span> د <span class="tok-k">in</span> درجات:
+    المجموع = المجموع + د
+    <span class="tok-k">if</span> د &gt; الأعلى:
+        الأعلى = د
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"المجموع:"</span>, المجموع)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"المتوسط:"</span>, المجموع / <span class="tok-k">len</span>(درجات))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الأعلى:"</span>, الأعلى)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"وبالدوال الجاهزة:"</span>, <span class="tok-k">sum</span>(درجات), <span class="tok-k">sum</span>(درجات) / <span class="tok-k">len</span>(درجات), <span class="tok-k">max</span>(درجات))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">المجموع<bdi dir="ltr">: 414</bdi></span>
+<span class="ar-line">المتوسط<bdi dir="ltr">: 82.8</bdi></span>
+<span class="ar-line">الأعلى<bdi dir="ltr">: 95</bdi></span>
+<span class="ar-line">وبالدوال الجاهزة<bdi dir="ltr">: 414 82.8 95</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> كتبنا المنطق يدويا أولا ثم أظهرنا الدوال الجاهزة. افهم اليدوي لتعرف ماذا تفعل الجاهزة، واستخدم الجاهزة في عملك.</div><div class="ex"><span class="tag">تمرين</span><p>عدّل الحلقة لتحسب عدد الدرجات التي تجاوزت 80.</p><details><summary>اعرض الحل</summary><div>عداد = 0 ثم داخل الحلقة: if د &gt; 80: عداد += 1 ثم print(عداد) والناتج 3 وهي 85 و92 و95. والعلامة += اختصار لـ عداد = عداد + 1.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">10</div><h4>حلقة while والخروج منها</h4></div><p class="desc">تكرر ما دام الشرط صحيحا. قوية وخطيرة: نسيان تغيير الشرط يعني حلقة لا تنتهي.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>رصيد = <span class="tok-f">100</span>
+شهر = <span class="tok-f">0</span>
+
+<span class="tok-k">while</span> رصيد &gt; <span class="tok-f">20</span>:
+    رصيد = رصيد - <span class="tok-f">25</span>
+    شهر = شهر + <span class="tok-f">1</span>
+    <span class="tok-k">print</span>(f"الشهر {شهر}: بقي {رصيد}")
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"توقفنا عند رصيد"</span>, رصيد)
+
+<span class="tok-c ar-cm"># break للخروج المبكر، و continue لتخطي دورة</span>
+<span class="tok-k">for</span> رقم <span class="tok-k">in</span> <span class="tok-k">range</span>(<span class="tok-f">1</span>, <span class="tok-f">10</span>):
+    <span class="tok-k">if</span> رقم == <span class="tok-f">4</span>:
+        <span class="tok-k">continue</span>          <span class="tok-c ar-cm"># تخطَّ الأربعة</span>
+    <span class="tok-k">if</span> رقم &gt; <span class="tok-f">6</span>:
+        <span class="tok-k">break</span>             <span class="tok-c ar-cm"># اخرج بعد الستة</span>
+    <span class="tok-k">print</span>(رقم, end=<span class="tok-s">" "</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">الشهر <bdi dir="ltr">1:</bdi> بقي <bdi dir="ltr">75</bdi></span>
+<span class="ar-line">الشهر <bdi dir="ltr">2:</bdi> بقي <bdi dir="ltr">50</bdi></span>
+<span class="ar-line">الشهر <bdi dir="ltr">3:</bdi> بقي <bdi dir="ltr">25</bdi></span>
+<span class="ar-line">الشهر <bdi dir="ltr">4:</bdi> بقي <bdi dir="ltr">0</bdi></span>
+<span class="ar-line">توقفنا عند رصيد <bdi dir="ltr">0</bdi></span>
+<span class="ar-line"><bdi dir="ltr">1 2 3 5 6</bdi> </span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ أن الحلقة توقفت عند صفر لا عند 20، لأن الشرط يُفحص قبل كل دورة لا بعدها. وغياب الرقم 4 من السطر الأخير بسبب continue.</div><div class="ex"><span class="tag">تمرين</span><p>ما الخطر في حلقة while لو نسيت السطر الذي يغيّر الرصيد؟</p><details><summary>اعرض الحل</summary><div>تصير حلقة لا نهائية لأن الشرط يبقى صحيحا للأبد، ويتجمد الدفتر حتى توقفه يدويا بزر الإيقاف في Colab. القاعدة: كل while لا بد أن يحوي جسمها سطرا يقرّب الشرط من أن يصير خطأ.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">11</div><h4>اقرأ رسالة الخطأ</h4></div><p class="desc">نصنع ثلاثة أخطاء عمدا ونقرأ رسائلها. من يتقن هذا يحل مشاكله وحده.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">import</span> traceback
+
+محاولات = [
+    (<span class="tok-s">"NameError"</span>,  <span class="tok-k">lambda</span>: <span class="tok-k">print</span>(متغير_غير_موجود)),
+    (<span class="tok-s">"TypeError"</span>,  <span class="tok-k">lambda</span>: <span class="tok-k">print</span>(<span class="tok-s ar-iso">"نص"</span> + <span class="tok-f">5</span>)),
+    (<span class="tok-s">"ValueError"</span>, <span class="tok-k">lambda</span>: <span class="tok-k">int</span>(<span class="tok-s ar-iso">"ليس رقما"</span>)),
+    (<span class="tok-s">"ZeroDivisionError"</span>, <span class="tok-k">lambda</span>: <span class="tok-f">10</span> / <span class="tok-f">0</span>),
+    (<span class="tok-s">"IndexError"</span>, <span class="tok-k">lambda</span>: [<span class="tok-f">1</span>, <span class="tok-f">2</span>, <span class="tok-f">3</span>][<span class="tok-f">7</span>]),
+]
+
+<span class="tok-k">for</span> اسم, محاولة <span class="tok-k">in</span> محاولات:
+    <span class="tok-k">try</span>:
+        محاولة()
+    <span class="tok-k">except</span> Exception <span class="tok-k">as</span> خطأ:
+        <span class="tok-k">print</span>(f"{<span class="tok-k">type</span>(خطأ).__name__:20s} -&gt; {خطأ}")
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">NameError            -&gt; name 'متغير_غير_موجود' is not defined</span>
+<span class="ar-line">TypeError            -&gt; can only concatenate str (not "int") to str</span>
+<span class="ar-line"><bdi dir="ltr">ValueError           -&gt; invalid literal for int() with base 10: '</bdi>ليس رقما'</span>
+<span class="ar-line">ZeroDivisionError    -&gt; division by zero</span>
+<span class="ar-line">IndexError           -&gt; list index out of range</span></code></pre></div><div class="note"><b>لاحظ:</b> كل رسالة تقول بالضبط ما المشكلة. النوع يخبرك بالفئة، والنص يخبرك بالتفصيل. ومع الخطأ الحقيقي يظهر رقم السطر أيضا في آخر الرسالة.</div><div class="ex"><span class="tag">تمرين</span><p>أي الأخطاء الخمسة يحدث عند محاولة الوصول إلى عنصر برقم موقع أكبر من حجم القائمة؟</p><details><summary>اعرض الحل</summary><div>الخطأ IndexError ورسالته list index out of range. وفي مثالنا القائمة فيها ثلاثة عناصر مواقعها 0 و1 و2، وطلبنا الموقع 7 فلم يوجد. وتذكّر أن آخر موقع يساوي الطول ناقص واحد.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">12</div><h4>المشروع المصغر: آلة حاسبة للتقديرات</h4></div><p class="desc">نجمع اليوم كله: متغيرات وشروط وحلقة ومعالجة خطأ في برنامج واحد.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>طلاب = [
+    (<span class="tok-s ar-iso">"أحمد"</span>, <span class="tok-f">85</span>), (<span class="tok-s ar-iso">"سارة"</span>, <span class="tok-f">92</span>), (<span class="tok-s ar-iso">"خالد"</span>, <span class="tok-f">58</span>),
+    (<span class="tok-s ar-iso">"نورة"</span>, <span class="tok-f">95</span>), (<span class="tok-s ar-iso">"فهد"</span>, <span class="tok-f">71</span>), (<span class="tok-s ar-iso">"ليلى"</span>, <span class="tok-f">100</span>),
+]
+
+مجموع = <span class="tok-f">0</span>
+ناجحون = <span class="tok-f">0</span>
+
+<span class="tok-k">print</span>(f"{<span class="tok-s ar-iso">'الاسم'</span>:&lt;8}{<span class="tok-s ar-iso">'الدرجة'</span>:&lt;8}{<span class="tok-s ar-iso">'التقدير'</span>}")
+<span class="tok-k">print</span>(<span class="tok-s">"-"</span> * <span class="tok-f">28</span>)
+
+<span class="tok-k">for</span> اسم, درجة <span class="tok-k">in</span> طلاب:
+    <span class="tok-k">if</span> درجة &gt;= <span class="tok-f">90</span>:
+        تقدير = <span class="tok-s ar-iso">"ممتاز"</span>
+    <span class="tok-k">elif</span> درجة &gt;= <span class="tok-f">80</span>:
+        تقدير = <span class="tok-s ar-iso">"جيد جدا"</span>
+    <span class="tok-k">elif</span> درجة &gt;= <span class="tok-f">70</span>:
+        تقدير = <span class="tok-s ar-iso">"جيد"</span>
+    <span class="tok-k">else</span>:
+        تقدير = <span class="tok-s ar-iso">"يحتاج متابعة"</span>
+
+    <span class="tok-k">if</span> درجة &gt;= <span class="tok-f">70</span>:
+        ناجحون += <span class="tok-f">1</span>
+    مجموع += درجة
+    <span class="tok-k">print</span>(f"{اسم:&lt;8}{درجة:&lt;8}{تقدير}")
+
+<span class="tok-k">print</span>(<span class="tok-s">"-"</span> * <span class="tok-f">28</span>)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد الطلاب   :"</span>, <span class="tok-k">len</span>(طلاب))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"المتوسط      :"</span>, <span class="tok-k">round</span>(مجموع / <span class="tok-k">len</span>(طلاب), <span class="tok-f">2</span>))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الناجحون     :"</span>, ناجحون)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"نسبة النجاح  :"</span>, <span class="tok-k">round</span>(ناجحون / <span class="tok-k">len</span>(طلاب) * <span class="tok-f">100</span>, <span class="tok-f">1</span>), <span class="tok-s">"%"</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">الاسم   الدرجة  التقدير</span>
+<span class="ar-line">----------------------------</span>
+<span class="ar-line">أحمد    <bdi dir="ltr">85</bdi>      جيد جدا</span>
+<span class="ar-line">سارة    <bdi dir="ltr">92</bdi>      ممتاز</span>
+<span class="ar-line">خالد    <bdi dir="ltr">58</bdi>      يحتاج متابعة</span>
+<span class="ar-line">نورة    <bdi dir="ltr">95</bdi>      ممتاز</span>
+<span class="ar-line">فهد     <bdi dir="ltr">71</bdi>      جيد</span>
+<span class="ar-line">ليلى    <bdi dir="ltr">100</bdi>     ممتاز</span>
+<span class="ar-line">----------------------------</span>
+<span class="ar-line">عدد الطلاب   <bdi dir="ltr">: 6</bdi></span>
+<span class="ar-line">المتوسط      <bdi dir="ltr">: 83.5</bdi></span>
+<span class="ar-line">الناجحون     <bdi dir="ltr">: 5</bdi></span>
+<span class="ar-line">نسبة النجاح  <bdi dir="ltr">: 83.3 %</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ أننا كررنا سلسلة الشروط داخل الحلقة. غدا سنحوّلها إلى دالة تُكتب مرة وتُستدعى، وستفهم حينها لماذا الدوال ليست رفاهية.</div><div class="ex"><span class="tag">تمرين</span><p>أضف طباعة لاسم صاحب أعلى درجة دون استخدام دالة max.</p><details><summary>اعرض الحل</summary><div>أنشئ قبل الحلقة: أعلى_اسم, أعلى_درجة = "", 0 ثم داخلها: if درجة &gt; أعلى_درجة: أعلى_درجة, أعلى_اسم = درجة, اسم ثم اطبع بعد الحلقة. والناتج ليلى بدرجة 100.</div></details></div></div>
+  </div>
+</section>
+
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t3"><div class="n">⟶</div><div><h2>الروابط والمصادر</h2>
+      <p>روابط رسمية مستخدمة في هذا اليوم</p></div></div>
+    <div class="links"><a href="https://colab.research.google.com" target="_blank" rel="noopener"><span class="nm">Google Colab</span><span class="ur">colab.research.google.com</span></a><a href="https://docs.python.org/3/tutorial/introduction.html" target="_blank" rel="noopener"><span class="nm">جولة بايثون الرسمية</span><span class="ur">docs.python.org/3/tutorial</span></a><a href="https://docs.python.org/3/library/stdtypes.html" target="_blank" rel="noopener"><span class="nm">مرجع الأنواع المدمجة</span><span class="ur">docs.python.org · stdtypes</span></a></div>
+  </div>
+</section>
+
+<section><div class="wrap"><div class="selftask"><div class="t">تمرين ذاتي قبل اليوم التالي</div><p>اكتب برنامجا يطلب من المستخدم ثلاث درجات واحدة تلو الأخرى، ويحوّلها إلى أرقام داخل try، ويطبع المجموع والمتوسط وأعلى درجة والتقدير المقابل للمتوسط. ثم أضف شرطا يرفض أي درجة خارج المدى من صفر إلى مئة ويطلبها من جديد باستخدام حلقة while. واختبر برنامجك بإدخال حرف بدل رقم، وبإدخال 150، وتأكد أنه لا ينهار في الحالتين.</p></div><div class="closing"><h3>ماذا أنجزنا اليوم</h3><p>فتحنا أول دفتر وكتبنا أول سطر، وتعلمنا أن المتغير صندوق له اسم ونوع يُستنتج من قيمته، وأن أشهر خطأ في البداية هو خلط النص بالرقم. ثم جعلنا البرنامج يقرر بالشروط ويكرر بالحلقات، وأنهينا ببرنامج يحسب تقديرات صف كامل. وأهم عادة اكتسبناها اليوم أننا نقرأ رسالة الخطأ بدل أن نخاف منها.</p><div class="next">التالي: اليوم الثالث: نترك الأوامر المتفرقة إلى هياكل البيانات والدوال، ونبني برنامجا يقرأ ملفا ويصدّر تقريرا</div></div></div></section>
+
+<footer>
+  <div class="wrap">
+    <div class="tag">مركز أثر للتدريب · من هنا يبدأ الأثر</div>
+    <div>البرنامج التأسيسي في الذكاء الاصطناعي · الأسبوع الأول: برمجة Python وعلوم البيانات · اليوم 02 · السبت 5 سبتمبر 2026م</div>
+  </div>
+</footer>
+
+<script>(function(){var d=function(){return document.querySelectorAll('.ex details')};var was=[];function open_(){was=[];d().forEach(function(x,i){was[i]=x.open;x.open=true;});}function back(){d().forEach(function(x,i){x.open=was[i];});}if(window.matchMedia){var m=window.matchMedia('print');if(m.addEventListener)m.addEventListener('change',function(e){e.matches?open_():back();});}window.addEventListener('beforeprint',open_);window.addEventListener('afterprint',back);})();</script>
+</body>
+</html>
