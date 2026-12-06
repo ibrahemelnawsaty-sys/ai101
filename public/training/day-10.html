@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="نختم أسبوع معالجة اللغات الطبيعية: نتجاوز حدود TF-IDF بالتمثيلات المتجهة، نوسّع التصنيف لأربع نوايا، وننتهي بروبوت محادثة تفاعلي كامل.">
+<title>اليوم 10: من التشابه إلى روبوت محادثة · البرنامج التأسيسي في الذكاء الاصطناعي</title>
+<style>
+/* ============================================================
+   مركز أثر · البرنامج التأسيسي في الذكاء الاصطناعي
+   ورقة أنماط موحدة لصفحات الأيام التدريبية
+   لا اعتماد على الإنترنت · RTL · تطبع على A4
+   ============================================================ */
+
+:root{
+  /* الهوية */
+  --brand:        #7845B5;   /* البنفسجي */
+  --brand-dark:   #5B3190;
+  --brand-soft:   #F3EDFA;
+  --brand-line:   #E2D4F2;
+  --teal:         #01AAAD;   /* التركوازي */
+  --teal-dark:    #017E80;   /* للنص فوق الأبيض: يحقق التباين */
+  --teal-soft:    #E6F7F7;
+  --teal-line:    #BFE9EA;
+  --warn:         #C97A17;   /* برتقالي محروق · بمساحة ضيقة فقط */
+  --warn-soft:    #FDF3E7;
+  --warn-line:    #F0D9B8;
+
+  /* محايدات */
+  --ink:          #16131C;
+  --ink-2:        #3C3646;
+  --ink-3:        #6B6478;
+  --line:         #E4E1EA;
+  --line-2:       #EFEDF3;
+  --bg:           #FFFFFF;
+  --bg-2:         #FAF9FC;
+
+  /* كتل الشيفرة */
+  --code-bg:      #1E1B26;
+  --code-ink:     #E9E6F0;
+  --code-dim:     #9D96AC;
+  --code-key:     #C9A6F5;
+  --code-str:     #7FD9CE;
+  --code-num:     #F2A9A0;
+  --code-com:     #8A8398;
+
+  --radius:       14px;
+  --radius-sm:    10px;
+  --shadow:       0 1px 2px rgba(22,19,28,.05), 0 8px 24px rgba(22,19,28,.05);
+
+  --font-ar: "IBM Plex Sans Arabic", "IBMPlexSansArabic", "Noto Sans Arabic",
+             "Noto Naskh Arabic", "Segoe UI", "Tahoma", "Geeza Pro", "Arial", sans-serif;
+  --font-la: "IBM Plex Mono", "SFMono-Regular", "Cascadia Mono", "Consolas",
+             "DejaVu Sans Mono", "Liberation Mono", "Menlo", "Courier New", monospace;
+}
+
+*{ box-sizing:border-box; }
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  background:var(--bg-2);
+  color:var(--ink);
+  font-family:var(--font-ar);
+  font-size:16.5px;
+  line-height:1.95;
+  font-feature-settings:"kern" 1;
+  text-rendering:optimizeLegibility;
+}
+
+.wrap{ max-width:980px; margin:0 auto; padding:0 24px; }
+
+/* ---------- الشريط العلوي ---------- */
+.topbar{
+  background:var(--ink);
+  color:#fff;
+  padding:12px 0;
+  position:sticky; top:0; z-index:20;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.topbar .wrap{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14.5px; }
+.brand svg{ width:46px; height:auto; display:block; }
+.topbar .sep{ flex:1 1 auto; }
+.topbar .wk{
+  font-size:13px; color:#D9D4E4; font-weight:600;
+  border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:4px 14px;
+}
+
+/* ---------- الغلاف ---------- */
+.hero{
+  background:
+    radial-gradient(1100px 420px at 88% -40%, rgba(1,170,173,.30), transparent 62%),
+    linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 55%, #3E2066 100%);
+  color:#fff;
+  padding:54px 0 48px;
+}
+.hero .daytag{
+  display:inline-flex; align-items:center; gap:10px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.26);
+  border-radius:999px; padding:7px 18px;
+  font-size:14px; font-weight:600; letter-spacing:.2px;
+  margin-bottom:20px;
+}
+.hero .daytag b{ font-weight:800; }
+.hero h1{
+  margin:0 0 14px;
+  font-size:clamp(30px, 5vw, 44px);
+  line-height:1.4; font-weight:800; letter-spacing:-.4px;
+}
+.hero .sub{
+  margin:0; max-width:760px;
+  font-size:17.5px; line-height:1.9; color:#EDE6F7;
+}
+.hero .meta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+.hero .chip{
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:10px; padding:8px 14px; font-size:13.5px; font-weight:500;
+}
+.hero .chip .dot{
+  width:7px; height:7px; border-radius:50%; background:var(--teal);
+  box-shadow:0 0 0 3px rgba(1,170,173,.25); flex:none;
+}
+
+/* ---------- الأقسام ---------- */
+section{ padding:46px 0 10px; }
+.sec-head{ display:flex; align-items:flex-start; gap:16px; margin-bottom:26px; }
+.sec-head .n{
+  flex:none; width:44px; height:44px; border-radius:12px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:18px;
+}
+.sec-head.t2 .n{ background:var(--teal-dark); }
+.sec-head.t3 .n{ background:var(--ink); }
+.sec-head h2{ margin:0; font-size:25px; font-weight:800; line-height:1.5; }
+.sec-head p{ margin:4px 0 0; color:var(--ink-3); font-size:15px; }
+
+/* ---------- الأهداف ---------- */
+.goals{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:8px 24px 20px; box-shadow:var(--shadow);
+}
+.goals ol{ margin:0; padding:0; list-style:none; counter-reset:g; }
+.goals li{
+  counter-increment:g; position:relative;
+  padding:13px 46px 13px 0; border-bottom:1px solid var(--line-2);
+  font-size:16px;
+}
+.goals li:last-child{ border-bottom:0; }
+.goals li::before{
+  content:counter(g);
+  position:absolute; inset-inline-start:0; top:15px;
+  width:28px; height:28px; border-radius:8px;
+  background:var(--teal-soft); color:var(--teal-dark);
+  border:1px solid var(--teal-line);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800;
+}
+
+/* ---------- بطاقات المفاهيم ---------- */
+.concept{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:22px 24px; margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.concept .ch{ display:flex; align-items:center; gap:13px; margin-bottom:10px; }
+.concept .badge{
+  flex:none; width:34px; height:34px; border-radius:10px;
+  background:var(--brand-soft); color:var(--brand);
+  border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:15px;
+}
+.concept h3{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.concept p{ margin:0; color:var(--ink-2); }
+.example{
+  margin-top:14px; padding:13px 16px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm);
+  font-size:15px; color:#0B4F50;
+}
+
+/* ---------- خطوات التطبيق ---------- */
+.step{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:24px; margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.step-head{ display:flex; align-items:flex-start; gap:14px; margin-bottom:12px; }
+.step-num{
+  flex:none; width:38px; height:38px; border-radius:10px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:16px;
+}
+.step-head h4{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.step .desc{ margin:0 0 16px; color:var(--ink-2); }
+
+/* ---------- الشيفرة ---------- */
+.code{
+  background:var(--code-bg); border-radius:var(--radius-sm);
+  overflow:hidden; margin:16px 0; border:1px solid #2C2836;
+}
+.code .bar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:9px 15px; background:#262231; border-bottom:1px solid #332E40;
+  color:var(--code-dim); font-size:12.5px; font-weight:600;
+}
+.code .bar .lang{ font-family:var(--font-la); letter-spacing:.3px; }
+.code pre{
+  margin:0; padding:17px 18px; overflow-x:auto;
+  direction:ltr; text-align:left; unicode-bidi:isolate;
+}
+.code code{
+  font-family:var(--font-la); font-size:13.6px; line-height:1.85;
+  color:var(--code-ink); white-space:pre; display:block;
+}
+.tok-k{ color:var(--code-key); }
+.tok-s{ color:var(--code-str); }
+.tok-f{ color:var(--code-num); }
+.tok-c{ color:var(--code-com); font-style:italic; }
+/* العربية داخل الشيفرة: عزل اتجاهي حتى لا ينكسر السطر */
+.ar-iso{ unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+.ar-cm{  unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+
+/* ---------- الناتج ---------- */
+.out{
+  background:#F6F5F9; border:1px solid var(--line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm); overflow:hidden; margin:16px 0;
+}
+.out .lbl{
+  padding:8px 15px; background:#EFEDF4; border-bottom:1px solid var(--line);
+  font-size:12.5px; font-weight:700; color:var(--ink-3);
+}
+.out pre{ margin:0; padding:15px 18px; overflow-x:auto; }
+.out code{
+  font-family:var(--font-la); font-size:13.2px; line-height:1.8;
+  color:var(--ink); white-space:pre; display:block;
+}
+/* كل سطر ناتج يأخذ اتجاهه من أول حرف قوي فيه، وأرقامه معزولة LTR
+   حتى لا ينعكس ترتيب الأعداد داخل السطر العربي */
+.out .ar-line{ unicode-bidi:plaintext; display:block; }
+.out bdi{ unicode-bidi:isolate; }
+
+/* ---------- صورة معاينة ---------- */
+.shot{
+  margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm);
+  overflow:hidden; background:#fff;
+}
+.shot img{ display:block; width:100%; height:auto; }
+.shot .cap{
+  padding:8px 15px; font-size:12.5px; color:var(--ink-3);
+  border-top:1px solid var(--line-2); background:var(--bg-2);
+}
+
+/* ---------- خطوات يدوية مرقّمة ---------- */
+.manual{ margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm); overflow:hidden; }
+.mrow{ display:flex; gap:14px; align-items:flex-start; padding:13px 16px; border-bottom:1px solid var(--line-2); background:#fff; }
+.mrow:last-child{ border-bottom:0; }
+.mrow:nth-child(even){ background:var(--bg-2); }
+.mn{ flex:none; width:28px; height:28px; border-radius:8px; background:var(--brand-soft);
+     color:var(--brand); border:1px solid var(--brand-line);
+     display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+.mt b{ display:block; font-weight:700; font-size:15.6px; }
+.mt span{ display:block; color:var(--ink-3); font-size:14.3px; margin-top:1px; }
+
+/* ---------- صناديق التنبيه ---------- */
+.note, .tip, .warn{
+  border-radius:var(--radius-sm); padding:14px 17px; margin:16px 0;
+  font-size:15.3px; line-height:1.85;
+}
+.note{ background:var(--brand-soft); border:1px solid var(--brand-line);
+       border-inline-start:3px solid var(--brand); color:#3A2159; }
+.tip{  background:var(--teal-soft);  border:1px solid var(--teal-line);
+       border-inline-start:3px solid var(--teal-dark); color:#0B4F50; }
+.warn{ background:var(--warn-soft);  border:1px solid var(--warn-line);
+       border-inline-start:3px solid var(--warn); color:#6E420B; }
+.note b, .tip b, .warn b{ font-weight:800; }
+
+/* ---------- التمارين ---------- */
+.ex{
+  margin-top:18px; padding:17px 19px;
+  background:var(--bg-2); border:1px dashed var(--brand-line);
+  border-radius:var(--radius-sm);
+}
+.ex .tag{
+  display:inline-block; background:var(--brand); color:#fff;
+  font-size:12px; font-weight:700; padding:3px 12px;
+  border-radius:999px; margin-bottom:9px;
+}
+.ex p{ margin:0; color:var(--ink-2); }
+.ex details{ margin-top:12px; }
+.ex summary{
+  cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  color:var(--teal-dark); font-weight:700; font-size:14.5px;
+  padding:7px 14px; min-height:34px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-radius:999px; list-style:none; user-select:none;
+}
+.ex summary::-webkit-details-marker{ display:none; }
+.ex summary::before{ content:"◂"; font-size:12px; transition:transform .18s ease; }
+.ex details[open] summary::before{ transform:rotate(-90deg); }
+.ex details > div{
+  margin-top:11px; padding:14px 16px;
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm);
+  color:var(--ink-2); font-size:15.3px;
+}
+
+/* ---------- تبويبات (اليوم الأول) ---------- */
+.tabs{ display:flex; gap:10px; margin:22px 0 0; flex-wrap:wrap; }
+.tabs button{
+  font-family:inherit; font-size:15.5px; font-weight:700;
+  padding:11px 24px; min-height:46px;
+  border-radius:999px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; color:var(--ink-2);
+}
+.tabs button[aria-selected="true"]{
+  background:var(--brand); color:#fff; border-color:var(--brand);
+}
+.tabs button:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.panel[hidden]{ display:none; }
+.os-head{
+  display:flex; align-items:center; gap:12px;
+  margin:26px 0 18px; padding-bottom:14px; border-bottom:2px solid var(--line);
+}
+.os-head .ic{
+  width:40px; height:40px; border-radius:11px; flex:none;
+  background:var(--brand-soft); border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+}
+.os-head .ic svg{ width:22px; height:22px; }
+.os-head h3{ margin:0; font-size:21px; font-weight:800; }
+
+/* ---------- جداول ---------- */
+table{ width:100%; border-collapse:collapse; margin:16px 0; font-size:15px; }
+th, td{ padding:11px 14px; border:1px solid var(--line); text-align:start; vertical-align:top; }
+th{ background:var(--brand-soft); font-weight:700; color:#3A2159; }
+tbody tr:nth-child(even) td{ background:var(--bg-2); }
+td code, p code, li code{
+  font-family:var(--font-la); font-size:13.4px; direction:ltr;
+  unicode-bidi:isolate; display:inline-block;
+  background:#F1EFF6; border:1px solid var(--line);
+  border-radius:6px; padding:1px 7px; color:#3A2159;
+}
+
+/* ---------- الروابط ---------- */
+.links{ display:grid; grid-template-columns:repeat(auto-fit, minmax(265px,1fr)); gap:12px; }
+.links a{
+  display:block; text-decoration:none; padding:15px 17px;
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius-sm); min-height:44px;
+}
+.links a:hover{ border-color:var(--brand); background:var(--brand-soft); }
+.links a:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.links .nm{ display:block; font-weight:700; color:var(--ink); font-size:15.5px; }
+.links .ur{
+  display:block; margin-top:3px; color:var(--teal-dark);
+  font-family:var(--font-la); font-size:12.8px;
+  direction:ltr; unicode-bidi:isolate; text-align:start; word-break:break-all;
+}
+
+/* ---------- الختام ---------- */
+.closing{
+  background:linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+  color:#fff; border-radius:var(--radius); padding:28px 30px; margin-top:8px;
+}
+.closing h3{ margin:0 0 10px; font-size:21px; font-weight:800; }
+.closing p{ margin:0; color:#EDE6F7; }
+.closing .next{
+  margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.22);
+  font-size:15px; font-weight:600;
+}
+.selftask{
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius); padding:22px 24px; margin:22px 0;
+}
+.selftask .t{ font-weight:800; font-size:17.5px; margin-bottom:8px; color:#0B4F50; }
+.selftask p{ margin:0; color:#124E4F; }
+
+/* ---------- التذييل ---------- */
+footer{
+  margin-top:50px; padding:26px 0;
+  background:var(--ink); color:#C9C3D6; font-size:13.5px; text-align:center;
+}
+footer .tag{ color:#fff; font-weight:700; margin-bottom:4px; }
+
+/* ---------- حالة المسودة ---------- */
+.draft{
+  background:var(--warn-soft); border:1px solid var(--warn-line);
+  border-inline-start:4px solid var(--warn);
+  border-radius:var(--radius); padding:18px 22px; margin:24px 0 0;
+}
+.draft .t{ font-weight:800; color:#6E420B; margin-bottom:6px; font-size:16.5px; }
+.draft p{ margin:0; color:#6E420B; font-size:15.3px; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+
+@media (max-width:640px){
+  body{ font-size:16px; }
+  .wrap{ padding:0 16px; }
+  .hero{ padding:38px 0 34px; }
+  .step, .concept{ padding:18px 16px; }
+}
+
+/* ============================================================
+   الطباعة على A4
+   ============================================================ */
+@media print{
+  @page{ size:A4; margin:16mm 14mm; }
+  html, body{ background:#fff !important; color:#000 !important; font-size:10.6pt; line-height:1.7; }
+  .topbar{ display:none !important; }
+  .wrap{ max-width:none; padding:0; }
+  section{ padding:14pt 0 0; }
+
+  .hero{
+    background:#fff !important; color:#000 !important;
+    padding:0 0 10pt; border-bottom:2pt solid var(--brand);
+    margin-bottom:6pt;
+  }
+  .hero h1{ font-size:21pt; }
+  .hero .sub{ color:#333 !important; font-size:11pt; }
+  .hero .daytag{ background:#fff !important; border:1pt solid var(--brand) !important; color:var(--brand) !important; }
+  .hero .chip{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+
+  .concept, .step, .goals, .selftask, .ex, .note, .tip, .warn, .out, .shot, .links a, .manual, table{
+    box-shadow:none !important; break-inside:avoid; page-break-inside:avoid;
+  }
+  .step, .concept{ border:1pt solid #CCC !important; }
+  .sec-head{ break-after:avoid; page-break-after:avoid; }
+  h1, h2, h3, h4{ break-after:avoid; page-break-after:avoid; }
+
+  .code{ border:1pt solid #AAA !important; background:#FAFAFA !important; }
+  .code .bar{ background:#F0F0F0 !important; color:#444 !important; border-bottom:1pt solid #DDD !important; }
+  .code code{ color:#111 !important; font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+  .tok-k{ color:#5B3190 !important; font-weight:700; }
+  .tok-s{ color:#017E80 !important; }
+  .tok-f{ color:#8A3B2F !important; }
+  .tok-c{ color:#666 !important; }
+  .out code{ font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+
+  /* الحلول تُفتح كلها في النسخة المطبوعة */
+  .ex details{ display:block; }
+  .ex details > div{ display:block !important; }
+  .ex summary{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+  .ex summary::before{ content:"الحل: "; }
+
+  .closing{ background:#fff !important; color:#000 !important; border:2pt solid var(--brand); }
+  .closing p, .closing .next{ color:#333 !important; }
+  footer{ background:#fff !important; color:#555 !important; border-top:1pt solid #CCC; }
+  .shot img{ max-height:95mm; object-fit:contain; }
+  a{ color:#000 !important; text-decoration:none; }
+  .links .ur{ color:#444 !important; }
+  .panel[hidden]{ display:block !important; }   /* التبويبان معا عند الطباعة */
+  .tabs{ display:none !important; }
+}
+
+</style>
+<style>@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-400.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-500.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-600.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-700.woff2") format("woff2")}</style></head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 242.186 102.814" role="img" aria-label="مركز أثر" fill="none"><title>مركز أثر</title><path d="M192.007 94.192L192.007 76.592L-0.003 35.672L-0.003 102.812L18.007 102.812L18.007 57.782Z M233.337 102.812L215.327 102.812L215.327 34.862L233.337 34.862Z M146.957 25.752L137.867 34.842L121.227 18.202L104.577 34.842L95.487 25.752L121.227 0.002Z M242.187 9.422L235.747 2.992L223.967 14.772L212.187 2.992L205.747 9.422L223.967 27.662Z" fill="currentColor"/></svg><span>البرنامج التأسيسي في الذكاء الاصطناعي</span></div>
+    <div class="sep"></div>
+    <div class="wk">الأسبوع الثالث: معالجة اللغات الطبيعية</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="daytag"><b>اليوم 10</b></div>
+    <h1>من التشابه إلى روبوت محادثة</h1>
+    <p class="sub">نختم أسبوع معالجة اللغات الطبيعية: نتجاوز حدود TF-IDF بالتمثيلات المتجهة، نوسّع التصنيف لأربع نوايا، وننتهي بروبوت محادثة تفاعلي كامل.</p>
+    <div class="meta"><div class="chip"><span class="dot"></span>المدة: ساعتان مع استراحة عشر دقائق</div><div class="chip"><span class="dot"></span>التوقيت: 5:00 مساءً إلى 7:00 مساءً</div><div class="chip"><span class="dot"></span>المنصة: افتراضيا عبر Zoom</div><div class="chip"><span class="dot"></span>الأداة: Google Colab</div></div>
+  </div>
+</div>
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">◆</div><div><h2>أهداف اليوم</h2>
+      <p>ما يُفترض أن يقدر عليه المتدرب بنهاية هذه الجلسة</p></div></div>
+    <div class="goals"><ol><li>أن يشرح المتدرب قصور TF-IDF أمام الصياغات المختلفة لنفس المعنى.</li><li>أن يستخدم التمثيلات المتجهة (Embeddings) ويقيس التشابه بينها.</li><li>أن يوسّع المصنّف إلى أربع نوايا ويقيس أداءه.</li><li>أن يربط المكونات في روبوت محادثة تفاعلي كامل.</li><li>أن يحدد متى يفشل الروبوت وكيف يعالج ذلك.</li></ol></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">١</div><div><h2>الجزء النظري</h2>
+      <p>المفاهيم الأساسية التي يقوم عليها التطبيق العملي</p></div></div>
+    <div class="concept"><div class="ch"><div class="badge">1</div><h3>مراجعة سريعة: أين وصلنا؟</h3></div><p>اليوم الأول علّمنا الحاسوب يفهم النص بقاموس ثابت كتبناه إحنا. اليوم الثاني علّمناه يتعلم بنفسه من أمثلة، بتصنيف ثنائي: إيجابي أو سلبي. اليوم الثالث نختم الأسبوع بخطوتين: نجعله يفهم قرب المعنى بين الجمل، ثم نوسّع التصنيف لأكثر من فئتين، وننتهي بروبوت محادثة كامل.</p></div><div class="concept"><div class="ch"><div class="badge">2</div><h3>مشكلة TF-IDF: عد الكلمات مو فهم المعنى</h3></div><p>تعلمنا أمس أن TF-IDF يحول الجملة لأرقام حسب الكلمات الموجودة فيها بالضبط. المشكلة: جملتين بنفس المعنى تماما لكن بكلمات مختلفة يعتبرهما TF-IDF غير متشابهتين إطلاقا.</p><div class="example">مثال: ‏"الأكل لذيذ"‏ و‏"الطعام ممتاز"‏ نفس المعنى تقريبا، لكن TF-IDF يعطيهما تشابه صفر لأنهما ما يشتركان بأي كلمة واحدة.</div></div><div class="concept"><div class="ch"><div class="badge">3</div><h3>الفكرة: تمثيل كل كلمة بموقع في خريطة معاني</h3></div><p>التمثيلات المتجهة (Word Embeddings) فكرة مختلفة كليا: بدل ما نمثل كل كلمة برقم منفصل، نمثلها بموقع في خريطة متعددة الأبعاد، والكلمات المتقاربة بالمعنى يكون موقعها قريبا من بعض في هذي الخريطة، حتى لو ما اشتركتا بأي حرف.</p><div class="example">الكلمات تتعلم مواقعها من كثرة ظهورها في سياقات متشابهة: ‏"لذيذ"‏ و‏"ممتاز"‏ تظهران غالبا بجانب نفس الكلمات (الأكل، الطعم، المطعم)، فيتعلم النموذج أنهما متقاربتان.</div></div><div class="concept"><div class="ch"><div class="badge">4</div><h3>درس مهم: الحجم يحدد الجودة</h3></div><p>تدريب تمثيلات متجهة جيدة يحتاج كمية ضخمة من النصوص، ملايين أو مليارات الكلمات، حتى تظهر الأنماط الحقيقية للغة. بكمية قليلة من البيانات، النتائج تكون عشوائية تقريبا ولا تعكس المعنى الحقيقي.</p><div class="example">اليوم راح نجرب هذا بأيدينا: أول محاولة ببيانات قليلة (نتيجة مو منطقية)، ثم محاولة ثانية ببيانات أكبر (نتيجة أوضح بكثير). هذا بالضبط سبب حاجة النماذج الكبيرة مثل ChatGPT لكميات هائلة من النصوص.</div></div><div class="concept"><div class="ch"><div class="badge">5</div><h3>من تصنيف بفئتين إلى تصنيف بأكثر من فئة</h3></div><p>أمس صنّفنا التعليقات إيجابي أو سلبي، فئتان فقط. اليوم نوسّع نفس الفكرة بالضبط لتصنيف رسائل العملاء إلى أربع نوايا مختلفة: استفسار، شكوى، طلب، أو شكر. هذا أساس أي روبوت محادثة (Chatbot) حقيقي.</p><div class="example">نفس خطوات أمس بالضبط: بيانات مصنفة، تقسيم لتدريب واختبار، تحويل لأرقام، تدريب، قياس دقة. الفرق الوحيد عدد الفئات.</div></div><div class="concept"><div class="ch"><div class="badge">6</div><h3>ختام الأسبوع: روبوت محادثة كامل</h3></div><p>نجمع كل شيء في دالة واحدة تصنف نية أي رسالة وترد عليها بالرد المناسب، ثم نغلفها بواجهة محادثة تفاعلية حقيقية بمكتبة Gradio، تماما مثل أي روبوت دردشة تستخدمه يوميا.</p><div class="example">الأسبوع الرابع القادم: كيف تولّد النماذج الكبيرة (مثل ChatGPT) نصا جديدا بالكامل، مو بس تصنّفه. وهذا بالضبط سبب حاجتها لبيانات بحجم الإنترنت كامل، تماما مثل الدرس اللي تعلمناه اليوم عن حجم البيانات.</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t2"><div class="n">٢</div><div><h2>الجزء العملي</h2>
+      <p>خطوات متدرجة، ومع كل خطوة تمرين وحله مخفي</p></div></div>
+    <div class="step"><div class="step-head"><div class="step-num">1</div><h4>افتح Google Colab ودفترا جديدا</h4></div><p class="desc">افتح المتصفح واذهب إلى الرابط colab.research.google.com، ثم اضغط ‏"دفتر جديد"‏ (New Notebook) وغيّر اسمه إلى الاسم الموضح بالأعلى. اليوم أيضا ما نحتاج معالج T4، المعالج العادي (CPU) يكفي تماما.</p></div><div class="step"><div class="step-head"><div class="step-num">2</div><h4>تثبيت مكتبات اليوم دفعة واحدة</h4></div><p class="desc">دفتر اليوم جديد ومستقل، فنجهز فيه كل شيء بخلية واحدة: نثبت المكتبات (ومنها gensim الجديدة كليا اليوم)، ونستورد الأدوات الأساسية، ونعيد تعريف دالة التنظيف من أمس لأننا سنحتاجها.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>!pip install -q scikit-learn pandas matplotlib gradio gensim  <span class="tok-c ar-cm"># نثبت كل مكتبات اليوم بأمر واحد</span>
+<span class="tok-c ar-cm"># -q تخفي تفاصيل التثبيت الطويلة، وتعرض الأخطاء فقط لو صارت</span>
+
+<span class="tok-k">import</span> re  <span class="tok-c ar-cm"># للبحث والاستبدال داخل النصوص، نفس اللي استخدمناه باليومين الماضيين</span>
+<span class="tok-k">import</span> pandas <span class="tok-k">as</span> pd  <span class="tok-c ar-cm"># لعرض البيانات في جداول</span>
+<span class="tok-k">import</span> matplotlib.pyplot <span class="tok-k">as</span> plt  <span class="tok-c ar-cm"># للرسم البياني</span>
+
+<span class="tok-k">def</span> clean_text(text):
+    <span class="tok-s ar-iso">"""نفس دالة التنظيف من أمس: تحذف التشكيل وأي رمز غير عربي وتدمج المسافات."""</span>
+    text = re.sub(<span class="tok-s">r'[\u064B-\u065F\u0670\u06D6-\u06ED]'</span>, <span class="tok-s">''</span>, text)  <span class="tok-c ar-cm"># حذف التشكيل</span>
+    text = re.sub(<span class="tok-s">r'[^\u0600-\u06FF\s]'</span>, <span class="tok-s">''</span>, text)  <span class="tok-c ar-cm"># نبقي الحروف العربية والمسافات فقط</span>
+    text = re.sub(<span class="tok-s">r'\s+'</span>, <span class="tok-s">' '</span>, text).strip()  <span class="tok-c ar-cm"># ندمج المسافات المتكررة</span>
+    <span class="tok-k">return</span> text
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"تم تجهيز مكتبات اليوم، نبدأ!"</span>)  <span class="tok-c ar-cm"># رسالة تأكيد تظهر بعد انتهاء التثبيت</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">تم تجهيز مكتبات اليوم، نبدأ!</span></code></pre></div><div class="note"><b>لاحظ:</b> gensim هي المكتبة الجديدة اليوم، متخصصة بتدريب التمثيلات المتجهة (Word Embeddings) وأشهر أداة لهذا الغرض في بايثون. باقي المكتبات نفسها من أمس.</div><div class="ex"><span class="tag">تمرين</span><p>قبل ما تشغل الخلية: كم مكتبة راح تتثبت بهذا الأمر الواحد؟ عدّها من الكود.</p><details><summary>اعرض الحل</summary><div>خمس مكتبات: scikit-learn و pandas و matplotlib و gradio و gensim. كلها بسطر واحد بدل خمسة أوامر منفصلة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">3</div><h4>مراجعة: قياس التشابه بـ TF-IDF</h4></div><p class="desc">نطبق نفس فكرة TF-IDF من أمس على جملتين متقاربتين بالمعنى، ونقيس التشابه بينهما لنرى المشكلة بأعيننا قبل ما نحلها.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">from</span> sklearn.feature_extraction.text <span class="tok-k">import</span> TfidfVectorizer  <span class="tok-c ar-cm"># نفس الأداة من أمس</span>
+<span class="tok-k">from</span> sklearn.metrics.pairwise <span class="tok-k">import</span> cosine_similarity  <span class="tok-c ar-cm"># لقياس التشابه بين متجهين</span>
+
+s1 = <span class="tok-s ar-iso">"الاكل لذيذ"</span>  <span class="tok-c ar-cm"># الجملة الأولى</span>
+s2 = <span class="tok-s ar-iso">"الطعام ممتاز"</span>  <span class="tok-c ar-cm"># نفس المعنى تقريبا، لكن بكلمات مختلفة كليا</span>
+
+tfidf = TfidfVectorizer()  <span class="tok-c ar-cm"># نفس الأداة اللي درّبنا عليها أمس</span>
+X = tfidf.fit_transform([s1, s2])  <span class="tok-c ar-cm"># نحول الجملتين لأرقام معا</span>
+
+similarity = cosine_similarity(X[<span class="tok-f">0</span>], X[<span class="tok-f">1</span>])[<span class="tok-f">0</span>][<span class="tok-f">0</span>]  <span class="tok-c ar-cm"># نقيس التشابه بينهما، رقم بين 0 و1</span>
+<span class="tok-k">print</span>(f"التشابه بـ TF-IDF بين '{s1}' و '{s2}':", <span class="tok-k">round</span>(similarity, <span class="tok-f">2</span>))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">التشابه بـ TF-IDF بين 'الاكل لذيذ' و 'الطعام ممتاز<bdi dir="ltr">': 0.0</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> صفر تماما! رغم أن الجملتين بنفس المعنى تقريبا بالنسبة لإنسان، TF-IDF يعتبرهما غير متشابهتين إطلاقا، لأنه يقارن الكلمات حرفيا فقط، ولا يوجد بينهما ولا كلمة مشتركة واحدة.</div><div class="ex"><span class="tag">تمرين</span><p>جرب بنفسك: لو غيّرنا الجملة الثانية إلى ‏"الاكل لذيذ جدا"‏ (فيها نفس كلمتي الجملة الأولى)، هل تتوقع التشابه يرتفع أم يبقى صفر؟</p><details><summary>اعرض الحل</summary><div>يرتفع، لأن TF-IDF يعتمد على الكلمات المشتركة، وهنا الجملتان تشتركان بكلمتي ‏"الاكل"‏ و‏"لذيذ"‏، فالتشابه راح يكون أعلى من صفر بوضوح. جرّبها بنفسك في الخلية وتأكد.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">4</div><h4>أول محاولة: تدريب Word2Vec على بيانات قليلة</h4></div><p class="desc">نستخدم نفس تعليقات أمس بالضبط (48 تعليقا، منسوخة داخل الخلية حتى يشتغل الدفتر لحاله)، وندرب عليها أول نموذج Word2Vec بأيدينا، لنشوف هل يتعلم معاني الكلمات بهذا القدر القليل من البيانات.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">from</span> gensim.models <span class="tok-k">import</span> Word2Vec  <span class="tok-c ar-cm"># الأداة الجاهزة لتدريب التمثيلات المتجهة</span>
+
+day2_reviews = [  <span class="tok-c ar-cm"># نفس تعليقات اليوم الثاني الـ48 بالضبط (نصوص فقط، بدون التصنيف)</span>
+    <span class="tok-s ar-iso">"الأكل لذيذ والمكان مريح"</span>, <span class="tok-s ar-iso">"الطعم خرافي والأكل طازج"</span>,
+    <span class="tok-s ar-iso">"أنصح بهذا المطعم، الأكل طازج"</span>, <span class="tok-s ar-iso">"المكان هادئ والجو مريح"</span>,
+    <span class="tok-s ar-iso">"العصير طازج والطعم لذيذ"</span>, <span class="tok-s ar-iso">"الاستقبال رائع والتعامل راقي"</span>,
+    <span class="tok-s ar-iso">"أنصح الجميع بتجربة البرجر"</span>, <span class="tok-s ar-iso">"التوصيل سريع والأكل طازج"</span>,
+    <span class="tok-s ar-iso">"الجو هادئ والمكان نظيف"</span>, <span class="tok-s ar-iso">"البرجر خرافي والسعر مناسب"</span>,
+    <span class="tok-s ar-iso">"الطاقم رائع والمكان مريح"</span>, <span class="tok-s ar-iso">"أنصح به بشدة، الطعم خرافي"</span>,
+    <span class="tok-s ar-iso">"المطعم نظيف والطعم لذيذ"</span>, <span class="tok-s ar-iso">"الأكل طازج جدا وطعمه لذيذ"</span>,
+    <span class="tok-s ar-iso">"المكان مريح والخدمة ممتازة"</span>, <span class="tok-s ar-iso">"الموظف محترم والتعامل راقي"</span>,
+    <span class="tok-s ar-iso">"تجربة رائعة، أنصح بها"</span>, <span class="tok-s ar-iso">"العصير لذيذ والمكان هادئ"</span>,
+    <span class="tok-s ar-iso">"السعر مناسب والأكل لذيذ"</span>, <span class="tok-s ar-iso">"الجلسة مريحة والطعم خرافي"</span>,
+    <span class="tok-s ar-iso">"البرجر طازج والصوص لذيذ"</span>, <span class="tok-s ar-iso">"أنصح بزيارة المكان، الجو رائع"</span>,
+    <span class="tok-s ar-iso">"شكرا على الأكل اللذيذ"</span>, <span class="tok-s ar-iso">"الطعم خرافي والتوصيل سريع"</span>,
+    <span class="tok-s ar-iso">"الأكل بارد والمكان سيء"</span>, <span class="tok-s ar-iso">"الطعم سيء والأكل غير طازج"</span>,
+    <span class="tok-s ar-iso">"لن أعود لهذا المطعم، الأكل ماسخ"</span>, <span class="tok-s ar-iso">"المكان مزعج والجو غير مريح"</span>,
+    <span class="tok-s ar-iso">"العصير غير طازج والطعم ماسخ"</span>, <span class="tok-s ar-iso">"الاستقبال سيء والتعامل غير محترم"</span>,
+    <span class="tok-s ar-iso">"لا أنصح أحدا بتجربة البرجر"</span>, <span class="tok-s ar-iso">"التوصيل متأخر والأكل بارد"</span>,
+    <span class="tok-s ar-iso">"الجو مزعج والمكان غير نظيف"</span>, <span class="tok-s ar-iso">"البرجر مالح والسعر غالي"</span>,
+    <span class="tok-s ar-iso">"الطاقم سيء والمكان سيء"</span>, <span class="tok-s ar-iso">"لن أكرر التجربة، الطعم ماسخ"</span>,
+    <span class="tok-s ar-iso">"المطعم سيء والطعم غير لذيذ"</span>, <span class="tok-s ar-iso">"الأكل مالح جدا وطعمه سيء"</span>,
+    <span class="tok-s ar-iso">"المكان غير مريح والخدمة سيئة"</span>, <span class="tok-s ar-iso">"الموظف غير محترم والتعامل سيء"</span>,
+    <span class="tok-s ar-iso">"تجربة سيئة، لن أعود مرة أخرى"</span>, <span class="tok-s ar-iso">"الشاي بارد والمكان مزعج"</span>,
+    <span class="tok-s ar-iso">"السعر غالي والأكل غير لذيذ"</span>, <span class="tok-s ar-iso">"الجلسة غير مريحة والطعم ماسخ"</span>,
+    <span class="tok-s ar-iso">"البرجر بارد والصوص مالح"</span>, <span class="tok-s ar-iso">"لا أنصح بزيارة المكان، الجو سيء"</span>,
+    <span class="tok-s ar-iso">"للأسف الأكل وصل بارد"</span>, <span class="tok-s ar-iso">"الطعم ماسخ والتوصيل متأخر"</span>,
+]
+
+<span class="tok-c ar-cm"># هذي المرة نستخدمها لتدريب نموذج تمثيلات، لا نموذج تصنيف</span>
+sentences_small = [clean_text(text).split() <span class="tok-k">for</span> text <span class="tok-k">in</span> day2_reviews]  <span class="tok-c ar-cm"># كل جملة تصبح قائمة كلمات</span>
+
+model_small = Word2Vec(
+    sentences_small,   <span class="tok-c ar-cm"># قائمة الجمل، كل جملة قائمة كلمات</span>
+    vector_size=<span class="tok-f">50</span>,     <span class="tok-c ar-cm"># كل كلمة تمثَّل بـ50 رقما</span>
+    window=<span class="tok-f">3</span>,           <span class="tok-c ar-cm"># يعتبر الكلمات ضمن 3 كلمات حوالين الكلمة سياقا لها</span>
+    min_count=<span class="tok-f">1</span>,        <span class="tok-c ar-cm"># يتعلم حتى الكلمات اللي تكررت مرة وحدة فقط</span>
+    epochs=<span class="tok-f">200</span>,          <span class="tok-c ar-cm"># عدد مرات مرور النموذج على البيانات كاملة</span>
+    seed=<span class="tok-f">42</span>,
+    workers=<span class="tok-f">1</span>,          <span class="tok-c ar-cm"># نثبته بـ1 لضمان نفس النتيجة بالضبط عند كل تشغيل</span>
+)
+
+top5 = model_small.wv.most_similar(<span class="tok-s ar-iso">"لذيذ"</span>, topn=<span class="tok-f">5</span>)  <span class="tok-c ar-cm"># أقرب 5 كلمات، كل واحدة مع درجة تشابهها</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"أقرب الكلمات لـ 'لذيذ':"</span>, [(w, <span class="tok-k">round</span>(score, <span class="tok-f">2</span>)) <span class="tok-k">for</span> w, score <span class="tok-k">in</span> top5])  <span class="tok-c ar-cm"># نقرّب الدرجات لرقمين عشريين للوضوح</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">أقرب الكلمات لـ 'لذيذ<bdi dir="ltr">': [('</bdi>ماسخ<bdi dir="ltr">', 0.99), ('</bdi>لن<bdi dir="ltr">', 0.99), ('</bdi>طازج<bdi dir="ltr">', 0.99), ('</bdi>الأكل<bdi dir="ltr">', 0.99), ('</bdi>البرجر<bdi dir="ltr">', 0.99)]</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> النتيجة مو منطقية أبدا! أقرب كلمة لـ ‏"لذيذ"‏ (إيجابية) هي ‏"ماسخ"‏ (سلبية تماما، عكس المعنى)! السبب: 48 تعليقا فقط قليل جدا، فالنموذج يلتقط تشابهات عشوائية بدل الأنماط الحقيقية للغة.</div><div class="ex"><span class="tag">تمرين</span><p>لو ضاعفنا عدد مرات التدريب من epochs=200 إلى epochs=400 على نفس الـ48 تعليقا، هل تتوقع النتيجة تصير منطقية؟ جرّبها بنفسك ثم افتح الحل.</p><details><summary>اعرض الحل</summary><div>لا، ما تتحسن. جرّبناها فعليا: أقرب الكلمات لـ «لذيذ» صارت (طازج، والأكل، ماسخ، الأكل، السعر)، وما زالت «ماسخ» السلبية بين أقرب ثلاث كلمات. السبب أن المشكلة في قلة البيانات نفسها، مو في عدد مرات المرور عليها. تكرار التدريب على بيانات قليلة يخلي النموذج يحفظ الصدف أكثر، ولا يعلّمه أنماطا جديدة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">5</div><h4>محاولة ثانية: بيانات أكبر ولو اصطناعية</h4></div><p class="desc">نولّد بيانات أكبر بكثير، 400 جملة، بدمج كلمات عشوائيا من قوائم إيجابية وسلبية. البيانات هذي مصطنعة وبسيطة، لكنها أكبر بثماني مرات تقريبا من قبل، ونشوف هل تتحسن النتيجة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">import</span> random  <span class="tok-c ar-cm"># مكتبة مدمجة لتوليد اختيارات عشوائية</span>
+random.seed(<span class="tok-f">42</span>)  <span class="tok-c ar-cm"># رقم ثابت يضمن نفس النتائج بالضبط عند كل المتدربين</span>
+
+subjects = [<span class="tok-s ar-iso">"الأكل"</span>, <span class="tok-s ar-iso">"الطعام"</span>, <span class="tok-s ar-iso">"البرجر"</span>, <span class="tok-s ar-iso">"القهوة"</span>, <span class="tok-s ar-iso">"الخدمة"</span>, <span class="tok-s ar-iso">"المطعم"</span>, <span class="tok-s ar-iso">"المكان"</span>, <span class="tok-s ar-iso">"الطاقم"</span>, <span class="tok-s ar-iso">"التوصيل"</span>, <span class="tok-s ar-iso">"السعر"</span>]
+positive_adjs = [<span class="tok-s ar-iso">"لذيذ"</span>, <span class="tok-s ar-iso">"رائع"</span>, <span class="tok-s ar-iso">"ممتاز"</span>, <span class="tok-s ar-iso">"طازج"</span>, <span class="tok-s ar-iso">"خرافي"</span>, <span class="tok-s ar-iso">"مريح"</span>, <span class="tok-s ar-iso">"نظيف"</span>, <span class="tok-s ar-iso">"سريع"</span>]
+negative_adjs = [<span class="tok-s ar-iso">"سيء"</span>, <span class="tok-s ar-iso">"بارد"</span>, <span class="tok-s ar-iso">"ماسخ"</span>, <span class="tok-s ar-iso">"غالي"</span>, <span class="tok-s ar-iso">"متأخر"</span>, <span class="tok-s ar-iso">"مزعج"</span>, <span class="tok-s ar-iso">"مالح"</span>]
+
+sentences_big = []  <span class="tok-c ar-cm"># قائمة فارغة نملأها بالجمل المولّدة</span>
+<span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-k">range</span>(<span class="tok-f">400</span>):  <span class="tok-c ar-cm"># نكرر 400 مرة لتوليد 400 جملة</span>
+    subj = random.choice(subjects)  <span class="tok-c ar-cm"># نختار موضوعا عشوائيا</span>
+    <span class="tok-c ar-cm"># نختار وصفين، إما إيجابيين معا أو سلبيين معا، بنسبة 50% لكل نوع</span>
+    adjs = random.sample(positive_adjs, <span class="tok-f">2</span>) <span class="tok-k">if</span> random.random() &lt; <span class="tok-f">0.5</span> <span class="tok-k">else</span> random.sample(negative_adjs, <span class="tok-f">2</span>)
+    sentences_big.append(f"{subj} {adjs[<span class="tok-f">0</span>]} {adjs[<span class="tok-f">1</span>]}".split())  <span class="tok-c ar-cm"># نجمعها بجملة واحدة ونقسمها لكلمات</span>
+
+model_big = Word2Vec(sentences_big, vector_size=<span class="tok-f">50</span>, window=<span class="tok-f">3</span>, min_count=<span class="tok-f">1</span>, epochs=<span class="tok-f">100</span>, seed=<span class="tok-f">42</span>, workers=<span class="tok-f">1</span>)
+
+top5_big = model_big.wv.most_similar(<span class="tok-s ar-iso">"لذيذ"</span>, topn=<span class="tok-f">5</span>)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"أقرب الكلمات لـ 'لذيذ':"</span>, [(w, <span class="tok-k">round</span>(score, <span class="tok-f">3</span>)) <span class="tok-k">for</span> w, score <span class="tok-k">in</span> top5_big])
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">أقرب الكلمات لـ 'لذيذ<bdi dir="ltr">': [('</bdi>رائع<bdi dir="ltr">', 0.995), ('</bdi>طازج<bdi dir="ltr">', 0.995), ('</bdi>ماسخ<bdi dir="ltr">', 0.995), ('</bdi>مريح<bdi dir="ltr">', 0.995), ('</bdi>المطعم<bdi dir="ltr">', 0.995)]</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> تحسن واضح لكنه مو مثالي: ثلاث من أقرب خمس كلمات إيجابية فعلا (رائع، طازج، مريح)، لكن ‏"ماسخ"‏ (سلبية) و‏"المطعم"‏ (محايدة، اسم الموضوع نفسه) ظهرتا بنفس القرب تقريبا. النتيجة تبين تحسنا حقيقيا عن المحاولة الأولى (اللي ما فيها ولا كلمة إيجابية واحدة بأعلى خمسة)، لكنها تذكّرنا أيضا أن 400 جملة مصطنعة وبسيطة لسا قليلة جدا مقارنة بالبيانات الحقيقية اللي تحتاجها نماذج مثل هذي لتعمل بدقة عالية.</div><div class="ex"><span class="tag">تمرين</span><p>جرب بنفسك: غيّر topn=5 إلى topn=8 في السطر الأخير، وشوف هل باقي الكلمات الإضافية إيجابية أو سلبية؟</p><details><summary>اعرض الحل</summary><div>الأغلب راح تكون إيجابية أيضا (مثل خرافي، سريع، نظيف)، لأن النموذج تعلم فعلا يفصل بين مجموعتي الكلمات، لكن مو 100% مثالي لأن البيانات ما زالت بسيطة ومصطنعة، ليست نصوصا طبيعية حقيقية.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">6</div><h4>من متجه كلمة إلى متجه جملة</h4></div><p class="desc">النموذج يعطينا متجها لكل كلمة منفردة. لتمثيل جملة كاملة، أبسط طريقة هي حساب متوسط متجهات كل كلماتها.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">import</span> numpy <span class="tok-k">as</span> np  <span class="tok-c ar-cm"># مكتبة الحسابات الرقمية، تأتي مع pandas و scikit-learn</span>
+
+<span class="tok-k">def</span> sentence_vector(text, model):
+    <span class="tok-s ar-iso">"""تحول جملة كاملة إلى متجه واحد، بحساب متوسط متجهات كلماتها."""</span>
+    words = clean_text(text).split()  <span class="tok-c ar-cm"># ننظف ونقطع الجملة لكلمات</span>
+    vectors = [model.wv[w] <span class="tok-k">for</span> w <span class="tok-k">in</span> words <span class="tok-k">if</span> w <span class="tok-k">in</span> model.wv]  <span class="tok-c ar-cm"># متجه كل كلمة موجودة في مفردات النموذج</span>
+    <span class="tok-k">if</span> <span class="tok-k">not</span> vectors:  <span class="tok-c ar-cm"># لو ما فيه ولا كلمة معروفة</span>
+        <span class="tok-k">return</span> np.zeros(model.vector_size)  <span class="tok-c ar-cm"># نرجع متجه أصفار بنفس الحجم</span>
+    <span class="tok-k">return</span> np.mean(vectors, axis=<span class="tok-f">0</span>)  <span class="tok-c ar-cm"># المتوسط الحسابي لكل المتجهات، عمودا عمودا</span>
+
+test_vector = sentence_vector(<span class="tok-s ar-iso">"الاكل لذيذ"</span>, model_big)  <span class="tok-c ar-cm"># نجرب الدالة على جملة</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"طول متجه الجملة:"</span>, <span class="tok-k">len</span>(test_vector))  <span class="tok-c ar-cm"># يجب أن يساوي vector_size بالضبط</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">طول متجه الجملة<bdi dir="ltr">: 50</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> بغض النظر عن عدد كلمات الجملة، متجه الجملة دائما بنفس طول متجه الكلمة الواحدة (50 هنا)، لأننا حسبنا متوسطا، والمتوسط يحافظ على نفس عدد الأبعاد.</div><div class="ex"><span class="tag">تمرين</span><p>لو جملة فيها كلمة واحدة غير موجودة إطلاقا في مفردات النموذج (مثل كلمة أعجمية)، ماذا يحدث؟ فكر قبل قراءة الجواب.</p><details><summary>اعرض الحل</summary><div>الدالة تتجاهلها تماما بسبب شرط if w in model.wv، فتحسب المتوسط من باقي الكلمات المعروفة فقط. ولو كانت كل كلمات الجملة غير معروفة، ترجع الدالة متجه أصفار كامل.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">7</div><h4>المواجهة الأخيرة: TF-IDF ضد التمثيلات المتجهة</h4></div><p class="desc">نرجع لنفس الجملتين من الخطوة الثالثة، ونقيس التشابه بينهما هذي المرة بالتمثيلات المتجهة، لنشوف هل تحل المشكلة اللي شفناها بأول الدرس.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">def</span> cosine_sim(a, b):
+    <span class="tok-s ar-iso">"""تقيس التشابه بين متجهين، بنفس فكرة cosine_similarity من scikit-learn لكن يدويا."""</span>
+    <span class="tok-k">return</span> np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b) + <span class="tok-f">1e-9</span>)  <span class="tok-c ar-cm"># 1e-9 تمنع القسمة على صفر</span>
+
+v1 = sentence_vector(<span class="tok-s ar-iso">"الاكل لذيذ"</span>, model_big)
+v2 = sentence_vector(<span class="tok-s ar-iso">"الطعام ممتاز"</span>, model_big)  <span class="tok-c ar-cm"># نفس الجملتين من الخطوة 3 بالضبط</span>
+v3 = sentence_vector(<span class="tok-s ar-iso">"الجو ممطر اليوم"</span>, model_big)  <span class="tok-c ar-cm"># جملة غير متعلقة إطلاقا، للمقارنة</span>
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"بالتمثيلات المتجهة، 'الاكل لذيذ' و 'الطعام ممتاز':"</span>, <span class="tok-k">round</span>(cosine_sim(v1, v2), <span class="tok-f">2</span>))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"بالتمثيلات المتجهة، 'الاكل لذيذ' و 'الجو ممطر اليوم':"</span>, <span class="tok-k">round</span>(cosine_sim(v1, v3), <span class="tok-f">2</span>))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"للمقارنة، نفس الجملتين الأوليين بـ TF-IDF كانت: 0.0"</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">بالتمثيلات المتجهة، 'الاكل لذيذ' و 'الطعام ممتاز<bdi dir="ltr">': 0.99</bdi></span>
+<span class="ar-line">بالتمثيلات المتجهة، 'الاكل لذيذ' و 'الجو ممطر اليوم<bdi dir="ltr">': 0.0</bdi></span>
+<span class="ar-line">للمقارنة، نفس الجملتين الأوليين بـ TF-IDF كانت<bdi dir="ltr">: 0.0</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> هذا بالضبط الفرق اللي نبحث عنه طول الدرس! التمثيلات المتجهة أعطت 0.99 للجملتين المتقاربتين بالمعنى (كانت صفر مع TF-IDF)، وفي نفس الوقت أعطت صفرا صحيحا للجملة غير المتعلقة. فهمت المعنى، مو بس عدّت الكلمات.</div><div class="ex"><span class="tag">تمرين</span><p>توقع قبل التشغيل: لو قارنا ‏"الاكل لذيذ"‏ مع ‏"الاكل سيء"‏ (عكس المعنى تماما لكن بنفس الموضوع)، هل تتوقع تشابها عاليا أم منخفضا؟</p><details><summary>اعرض الحل</summary><div>على الأغلب تشابه متوسط، ليس عاليا جدا ولا صفرا، لأن الكلمتين تشتركان بكلمة ‏"الاكل"‏ وبنفس السياق العام (تقييم طعام)، لكن ‏"لذيذ"‏ و‏"سيء"‏ بعيدتان عن بعض بخريطة المعاني. هذا يبين حدود المتوسط البسيط: يلتقط الموضوع العام لكنه لا يميّز الإيجابي من السلبي بدقة تامة، بعكس نموذج التصنيف المدرب خصيصا لهذي المهمة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">8</div><h4>بيانات تصنيف النوايا: أربع فئات</h4></div><p class="desc">من التشابه إلى التصنيف. هذي 52 رسالة من رسائل عملاء منصة تدريبية حقيقية الأسلوب، مقسّمة لأربع نوايا: استفسار، شكوى، طلب، وشكر. نفس فكرة تصنيف أمس بالضبط، لكن بأكثر من فئتين.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>data_intent = [  <span class="tok-c ar-cm"># كل عنصر زوج: (نص الرسالة، النية الصحيحة)</span>
+    (<span class="tok-s ar-iso">"كم سعر الاشتراك الشهري"</span>, <span class="tok-s ar-iso">"استفسار"</span>), (<span class="tok-s ar-iso">"متى موعد بداية الدورة القادمة"</span>, <span class="tok-s ar-iso">"استفسار"</span>),
+    (<span class="tok-s ar-iso">"هل يوجد خصم لطلاب الجامعة"</span>, <span class="tok-s ar-iso">"استفسار"</span>), (<span class="tok-s ar-iso">"كيف يمكنني التسجيل في البرنامج"</span>, <span class="tok-s ar-iso">"استفسار"</span>),
+    (<span class="tok-s ar-iso">"هل الشهادة معتمدة رسميا"</span>, <span class="tok-s ar-iso">"استفسار"</span>), (<span class="tok-s ar-iso">"ما هي مدة الدورة بالساعات"</span>, <span class="tok-s ar-iso">"استفسار"</span>),
+    (<span class="tok-s ar-iso">"هل يمكن الدفع بالتقسيط"</span>, <span class="tok-s ar-iso">"استفسار"</span>), (<span class="tok-s ar-iso">"اين يقع مقر التدريب"</span>, <span class="tok-s ar-iso">"استفسار"</span>),
+    (<span class="tok-s ar-iso">"هل الدورة عن بعد ام حضوري"</span>, <span class="tok-s ar-iso">"استفسار"</span>), (<span class="tok-s ar-iso">"كم عدد الاسابيع في البرنامج"</span>, <span class="tok-s ar-iso">"استفسار"</span>),
+    (<span class="tok-s ar-iso">"هل يوجد شهادة بعد انتهاء الدورة"</span>, <span class="tok-s ar-iso">"استفسار"</span>), (<span class="tok-s ar-iso">"من هو المدرب المسؤول عن البرنامج"</span>, <span class="tok-s ar-iso">"استفسار"</span>),
+    (<span class="tok-s ar-iso">"هل البرنامج مناسب للمبتدئين"</span>, <span class="tok-s ar-iso">"استفسار"</span>), (<span class="tok-s ar-iso">"كم ساعة تدريبية في الاسبوع"</span>, <span class="tok-s ar-iso">"استفسار"</span>),
+    (<span class="tok-s ar-iso">"لم يصلني رابط الجلسة رغم التسجيل"</span>, <span class="tok-s ar-iso">"شكوى"</span>), (<span class="tok-s ar-iso">"الصوت كان يقطع طوال المحاضرة"</span>, <span class="tok-s ar-iso">"شكوى"</span>),
+    (<span class="tok-s ar-iso">"المدرب تأخر نصف ساعة عن الموعد"</span>, <span class="tok-s ar-iso">"شكوى"</span>), (<span class="tok-s ar-iso">"لم استلم الشهادة بعد انتهاء الدورة"</span>, <span class="tok-s ar-iso">"شكوى"</span>),
+    (<span class="tok-s ar-iso">"الموقع لا يعمل ولا استطيع الدخول"</span>, <span class="tok-s ar-iso">"شكوى"</span>), (<span class="tok-s ar-iso">"دفعت المبلغ ولم يتم تفعيل حسابي"</span>, <span class="tok-s ar-iso">"شكوى"</span>),
+    (<span class="tok-s ar-iso">"المحتوى مكرر ولا يوجد جديد"</span>, <span class="tok-s ar-iso">"شكوى"</span>), (<span class="tok-s ar-iso">"لم يتم الرد على استفساراتي منذ يومين"</span>, <span class="tok-s ar-iso">"شكوى"</span>),
+    (<span class="tok-s ar-iso">"واجهت مشكلة تقنية اثناء الاختبار"</span>, <span class="tok-s ar-iso">"شكوى"</span>), (<span class="tok-s ar-iso">"الجدول تغير بدون اشعار مسبق"</span>, <span class="tok-s ar-iso">"شكوى"</span>),
+    (<span class="tok-s ar-iso">"التطبيق يتوقف عن العمل باستمرار"</span>, <span class="tok-s ar-iso">"شكوى"</span>), (<span class="tok-s ar-iso">"لم يتم الرد على رسالتي على الواتساب"</span>, <span class="tok-s ar-iso">"شكوى"</span>),
+    (<span class="tok-s ar-iso">"جودة الفيديو ضعيفة جدا ولا تظهر بوضوح"</span>, <span class="tok-s ar-iso">"شكوى"</span>),
+    (<span class="tok-s ar-iso">"أرجو تفعيل حسابي في اقرب وقت"</span>, <span class="tok-s ar-iso">"طلب"</span>), (<span class="tok-s ar-iso">"أريد تغيير موعد جلستي التدريبية"</span>, <span class="tok-s ar-iso">"طلب"</span>),
+    (<span class="tok-s ar-iso">"من فضلكم أرسلوا لي رابط التسجيل"</span>, <span class="tok-s ar-iso">"طلب"</span>), (<span class="tok-s ar-iso">"أحتاج نسخة من الفاتورة الخاصة بي"</span>, <span class="tok-s ar-iso">"طلب"</span>),
+    (<span class="tok-s ar-iso">"الرجاء إضافتي لمجموعة الواتساب"</span>, <span class="tok-s ar-iso">"طلب"</span>), (<span class="tok-s ar-iso">"أريد استرجاع المبلغ المدفوع"</span>, <span class="tok-s ar-iso">"طلب"</span>),
+    (<span class="tok-s ar-iso">"الرجاء تمديد مهلة تسليم المشروع"</span>, <span class="tok-s ar-iso">"طلب"</span>), (<span class="tok-s ar-iso">"أرغب في الانتقال لدفعة اخرى"</span>, <span class="tok-s ar-iso">"طلب"</span>),
+    (<span class="tok-s ar-iso">"من فضلكم أعيدوا جدولة الاختبار"</span>, <span class="tok-s ar-iso">"طلب"</span>), (<span class="tok-s ar-iso">"أحتاج مساعدة في تثبيت البرنامج"</span>, <span class="tok-s ar-iso">"طلب"</span>),
+    (<span class="tok-s ar-iso">"أرجو ارسال رابط تسجيل الدخول مرة اخرى"</span>, <span class="tok-s ar-iso">"طلب"</span>), (<span class="tok-s ar-iso">"أحتاج تحديث بريدي الالكتروني المسجل"</span>, <span class="tok-s ar-iso">"طلب"</span>),
+    (<span class="tok-s ar-iso">"الرجاء تزويدي بجدول المحاضرات كاملا"</span>, <span class="tok-s ar-iso">"طلب"</span>),
+    (<span class="tok-s ar-iso">"شكرا جزيلا على المحتوى الرائع"</span>, <span class="tok-s ar-iso">"شكر"</span>), (<span class="tok-s ar-iso">"الدورة كانت مفيدة جدا شكرا لكم"</span>, <span class="tok-s ar-iso">"شكر"</span>),
+    (<span class="tok-s ar-iso">"استفدت كثيرا شكرا للمدرب المتميز"</span>, <span class="tok-s ar-iso">"شكر"</span>), (<span class="tok-s ar-iso">"تجربة تدريبية ممتازة شكرا للفريق"</span>, <span class="tok-s ar-iso">"شكر"</span>),
+    (<span class="tok-s ar-iso">"شكرا على سرعة الرد والمتابعة"</span>, <span class="tok-s ar-iso">"شكر"</span>), (<span class="tok-s ar-iso">"جزاكم الله خير على المجهود الرائع"</span>, <span class="tok-s ar-iso">"شكر"</span>),
+    (<span class="tok-s ar-iso">"شكرا لتنظيمكم الرائع للبرنامج"</span>, <span class="tok-s ar-iso">"شكر"</span>), (<span class="tok-s ar-iso">"ممتن جدا لهذه الفرصة التدريبية"</span>, <span class="tok-s ar-iso">"شكر"</span>),
+    (<span class="tok-s ar-iso">"شكرا على الدعم المستمر طوال الدورة"</span>, <span class="tok-s ar-iso">"شكر"</span>), (<span class="tok-s ar-iso">"احييكم على جودة المحتوى المقدم"</span>, <span class="tok-s ar-iso">"شكر"</span>),
+    (<span class="tok-s ar-iso">"شكرا على صبركم وتعاونكم معي"</span>, <span class="tok-s ar-iso">"شكر"</span>), (<span class="tok-s ar-iso">"الله يعطيكم العافية على هذا الجهد"</span>, <span class="tok-s ar-iso">"شكر"</span>),
+]  <span class="tok-c ar-cm"># نهاية القائمة: 52 رسالة موزعة على أربع فئات</span>
+
+df_intent = pd.DataFrame(data_intent, columns=[<span class="tok-s ar-iso">"الرسالة"</span>, <span class="tok-s ar-iso">"النية"</span>])  <span class="tok-c ar-cm"># نحولها لجدول</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد الرسائل:"</span>, <span class="tok-k">len</span>(df_intent))
+<span class="tok-k">print</span>(df_intent[<span class="tok-s ar-iso">"النية"</span>].value_counts())  <span class="tok-c ar-cm"># كم رسالة من كل نية</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">عدد الرسائل<bdi dir="ltr">: 52</bdi></span>
+<span class="ar-line">النية</span>
+<span class="ar-line">استفسار    <bdi dir="ltr">14</bdi></span>
+<span class="ar-line">شكوى       <bdi dir="ltr">13</bdi></span>
+<span class="ar-line">طلب        <bdi dir="ltr">13</bdi></span>
+<span class="ar-line">شكر        <bdi dir="ltr">12</bdi></span>
+<span class="ar-line"><bdi dir="ltr">Name: count, dtype: int64</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> أربع فئات متقاربة العدد تقريبا (12 إلى 14 رسالة لكل فئة)، وهذا مهم لنفس سبب توازن بيانات أمس: حتى لا ينحاز النموذج لفئة معينة لمجرد أنه شافها أكثر.</div><div class="ex"><span class="tag">تمرين</span><p>بدون تشغيل الكود: لو أردنا إضافة فئة خامسة اسمها ‏"اقتراح"‏، ما أقل عدد رسائل يفترض نضيفها للحفاظ على التوازن التقريبي بين الفئات؟</p><details><summary>اعرض الحل</summary><div>حوالي 12 إلى 14 رسالة، بنفس عدد باقي الفئات تقريبا، حتى تبقى كل الفئات متوازنة ولا ينحاز النموذج ضد الفئة الجديدة القليلة العدد.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">9</div><h4>تقسيم البيانات وتحويلها لأرقام</h4></div><p class="desc">نفس خطوتي التقسيم والتحويل من أمس بالضبط، بتطبيقهما على بيانات النوايا الجديدة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">from</span> sklearn.model_selection <span class="tok-k">import</span> train_test_split  <span class="tok-c ar-cm"># نفس الأداة من أمس</span>
+
+X_train_text, X_test_text, y_train, y_test = train_test_split(
+    df_intent[<span class="tok-s ar-iso">"الرسالة"</span>],       <span class="tok-c ar-cm"># X: نصوص الرسائل</span>
+    df_intent[<span class="tok-s ar-iso">"النية"</span>],          <span class="tok-c ar-cm"># y: النوايا الصحيحة، أربع قيم ممكنة هذي المرة</span>
+    test_size=<span class="tok-f">0.25</span>,              <span class="tok-c ar-cm"># 25% للاختبار</span>
+    random_state=<span class="tok-f">42</span>,
+    stratify=df_intent[<span class="tok-s ar-iso">"النية"</span>], <span class="tok-c ar-cm"># يحافظ على نسبة الفئات الأربع في القسمين</span>
+)
+
+vectorizer_intent = TfidfVectorizer()  <span class="tok-c ar-cm"># محوّل جديد خاص ببيانات اليوم</span>
+X_train_vec = vectorizer_intent.fit_transform(X_train_text)
+X_test_vec = vectorizer_intent.transform(X_test_text)
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"رسائل التدريب:"</span>, <span class="tok-k">len</span>(X_train_text), <span class="tok-s ar-iso">"| رسائل الاختبار:"</span>, <span class="tok-k">len</span>(X_test_text))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">رسائل التدريب<bdi dir="ltr">: 39 |</bdi> رسائل الاختبار<bdi dir="ltr">: 13</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ أننا استخدمنا TfidfVectorizer، نفس أداة TF-IDF من أمس، وليس Word2Vec. السبب: للتصنيف بأربع فئات على بيانات بهذا الحجم، TF-IDF كافٍ وبسيط، بينما التمثيلات المتجهة تحتاج بيانات أكبر بكثير كما شفنا بالخطوة الرابعة.</div><div class="ex"><span class="tag">تمرين</span><p>لو غيّرنا test_size من 0.25 إلى 0.2، كم رسالة تتوقع تكون في الاختبار وكم في التدريب؟ احسبها قبل ما تجرب.</p><details><summary>اعرض الحل</summary><div>52 × 0.2 = 10.4، ومكتبة scikit-learn تقرّب حجم الاختبار للأعلى، فيصير 11 رسالة للاختبار و41 للتدريب. جرّبناها فعليا والناتج مطابق: تدريب 41، اختبار 11.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">10</div><h4>تدريب نموذج تصنيف النوايا</h4></div><p class="desc">نستخدم Logistic Regression، نفس الخوارزمية اللي تفوقت على Naive Bayes أمس، وندربها هذي المرة على تصنيف بأربع فئات بدل فئتين.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">from</span> sklearn.linear_model <span class="tok-k">import</span> LogisticRegression  <span class="tok-c ar-cm"># نفس الخوارزمية اللي تفوقت أمس</span>
+<span class="tok-k">from</span> sklearn.metrics <span class="tok-k">import</span> accuracy_score
+
+intent_model = LogisticRegression(max_iter=<span class="tok-f">1000</span>)
+intent_model.fit(X_train_vec, y_train)  <span class="tok-c ar-cm"># التدريب: نفس السطر بالضبط من أمس</span>
+
+y_pred = intent_model.predict(X_test_vec)
+intent_accuracy = accuracy_score(y_test, y_pred)
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"الفئات اللي تعلمها النموذج:"</span>, <span class="tok-k">list</span>(intent_model.classes_))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"دقة النموذج:"</span>, <span class="tok-k">round</span>(intent_accuracy * <span class="tok-f">100</span>, <span class="tok-f">1</span>), <span class="tok-s">"%"</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">الفئات اللي تعلمها النموذج<bdi dir="ltr">: ['</bdi>استفسار', 'شكر', 'شكوى', 'طلب<bdi dir="ltr">']</bdi></span>
+<span class="ar-line">دقة النموذج<bdi dir="ltr">: 76.9 %</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> 76.9% دقة على تصنيف بأربع فئات، وهذا رقم جيد جدا لبيانات بهذا الحجم (39 رسالة تدريب فقط). طبيعي أن تكون الدقة هنا أقل قليلا من دقة أمس (92% بفئتين)، لأن التمييز بين أربع فئات مهمة أصعب من التمييز بين فئتين.</div><div class="ex"><span class="tag">تمرين</span><p>فكّر: لماذا نتوقع أن تكون دقة تصنيف بأربع فئات أصعب من دقة تصنيف بفئتين، بنفس حجم البيانات تقريبا؟</p><details><summary>اعرض الحل</summary><div>لأن النموذج بفئتين يحتاج فقط يفصل بين مجموعتين، بينما بأربع فئات يحتاج يميز كل فئة عن الثلاث الباقيات في نفس الوقت، وكل فئة عندها بيانات تدريب أقل (ربع البيانات تقريبا بدل نصفها)، فالمهمة أصعب رياضيا وإحصائيا.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">11</div><h4>مصفوفة الالتباس: أين تختلط النوايا على النموذج؟</h4></div><p class="desc">نفس فكرة مصفوفة الالتباس من أمس، لكن هذي المرة بأربع فئات بدل فئتين، فالمصفوفة تصبح 4×4 وتكشف بالضبط أي نية تختلط بأي نية.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">from</span> sklearn.metrics <span class="tok-k">import</span> ConfusionMatrixDisplay
+
+fig, ax = plt.subplots(figsize=(<span class="tok-f">5.5</span>, <span class="tok-f">5</span>))
+ConfusionMatrixDisplay.from_predictions(
+    y_test, y_pred,
+    labels=[<span class="tok-s ar-iso">"استفسار"</span>, <span class="tok-s ar-iso">"شكوى"</span>, <span class="tok-s ar-iso">"طلب"</span>, <span class="tok-s ar-iso">"شكر"</span>],                      <span class="tok-c ar-cm"># ترتيب الفئات بالمصفوفة</span>
+    display_labels=[<span class="tok-s">"Inquiry"</span>, <span class="tok-s">"Complaint"</span>, <span class="tok-s">"Request"</span>, <span class="tok-s">"Thanks"</span>],  <span class="tok-c ar-cm"># أسماء إنجليزية، لأن الرسم لا يعرض العربية بشكل سليم</span>
+    cmap=<span class="tok-s">"Purples"</span>,
+    ax=ax,
+    xticks_rotation=<span class="tok-f">30</span>,  <span class="tok-c ar-cm"># نميل أسماء المحور الأفقي حتى ما تتزاحم مع أربع فئات</span>
+)
+ax.set_xlabel(<span class="tok-s">"Predicted by model"</span>)
+ax.set_ylabel(<span class="tok-s">"Actual label"</span>)
+ax.set_title(<span class="tok-s">"Confusion Matrix (4 classes)"</span>)
+plt.tight_layout()
+plt.show()
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"><bdi dir="ltr">[</bdi>يظهر رسم مصفوفة <bdi dir="ltr">4×4</bdi> تحت الخلية، كما في المعاينة أدناه<bdi dir="ltr">]</bdi></span></code></pre></div><div class="shot"><img alt="معاينة الناتج" loading="lazy" src="data:image/png;base64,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"><div class="cap">معاينة الناتج كما يظهر عند التشغيل</div></div><div class="note"><b>لاحظ:</b> القطر الغامق (أعلى اليسار إلى أسفل اليمين) هو التصنيفات الصحيحة. لاحظ أن أغلب الأخطاء تصير بين ‏"شكوى"‏ و‏"طلب"‏، وهذا منطقي لأن بعض الرسائل تحمل الاثنين معا (شكوى مصحوبة بطلب حل).</div><div class="ex"><span class="tag">تمرين</span><p>بعد ما تشوف الرسم: أي فئتين تعتقد أنهما الأكثر تشابها من ناحية الكلمات المستخدمة، وبالتالي الأكثر عرضة للخلط؟</p><details><summary>اعرض الحل</summary><div>شكوى وطلب غالبا، لأن كثيرا من الشكاوى الحقيقية تنتهي بطلب حل (مثل: ‏"الموقع لا يعمل، أرجو حل المشكلة‏")، فتتشارك كلمات مثل ‏"أرجو"‏ و‏"من فضلكم"‏ مع رسائل الطلب الصرفة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">12</div><h4>الرد التلقائي: كل نية وردها المناسب</h4></div><p class="desc">نبني قاموسا بسيطا يربط كل نية برد جاهز مناسب لها، أساس أي روبوت رد تلقائي.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>responses = {  <span class="tok-c ar-cm"># قاموس: كل نية مرتبطة برد مناسب لها</span>
+    <span class="tok-s ar-iso">"استفسار"</span>: <span class="tok-s ar-iso">"شكرا لسؤالك، سيتم الرد عليك بكل التفاصيل قريبا."</span>,
+    <span class="tok-s ar-iso">"شكوى"</span>: <span class="tok-s ar-iso">"نعتذر عن هذا الإزعاج، سيتم التواصل معك لحل المشكلة فورا."</span>,
+    <span class="tok-s ar-iso">"طلب"</span>: <span class="tok-s ar-iso">"تم استلام طلبك وسيتم تنفيذه في اقرب وقت ممكن."</span>,
+    <span class="tok-s ar-iso">"شكر"</span>: <span class="tok-s ar-iso">"يسعدنا سماع ذلك، شكرا لك ونتمنى لك دوام التوفيق."</span>,
+}
+
+<span class="tok-k">def</span> classify_intent(text):
+    <span class="tok-s ar-iso">"""تصنف أي رسالة جديدة إلى نيتها، مع نسبة الثقة."""</span>
+    vec = vectorizer_intent.transform([text])       <span class="tok-c ar-cm"># نحول النص لأرقام بنفس المحوّل اللي دربناه</span>
+    intent = intent_model.predict(vec)[<span class="tok-f">0</span>]            <span class="tok-c ar-cm"># نتوقع النية</span>
+    confidence = intent_model.predict_proba(vec).<span class="tok-k">max</span>()  <span class="tok-c ar-cm"># أعلى احتمال من بين الفئات الأربع</span>
+    <span class="tok-k">return</span> intent, confidence
+
+test_message = <span class="tok-s ar-iso">"متى تبدأ الدورة القادمة"</span>  <span class="tok-c ar-cm"># رسالة جديدة كليا</span>
+intent, confidence = classify_intent(test_message)
+<span class="tok-k">print</span>(f"الرسالة: {test_message}")
+<span class="tok-k">print</span>(f"النية: {intent} (ثقة {confidence:.0%})")
+<span class="tok-k">print</span>(f"الرد: {responses[intent]}")
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">الرسالة: متى تبدأ الدورة القادمة</span>
+<span class="ar-line">النية: استفسار (ثقة <bdi dir="ltr">40%)</bdi></span>
+<span class="ar-line">الرد: شكرا لسؤالك، سيتم الرد عليك بكل التفاصيل قريبا.</span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ أن نسبة الثقة (40%) ليست عالية جدا، رغم أن التصنيف صحيح. هذا طبيعي مع أربع فئات: النموذج يوزع الاحتمال على أربعة خيارات بدل خيارين، فحتى تصنيف صحيح قد تكون ثقته أقل من تصنيف بفئتين.</div><div class="ex"><span class="tag">تمرين</span><p>جرب بنفسك: غيّر test_message لرسالة شكر من عندك، وتوقع قبل التشغيل: هل تتوقع ثقة أعلى أم أقل من 40%؟</p><details><summary>اعرض الحل</summary><div>على الأغلب أعلى، لأن رسائل الشكر عادة تحتوي كلمات مميزة جدا وواضحة (مثل ‏"شكرا"‏، ‏"ممتن"‏) لا تتشارك كثيرا مع باقي الفئات، فيسهل على النموذج تمييزها بثقة أعلى من رسالة استفسار عامة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">13</div><h4>دمج الكل: دالة روبوت واحدة</h4></div><p class="desc">نفس فكرة خط الإنتاج (Pipeline) من أمس بالضبط: دالة واحدة تستقبل أي رسالة خام وترجع النية والرد جاهزين.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">from</span> sklearn.pipeline <span class="tok-k">import</span> make_pipeline  <span class="tok-c ar-cm"># نفس الأداة من أمس</span>
+
+<span class="tok-c ar-cm"># خط إنتاج واحد: TF-IDF ثم النموذج، ندربه على كل الـ52 رسالة بعد ما تأكدنا من جودته</span>
+intent_pipeline = make_pipeline(TfidfVectorizer(), LogisticRegression(max_iter=<span class="tok-f">1000</span>))
+intent_pipeline.fit(df_intent[<span class="tok-s ar-iso">"الرسالة"</span>], df_intent[<span class="tok-s ar-iso">"النية"</span>])
+
+<span class="tok-k">def</span> chatbot_respond(message):
+    <span class="tok-s ar-iso">"""الدالة الكاملة: تستقبل رسالة خام وترجع الرد المناسب جاهزا."""</span>
+    intent = intent_pipeline.predict([message])[<span class="tok-f">0</span>]  <span class="tok-c ar-cm"># نصنف الرسالة مباشرة، بدون خطوات يدوية</span>
+    <span class="tok-k">return</span> responses[intent]  <span class="tok-c ar-cm"># نرجع الرد المرتبط بهذي النية</span>
+
+<span class="tok-k">print</span>(chatbot_respond(<span class="tok-s ar-iso">"الصوت مقطوع من المحاضرة"</span>))  <span class="tok-c ar-cm"># نجرب الدالة كاملة على رسالة جديدة</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">نعتذر عن هذا الإزعاج، سيتم التواصل معك لحل المشكلة فورا.</span></code></pre></div><div class="note"><b>لاحظ:</b> سطر واحد فقط لاستدعاء الروبوت كاملا! هذا بالضبط شكل الكود اللي يشتغل خلف أي واجهة محادثة حقيقية: كل التعقيد (التنظيف، التحويل، التصنيف) مخفي داخل الدالة، والمستخدم يشوف فقط رسالة ورد.</div><div class="ex"><span class="tag">تمرين</span><p>جرّب الدالة على رسالة بلهجتنا: chatbot_respond("أبغى أغير موعد الاختبار"). أي نية تتوقع يختارها الروبوت، وأي رد راح يطلع؟</p><details><summary>اعرض الحل</summary><div>النية «طلب»، والرد: «تم استلام طلبك وسيتم تنفيذه في اقرب وقت ممكن.» جرّبناها فعليا. رغم أن كلمتي «أبغى» و«أغير» ما ظهرتا في بيانات التدريب، كلمتا «موعد» و«الاختبار» موجودتان في رسائل الطلب مثل «من فضلكم أعيدوا جدولة الاختبار»، وهذا كفى النموذج ليصنفها صح.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">14</div><h4>واجهة محادثة تفاعلية بـ Gradio</h4></div><p class="desc">نبني واجهة محادثة حقيقية بمكون جديد اسمه ChatInterface، مصمم خصيصا للروبوتات الحوارية، فيه ذاكرة محادثة وصندوق رسائل متكامل.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">import</span> gradio <span class="tok-k">as</span> gr
+
+<span class="tok-k">def</span> chat_fn(message, history):
+    <span class="tok-s ar-iso">"""الدالة اللي تستدعيها واجهة المحادثة مع كل رسالة جديدة من المستخدم."""</span>
+    <span class="tok-k">return</span> chatbot_respond(message)  <span class="tok-c ar-cm"># نفس الدالة الكاملة من الخطوة السابقة</span>
+
+demo = gr.ChatInterface(  <span class="tok-c ar-cm"># مكون خاص بواجهات المحادثة، غير Interface العادي من أمس</span>
+    fn=chat_fn,  <span class="tok-c ar-cm"># الدالة اللي ترد على كل رسالة</span>
+    title=<span class="tok-s ar-iso">"روبوت الدعم الفني"</span>,  <span class="tok-c ar-cm"># عنوان الصفحة</span>
+    description=<span class="tok-s ar-iso">"اكتب رسالتك وشوف كيف يصنف الروبوت نيتها ويرد عليك تلقائيا"</span>,
+    examples=[<span class="tok-s ar-iso">"كم سعر الاشتراك"</span>, <span class="tok-s ar-iso">"لم يصلني رابط الجلسة"</span>, <span class="tok-s ar-iso">"شكرا على المساعدة"</span>],  <span class="tok-c ar-cm"># أمثلة جاهزة</span>
+)
+demo.launch(share=<span class="tok-k">True</span>)  <span class="tok-c ar-cm"># share=True تعطيك رابطا عاما تقدر تفتحه من جوالك أو ترسله لغيرك</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">* Running on public URL: https://xxxxxxxxxxxxxxxx.gradio.live</span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ الفرق عن Interface العادي اللي استخدمناه أمس: ChatInterface مصمم خصيصا للمحادثات، يحافظ بذاكرة كل الرسائل السابقة في المحادثة تلقائيا، ويعرضها كفقاعات محادثة، بدون أي كود إضافي منا.</div><div class="ex"><span class="tag">تمرين</span><p>جرب بنفسك على الرابط العام: اكتب رسالة فيها شكوى وطلب معا (مثل ‏"الموقع لا يعمل، من فضلكم اصلحوه بسرعة‏"). أي نية تتوقع يختارها الروبوت؟</p><details><summary>اعرض الحل</summary><div>على الأغلب ‏"شكوى‏" لأنها الكلمات الأوضح والأكثر تكرارا في بيانات التدريب لهذي الفئة، لكن هذا بالضبط نوع الرسائل اللي تسبب الالتباس اللي شفناه بمصفوفة الالتباس بالخطوة 11، فلا تتفاجأ لو جاءت ‏"طلب‏" أحيانا.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">15</div><h4>حفظ الروبوت وختام الأسبوع</h4></div><p class="desc">آخر خطوة: نحفظ خط الإنتاج الكامل، بالضبط بنفس طريقة أمس، جاهزا لإعادة الاستخدام في مشروعكم الختامي.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">import</span> joblib  <span class="tok-c ar-cm"># نفس المكتبة من أمس</span>
+
+joblib.dump(intent_pipeline, <span class="tok-s">"intent_model.joblib"</span>)  <span class="tok-c ar-cm"># نحفظ خط الإنتاج كاملا في ملف واحد</span>
+
+<span class="tok-k">import</span> os
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"تم حفظ روبوت اليوم، حجم الملف:"</span>, os.path.getsize(<span class="tok-s">"intent_model.joblib"</span>), <span class="tok-s ar-iso">"بايت"</span>)
+<span class="tok-k">print</span>()
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"بهذا نختم الأسبوع الثالث: معالجة اللغات الطبيعية"</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">تم حفظ روبوت اليوم، حجم الملف<bdi dir="ltr">: 11932</bdi> بايت</span>
+<span class="ar-line"></span>
+<span class="ar-line">بهذا نختم الأسبوع الثالث: معالجة اللغات الطبيعية</span></code></pre></div><div class="note"><b>لاحظ:</b> نفس خطوة الحفظ من أمس بالضبط، مطبقة على روبوت اليوم. من هنا تقدرون تحمّلون هذا الملف في أي دفتر جديد وتستخدمون الروبوت مباشرة، بدون أي إعادة تدريب.</div><div class="ex"><span class="tag">تمرين</span><p>تمرين ختامي شامل: افتح دفترا جديدا كليا، وحاول تحمّل intent_model.joblib (بعد رفعه لنفس بيئة العمل) وتستخدمه على رسالة من عندك، بدون إعادة تدريب أي شيء. هل نجحت؟</p><details><summary>اعرض الحل</summary><div>لو نجحت، فهذا يعني فهمت الفكرة الكاملة لحفظ وتحميل النماذج: التدريب مرة واحدة فقط، والاستخدام عدد لا نهائي من المرات بعدها. هذا بالضبط أساس أي منتج ذكاء اصطناعي حقيقي تستخدمونه يوميا.</div></details></div></div>
+  </div>
+</section>
+
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t3"><div class="n">⟶</div><div><h2>الروابط والمصادر</h2>
+      <p>روابط رسمية مستخدمة في هذا اليوم</p></div></div>
+    <div class="links"><a href="https://colab.research.google.com" target="_blank" rel="noopener"><span class="nm">Google Colab</span><span class="ur">colab.research.google.com</span></a><a href="https://radimrehurek.com/gensim/" target="_blank" rel="noopener"><span class="nm">مكتبة gensim</span><span class="ur">radimrehurek.com/gensim</span></a><a href="https://www.gradio.app/" target="_blank" rel="noopener"><span class="nm">مكتبة Gradio</span><span class="ur">gradio.app</span></a></div>
+  </div>
+</section>
+
+<section><div class="wrap"><div class="selftask"><div class="t">تمرين ذاتي: وسّع روبوتك الخاص</div><p>أضف فئة خامسة لبياناتك اسمها ‏"اقتراح‏" (مثل: ‏"أقترح إضافة تمارين عملية أكثر‏")، مع 12 رسالة تمثلها، ورد مناسب لها في قاموس responses. أعد تشغيل الخلايا من خلية البيانات حتى واجهة Gradio، وجرب روبوتك الموسّع. تحدٍّ إضافي: دربوا نموذج Word2Vec على بيانات حقيقية أكبر (مثل دمج كل تعليقات اليوم الثاني مع رسائل اليوم الثالث معا) وشوفوا هل تتحسن جودة أقرب الكلمات أكثر.</p></div><div class="closing"><h3>بهذا نختم الأسبوع الثالث بالكامل</h3><p>من قاموس ثابت يوم السبت، إلى نموذج يتعلم من البيانات يوم الاثنين، إلى فهم المعنى وتصنيف متعدد الفئات وروبوت محادثة كامل اليوم. تعلمتم دورة حياة مشروع ذكاء اصطناعي من الألف للياء: بيانات، تمثيل، تدريب، تقييم، نشر.</p><div class="next">التالي: الأسبوع الرابع: الذكاء الاصطناعي التوليدي، كيف تولّد النماذج الكبيرة نصا جديدا بالكامل</div></div></div></section>
+
+<footer>
+  <div class="wrap">
+    <div class="tag">مركز أثر للتدريب · من هنا يبدأ الأثر</div>
+    <div>البرنامج التأسيسي في الذكاء الاصطناعي · الأسبوع الثالث: معالجة اللغات الطبيعية · اليوم 10</div>
+  </div>
+</footer>
+
+<script>(function(){var d=function(){return document.querySelectorAll('.ex details')};var was=[];function open_(){was=[];d().forEach(function(x,i){was[i]=x.open;x.open=true;});}function back(){d().forEach(function(x,i){x.open=was[i];});}if(window.matchMedia){var m=window.matchMedia('print');if(m.addEventListener)m.addEventListener('change',function(e){e.matches?open_():back();});}window.addEventListener('beforeprint',open_);window.addEventListener('afterprint',back);})();</script>
+</body>
+</html>
