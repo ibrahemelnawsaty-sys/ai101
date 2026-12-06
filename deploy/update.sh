@@ -62,6 +62,7 @@ rsync -a --delete "$APP/public/build/" "$WEB/build/"
 rsync -a --delete "$APP/public/fonts/"  "$WEB/fonts/"  2>/dev/null || true
 rsync -a --delete "$APP/public/brand/"  "$WEB/brand/"  2>/dev/null || true
 rsync -a --delete "$APP/public/images/" "$WEB/images/" 2>/dev/null || true
+rsync -a --delete "$APP/public/training/" "$WEB/training/" 2>/dev/null || true
 cp "$APP/public/favicon.ico" "$WEB/" 2>/dev/null || true
 cp "$APP/public/robots.txt"  "$WEB/" 2>/dev/null || true
 

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="نبني أصغر نموذج لغوي بأنفسنا لنفهم التنبؤ، ثم نشغّل نموذجا حقيقيا على الجهاز بلا إنترنت، ونرى أثر الحرارة ورسالة النظام والهلوسة.">
+<title>اليوم 11: كيف يفكّر النموذج اللغوي · البرنامج التأسيسي في الذكاء الاصطناعي</title>
+<style>
+/* ============================================================
+   مركز أثر · البرنامج التأسيسي في الذكاء الاصطناعي
+   ورقة أنماط موحدة لصفحات الأيام التدريبية
+   لا اعتماد على الإنترنت · RTL · تطبع على A4
+   ============================================================ */
+
+:root{
+  /* الهوية */
+  --brand:        #7845B5;   /* البنفسجي */
+  --brand-dark:   #5B3190;
+  --brand-soft:   #F3EDFA;
+  --brand-line:   #E2D4F2;
+  --teal:         #01AAAD;   /* التركوازي */
+  --teal-dark:    #017E80;   /* للنص فوق الأبيض: يحقق التباين */
+  --teal-soft:    #E6F7F7;
+  --teal-line:    #BFE9EA;
+  --warn:         #C97A17;   /* برتقالي محروق · بمساحة ضيقة فقط */
+  --warn-soft:    #FDF3E7;
+  --warn-line:    #F0D9B8;
+
+  /* محايدات */
+  --ink:          #16131C;
+  --ink-2:        #3C3646;
+  --ink-3:        #6B6478;
+  --line:         #E4E1EA;
+  --line-2:       #EFEDF3;
+  --bg:           #FFFFFF;
+  --bg-2:         #FAF9FC;
+
+  /* كتل الشيفرة */
+  --code-bg:      #1E1B26;
+  --code-ink:     #E9E6F0;
+  --code-dim:     #9D96AC;
+  --code-key:     #C9A6F5;
+  --code-str:     #7FD9CE;
+  --code-num:     #F2A9A0;
+  --code-com:     #8A8398;
+
+  --radius:       14px;
+  --radius-sm:    10px;
+  --shadow:       0 1px 2px rgba(22,19,28,.05), 0 8px 24px rgba(22,19,28,.05);
+
+  --font-ar: "IBM Plex Sans Arabic", "IBMPlexSansArabic", "Noto Sans Arabic",
+             "Noto Naskh Arabic", "Segoe UI", "Tahoma", "Geeza Pro", "Arial", sans-serif;
+  --font-la: "IBM Plex Mono", "SFMono-Regular", "Cascadia Mono", "Consolas",
+             "DejaVu Sans Mono", "Liberation Mono", "Menlo", "Courier New", monospace;
+}
+
+*{ box-sizing:border-box; }
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  background:var(--bg-2);
+  color:var(--ink);
+  font-family:var(--font-ar);
+  font-size:16.5px;
+  line-height:1.95;
+  font-feature-settings:"kern" 1;
+  text-rendering:optimizeLegibility;
+}
+
+.wrap{ max-width:980px; margin:0 auto; padding:0 24px; }
+
+/* ---------- الشريط العلوي ---------- */
+.topbar{
+  background:var(--ink);
+  color:#fff;
+  padding:12px 0;
+  position:sticky; top:0; z-index:20;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.topbar .wrap{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14.5px; }
+.brand svg{ width:46px; height:auto; display:block; }
+.topbar .sep{ flex:1 1 auto; }
+.topbar .wk{
+  font-size:13px; color:#D9D4E4; font-weight:600;
+  border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:4px 14px;
+}
+
+/* ---------- الغلاف ---------- */
+.hero{
+  background:
+    radial-gradient(1100px 420px at 88% -40%, rgba(1,170,173,.30), transparent 62%),
+    linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 55%, #3E2066 100%);
+  color:#fff;
+  padding:54px 0 48px;
+}
+.hero .daytag{
+  display:inline-flex; align-items:center; gap:10px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.26);
+  border-radius:999px; padding:7px 18px;
+  font-size:14px; font-weight:600; letter-spacing:.2px;
+  margin-bottom:20px;
+}
+.hero .daytag b{ font-weight:800; }
+.hero h1{
+  margin:0 0 14px;
+  font-size:clamp(30px, 5vw, 44px);
+  line-height:1.4; font-weight:800; letter-spacing:-.4px;
+}
+.hero .sub{
+  margin:0; max-width:760px;
+  font-size:17.5px; line-height:1.9; color:#EDE6F7;
+}
+.hero .meta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+.hero .chip{
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:10px; padding:8px 14px; font-size:13.5px; font-weight:500;
+}
+.hero .chip .dot{
+  width:7px; height:7px; border-radius:50%; background:var(--teal);
+  box-shadow:0 0 0 3px rgba(1,170,173,.25); flex:none;
+}
+
+/* ---------- الأقسام ---------- */
+section{ padding:46px 0 10px; }
+.sec-head{ display:flex; align-items:flex-start; gap:16px; margin-bottom:26px; }
+.sec-head .n{
+  flex:none; width:44px; height:44px; border-radius:12px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:18px;
+}
+.sec-head.t2 .n{ background:var(--teal-dark); }
+.sec-head.t3 .n{ background:var(--ink); }
+.sec-head h2{ margin:0; font-size:25px; font-weight:800; line-height:1.5; }
+.sec-head p{ margin:4px 0 0; color:var(--ink-3); font-size:15px; }
+
+/* ---------- الأهداف ---------- */
+.goals{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:8px 24px 20px; box-shadow:var(--shadow);
+}
+.goals ol{ margin:0; padding:0; list-style:none; counter-reset:g; }
+.goals li{
+  counter-increment:g; position:relative;
+  padding:13px 46px 13px 0; border-bottom:1px solid var(--line-2);
+  font-size:16px;
+}
+.goals li:last-child{ border-bottom:0; }
+.goals li::before{
+  content:counter(g);
+  position:absolute; inset-inline-start:0; top:15px;
+  width:28px; height:28px; border-radius:8px;
+  background:var(--teal-soft); color:var(--teal-dark);
+  border:1px solid var(--teal-line);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800;
+}
+
+/* ---------- بطاقات المفاهيم ---------- */
+.concept{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:22px 24px; margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.concept .ch{ display:flex; align-items:center; gap:13px; margin-bottom:10px; }
+.concept .badge{
+  flex:none; width:34px; height:34px; border-radius:10px;
+  background:var(--brand-soft); color:var(--brand);
+  border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:15px;
+}
+.concept h3{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.concept p{ margin:0; color:var(--ink-2); }
+.example{
+  margin-top:14px; padding:13px 16px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm);
+  font-size:15px; color:#0B4F50;
+}
+
+/* ---------- خطوات التطبيق ---------- */
+.step{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:24px; margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.step-head{ display:flex; align-items:flex-start; gap:14px; margin-bottom:12px; }
+.step-num{
+  flex:none; width:38px; height:38px; border-radius:10px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:16px;
+}
+.step-head h4{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.step .desc{ margin:0 0 16px; color:var(--ink-2); }
+
+/* ---------- الشيفرة ---------- */
+.code{
+  background:var(--code-bg); border-radius:var(--radius-sm);
+  overflow:hidden; margin:16px 0; border:1px solid #2C2836;
+}
+.code .bar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:9px 15px; background:#262231; border-bottom:1px solid #332E40;
+  color:var(--code-dim); font-size:12.5px; font-weight:600;
+}
+.code .bar .lang{ font-family:var(--font-la); letter-spacing:.3px; }
+.code pre{
+  margin:0; padding:17px 18px; overflow-x:auto;
+  direction:ltr; text-align:left; unicode-bidi:isolate;
+}
+.code code{
+  font-family:var(--font-la); font-size:13.6px; line-height:1.85;
+  color:var(--code-ink); white-space:pre; display:block;
+}
+.tok-k{ color:var(--code-key); }
+.tok-s{ color:var(--code-str); }
+.tok-f{ color:var(--code-num); }
+.tok-c{ color:var(--code-com); font-style:italic; }
+/* العربية داخل الشيفرة: عزل اتجاهي حتى لا ينكسر السطر */
+.ar-iso{ unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+.ar-cm{  unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+
+/* ---------- الناتج ---------- */
+.out{
+  background:#F6F5F9; border:1px solid var(--line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm); overflow:hidden; margin:16px 0;
+}
+.out .lbl{
+  padding:8px 15px; background:#EFEDF4; border-bottom:1px solid var(--line);
+  font-size:12.5px; font-weight:700; color:var(--ink-3);
+}
+.out pre{ margin:0; padding:15px 18px; overflow-x:auto; }
+.out code{
+  font-family:var(--font-la); font-size:13.2px; line-height:1.8;
+  color:var(--ink); white-space:pre; display:block;
+}
+/* كل سطر ناتج يأخذ اتجاهه من أول حرف قوي فيه، وأرقامه معزولة LTR
+   حتى لا ينعكس ترتيب الأعداد داخل السطر العربي */
+.out .ar-line{ unicode-bidi:plaintext; display:block; }
+.out bdi{ unicode-bidi:isolate; }
+
+/* ---------- صورة معاينة ---------- */
+.shot{
+  margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm);
+  overflow:hidden; background:#fff;
+}
+.shot img{ display:block; width:100%; height:auto; }
+.shot .cap{
+  padding:8px 15px; font-size:12.5px; color:var(--ink-3);
+  border-top:1px solid var(--line-2); background:var(--bg-2);
+}
+
+/* ---------- خطوات يدوية مرقّمة ---------- */
+.manual{ margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm); overflow:hidden; }
+.mrow{ display:flex; gap:14px; align-items:flex-start; padding:13px 16px; border-bottom:1px solid var(--line-2); background:#fff; }
+.mrow:last-child{ border-bottom:0; }
+.mrow:nth-child(even){ background:var(--bg-2); }
+.mn{ flex:none; width:28px; height:28px; border-radius:8px; background:var(--brand-soft);
+     color:var(--brand); border:1px solid var(--brand-line);
+     display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+.mt b{ display:block; font-weight:700; font-size:15.6px; }
+.mt span{ display:block; color:var(--ink-3); font-size:14.3px; margin-top:1px; }
+
+/* ---------- صناديق التنبيه ---------- */
+.note, .tip, .warn{
+  border-radius:var(--radius-sm); padding:14px 17px; margin:16px 0;
+  font-size:15.3px; line-height:1.85;
+}
+.note{ background:var(--brand-soft); border:1px solid var(--brand-line);
+       border-inline-start:3px solid var(--brand); color:#3A2159; }
+.tip{  background:var(--teal-soft);  border:1px solid var(--teal-line);
+       border-inline-start:3px solid var(--teal-dark); color:#0B4F50; }
+.warn{ background:var(--warn-soft);  border:1px solid var(--warn-line);
+       border-inline-start:3px solid var(--warn); color:#6E420B; }
+.note b, .tip b, .warn b{ font-weight:800; }
+
+/* ---------- التمارين ---------- */
+.ex{
+  margin-top:18px; padding:17px 19px;
+  background:var(--bg-2); border:1px dashed var(--brand-line);
+  border-radius:var(--radius-sm);
+}
+.ex .tag{
+  display:inline-block; background:var(--brand); color:#fff;
+  font-size:12px; font-weight:700; padding:3px 12px;
+  border-radius:999px; margin-bottom:9px;
+}
+.ex p{ margin:0; color:var(--ink-2); }
+.ex details{ margin-top:12px; }
+.ex summary{
+  cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  color:var(--teal-dark); font-weight:700; font-size:14.5px;
+  padding:7px 14px; min-height:34px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-radius:999px; list-style:none; user-select:none;
+}
+.ex summary::-webkit-details-marker{ display:none; }
+.ex summary::before{ content:"◂"; font-size:12px; transition:transform .18s ease; }
+.ex details[open] summary::before{ transform:rotate(-90deg); }
+.ex details > div{
+  margin-top:11px; padding:14px 16px;
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm);
+  color:var(--ink-2); font-size:15.3px;
+}
+
+/* ---------- تبويبات (اليوم الأول) ---------- */
+.tabs{ display:flex; gap:10px; margin:22px 0 0; flex-wrap:wrap; }
+.tabs button{
+  font-family:inherit; font-size:15.5px; font-weight:700;
+  padding:11px 24px; min-height:46px;
+  border-radius:999px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; color:var(--ink-2);
+}
+.tabs button[aria-selected="true"]{
+  background:var(--brand); color:#fff; border-color:var(--brand);
+}
+.tabs button:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.panel[hidden]{ display:none; }
+.os-head{
+  display:flex; align-items:center; gap:12px;
+  margin:26px 0 18px; padding-bottom:14px; border-bottom:2px solid var(--line);
+}
+.os-head .ic{
+  width:40px; height:40px; border-radius:11px; flex:none;
+  background:var(--brand-soft); border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+}
+.os-head .ic svg{ width:22px; height:22px; }
+.os-head h3{ margin:0; font-size:21px; font-weight:800; }
+
+/* ---------- جداول ---------- */
+table{ width:100%; border-collapse:collapse; margin:16px 0; font-size:15px; }
+th, td{ padding:11px 14px; border:1px solid var(--line); text-align:start; vertical-align:top; }
+th{ background:var(--brand-soft); font-weight:700; color:#3A2159; }
+tbody tr:nth-child(even) td{ background:var(--bg-2); }
+td code, p code, li code{
+  font-family:var(--font-la); font-size:13.4px; direction:ltr;
+  unicode-bidi:isolate; display:inline-block;
+  background:#F1EFF6; border:1px solid var(--line);
+  border-radius:6px; padding:1px 7px; color:#3A2159;
+}
+
+/* ---------- الروابط ---------- */
+.links{ display:grid; grid-template-columns:repeat(auto-fit, minmax(265px,1fr)); gap:12px; }
+.links a{
+  display:block; text-decoration:none; padding:15px 17px;
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius-sm); min-height:44px;
+}
+.links a:hover{ border-color:var(--brand); background:var(--brand-soft); }
+.links a:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.links .nm{ display:block; font-weight:700; color:var(--ink); font-size:15.5px; }
+.links .ur{
+  display:block; margin-top:3px; color:var(--teal-dark);
+  font-family:var(--font-la); font-size:12.8px;
+  direction:ltr; unicode-bidi:isolate; text-align:start; word-break:break-all;
+}
+
+/* ---------- الختام ---------- */
+.closing{
+  background:linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+  color:#fff; border-radius:var(--radius); padding:28px 30px; margin-top:8px;
+}
+.closing h3{ margin:0 0 10px; font-size:21px; font-weight:800; }
+.closing p{ margin:0; color:#EDE6F7; }
+.closing .next{
+  margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.22);
+  font-size:15px; font-weight:600;
+}
+.selftask{
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius); padding:22px 24px; margin:22px 0;
+}
+.selftask .t{ font-weight:800; font-size:17.5px; margin-bottom:8px; color:#0B4F50; }
+.selftask p{ margin:0; color:#124E4F; }
+
+/* ---------- التذييل ---------- */
+footer{
+  margin-top:50px; padding:26px 0;
+  background:var(--ink); color:#C9C3D6; font-size:13.5px; text-align:center;
+}
+footer .tag{ color:#fff; font-weight:700; margin-bottom:4px; }
+
+/* ---------- حالة المسودة ---------- */
+.draft{
+  background:var(--warn-soft); border:1px solid var(--warn-line);
+  border-inline-start:4px solid var(--warn);
+  border-radius:var(--radius); padding:18px 22px; margin:24px 0 0;
+}
+.draft .t{ font-weight:800; color:#6E420B; margin-bottom:6px; font-size:16.5px; }
+.draft p{ margin:0; color:#6E420B; font-size:15.3px; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+
+@media (max-width:640px){
+  body{ font-size:16px; }
+  .wrap{ padding:0 16px; }
+  .hero{ padding:38px 0 34px; }
+  .step, .concept{ padding:18px 16px; }
+}
+
+/* ============================================================
+   الطباعة على A4
+   ============================================================ */
+@media print{
+  @page{ size:A4; margin:16mm 14mm; }
+  html, body{ background:#fff !important; color:#000 !important; font-size:10.6pt; line-height:1.7; }
+  .topbar{ display:none !important; }
+  .wrap{ max-width:none; padding:0; }
+  section{ padding:14pt 0 0; }
+
+  .hero{
+    background:#fff !important; color:#000 !important;
+    padding:0 0 10pt; border-bottom:2pt solid var(--brand);
+    margin-bottom:6pt;
+  }
+  .hero h1{ font-size:21pt; }
+  .hero .sub{ color:#333 !important; font-size:11pt; }
+  .hero .daytag{ background:#fff !important; border:1pt solid var(--brand) !important; color:var(--brand) !important; }
+  .hero .chip{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+
+  .concept, .step, .goals, .selftask, .ex, .note, .tip, .warn, .out, .shot, .links a, .manual, table{
+    box-shadow:none !important; break-inside:avoid; page-break-inside:avoid;
+  }
+  .step, .concept{ border:1pt solid #CCC !important; }
+  .sec-head{ break-after:avoid; page-break-after:avoid; }
+  h1, h2, h3, h4{ break-after:avoid; page-break-after:avoid; }
+
+  .code{ border:1pt solid #AAA !important; background:#FAFAFA !important; }
+  .code .bar{ background:#F0F0F0 !important; color:#444 !important; border-bottom:1pt solid #DDD !important; }
+  .code code{ color:#111 !important; font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+  .tok-k{ color:#5B3190 !important; font-weight:700; }
+  .tok-s{ color:#017E80 !important; }
+  .tok-f{ color:#8A3B2F !important; }
+  .tok-c{ color:#666 !important; }
+  .out code{ font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+
+  /* الحلول تُفتح كلها في النسخة المطبوعة */
+  .ex details{ display:block; }
+  .ex details > div{ display:block !important; }
+  .ex summary{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+  .ex summary::before{ content:"الحل: "; }
+
+  .closing{ background:#fff !important; color:#000 !important; border:2pt solid var(--brand); }
+  .closing p, .closing .next{ color:#333 !important; }
+  footer{ background:#fff !important; color:#555 !important; border-top:1pt solid #CCC; }
+  .shot img{ max-height:95mm; object-fit:contain; }
+  a{ color:#000 !important; text-decoration:none; }
+  .links .ur{ color:#444 !important; }
+  .panel[hidden]{ display:block !important; }   /* التبويبان معا عند الطباعة */
+  .tabs{ display:none !important; }
+}
+
+</style>
+<style>@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-400.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-500.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-600.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-700.woff2") format("woff2")}</style></head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 242.186 102.814" role="img" aria-label="مركز أثر" fill="none"><title>مركز أثر</title><path d="M192.007 94.192L192.007 76.592L-0.003 35.672L-0.003 102.812L18.007 102.812L18.007 57.782Z M233.337 102.812L215.327 102.812L215.327 34.862L233.337 34.862Z M146.957 25.752L137.867 34.842L121.227 18.202L104.577 34.842L95.487 25.752L121.227 0.002Z M242.187 9.422L235.747 2.992L223.967 14.772L212.187 2.992L205.747 9.422L223.967 27.662Z" fill="currentColor"/></svg><span>البرنامج التأسيسي في الذكاء الاصطناعي</span></div>
+    <div class="sep"></div>
+    <div class="wk">الأسبوع الرابع: الذكاء الاصطناعي التوليدي والتوكيلي</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="daytag"><b>اليوم 11</b></div>
+    <h1>كيف يفكّر النموذج اللغوي</h1>
+    <p class="sub">نبني أصغر نموذج لغوي بأنفسنا لنفهم التنبؤ، ثم نشغّل نموذجا حقيقيا على الجهاز بلا إنترنت، ونرى أثر الحرارة ورسالة النظام والهلوسة.</p>
+    <div class="meta"><div class="chip"><span class="dot"></span>المدة: ساعتان مع استراحة عشر دقائق</div><div class="chip"><span class="dot"></span>التوقيت: 5:00 مساءً إلى 7:00 مساءً</div><div class="chip"><span class="dot"></span>المنصة: افتراضيا عبر Zoom</div><div class="chip"><span class="dot"></span>الأداة: Google Colab و LM Studio</div></div>
+  </div>
+</div>
+<div class="wrap"><div class="draft"><div class="t">حالة هذا اليوم: مسودة للمراجعة</div><p>هذا اليوم لم يُصمَّم معك مسبقا كبقية الأيام، وقد كُتب ليملأ الفراغ بين اليوم العاشر واليوم الثاني عشر بما يتسق مع عنوان الأسبوع ومع ما يبني عليه اليوم الثاني عشر. التطبيقات من 1 إلى 5 شيفرتها نُفِّذت وناتجها حقيقي، أما التطبيقات من 6 إلى 10 فتعتمد على LM Studio على جهازك ولم تُنفَّذ هنا. راجع المحتوى واعتمده أو عدّله قبل التدريس.</p></div></div>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">◆</div><div><h2>أهداف اليوم</h2>
+      <p>ما يُفترض أن يقدر عليه المتدرب بنهاية هذه الجلسة</p></div></div>
+    <div class="goals"><ol><li>أن يشرح المتدرب ما النموذج اللغوي الكبير وكيف يتنبأ بالكلمة التالية.</li><li>أن يفرّق بين الرمز (token) والكلمة، ويقيس استهلاك الرموز في نص عربي.</li><li>أن يشغّل نموذجا لغويا محليا على جهازه عبر LM Studio دون إنترنت.</li><li>أن يكتب تعليمات (prompt) منظمة ويقيس أثر تغييرها على الناتج.</li><li>أن يميّز الهلوسة في ناتج النموذج ويعرف لماذا تحدث.</li></ol></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">١</div><div><h2>الجزء النظري</h2>
+      <p>المفاهيم الأساسية التي يقوم عليها التطبيق العملي</p></div></div>
+    <div class="concept"><div class="ch"><div class="badge">1</div><h3>النموذج اللغوي يتنبأ، لا يفهم</h3></div><p>كل ما يفعله النموذج اللغوي هو حساب احتمال الكلمة التالية بناء على ما سبقها. لا توجد داخله قاعدة بيانات حقائق ولا منطق صريح، بل أوزان تعلّمها من كميات هائلة من النصوص. وهذا يفسّر قوته وضعفه معا: يكتب نصا سليما بديعا، وقد يخترع معلومة بثقة كاملة.</p><div class="example">أعطه «عاصمة المملكة العربية» فيكمل «السعودية هي الرياض» لأن هذا أكثر ما ورد في نصوص تدريبه، لا لأنه يعرف الجغرافيا.</div></div><div class="concept"><div class="ch"><div class="badge">2</div><h3>الرمز token ليس كلمة</h3></div><p>النموذج لا يرى كلمات بل رموزا: قطعا من النص قد تكون كلمة أو جزء كلمة أو حرفا. وتقسيم النص إلى رموز يسمى التقطيع. والمهم عمليا أن اللغة العربية تستهلك رموزا أكثر من الإنجليزية لنفس المعنى، لأن أغلب المقطّعات دُرّبت على نصوص إنجليزية في الأساس.</p><div class="example">جملة عربية من عشر كلمات قد تساوي 25 رمزا، ونفس الجملة بالإنجليزية 12 رمزا. والتكلفة تُحسب بالرمز لا بالكلمة.</div></div><div class="concept"><div class="ch"><div class="badge">3</div><h3>نافذة السياق: ذاكرة النموذج</h3></div><p>النموذج لا يتذكر شيئا بين الطلبات. ما يبدو ذاكرة في المحادثة هو أن التطبيق يرسل تاريخ المحادثة كاملا مع كل رسالة. ونافذة السياق هي الحد الأقصى للرموز التي يستطيع استقبالها دفعة واحدة، وما يتجاوزها يُقتطع ويُنسى فعليا.</p><div class="example">لهذا تشعر أن المحادثة الطويلة «نسيت» ما قلته في أولها: لم تنسَ، بل خرج من النافذة.</div></div><div class="concept"><div class="ch"><div class="badge">4</div><h3>الحرارة: مقبض العشوائية</h3></div><p>النموذج ينتج توزيع احتمالات للكلمة التالية، والحرارة تحدد كيف نختار منه. حرارة قريبة من الصفر تختار الأعلى احتمالا دائما فتصير الإجابات متوقعة ومكررة، وحرارة مرتفعة توسّع الاختيار فتصير مبدعة وأقل دقة.</p><div class="example">للتلخيص والاستخراج اخفض الحرارة. ولكتابة أفكار تسويقية ارفعها. وهذا قرار مهمة لا تفضيل.</div></div><div class="concept"><div class="ch"><div class="badge">5</div><h3>لماذا نشغّل نموذجا محليا؟</h3></div><p>النموذج المحلي يعمل على جهازك بلا إنترنت وبلا اشتراك، ولا تغادر بياناتك جهازك. وهذا حاسم في بيانات العملاء والملفات الداخلية. مقابل ذلك هو أصغر وأضعف من النماذج السحابية، ويحتاج ذاكرة جيدة.</p><div class="example">LM Studio برنامج مجاني يحمّل النموذج ويشغّله ويعطيك واجهة محادثة وخادما محليا متوافقا مع واجهة OpenAI.</div></div><div class="concept"><div class="ch"><div class="badge">6</div><h3>الهلوسة: ليست عطلا بل طبيعة</h3></div><p>عندما لا يعرف النموذج الجواب فهو لا يصمت، لأن مهمته إكمال النص لا قول الحقيقة. فينتج أقرب شيء يشبه الجواب شكلا. ولهذا تظهر مراجع غير موجودة وأرقام مخترعة بصياغة واثقة تماما.</p><div class="example">العلاج ليس في مطالبته بالصدق، بل في إعطائه المعلومة الصحيحة في السياق، وهذا ما يفعله RAG الذي نراه غدا.</div></div><div class="concept"><div class="ch"><div class="badge">7</div><h3>التعليمات system والمستخدم user</h3></div><p>المحادثة تتكوّن من رسائل لكل منها دور. رسالة النظام تحدد شخصية النموذج وقيوده وتبقى فعّالة طوال المحادثة، ورسالة المستخدم هي السؤال. وأغلب ما يسمى هندسة التعليمات هو إتقان كتابة رسالة النظام.</p><div class="example">«أنت مساعد يجيب بالعربية فقط، وإذا لم تجد الجواب في النص المعطى فقل لا أعرف» رسالة نظام تغيّر سلوك النموذج كله.</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t2"><div class="n">٢</div><div><h2>الجزء العملي</h2>
+      <p>خمسة تطبيقات ننفّذها في Colab، وخمسة ننفّذها في LM Studio على الجهاز.</p></div></div>
+    <div class="step"><div class="step-head"><div class="step-num">1</div><h4>ما الذي يفعله النموذج فعلا؟ نبنيه بأنفسنا</h4></div><p class="desc">قبل أن نستخدم نموذجا جاهزا، نبني أصغر نموذج لغوي ممكن: جدول يحصي أي كلمة تأتي بعد أي كلمة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>نص = <span class="tok-s ar-iso">"""
+مركز أثر يقدم برامج تدريبية في الذكاء الاصطناعي.
+مركز أثر يقدم برامج تدريبية في البرمجة.
+البرنامج التأسيسي في الذكاء الاصطناعي يستمر أربعة أسابيع.
+البرنامج التأسيسي في الذكاء الاصطناعي يبدأ بأساسيات البرمجة.
+التدريب في مركز أثر تطبيقي بالكامل.
+التدريب في مركز أثر يعتمد على المشاريع.
+الذكاء الاصطناعي يتعلم من البيانات.
+الذكاء الاصطناعي يحتاج بيانات كثيرة.
+"""</span>
+
+<span class="tok-k">from</span> collections <span class="tok-k">import</span> defaultdict, Counter
+
+<span class="tok-k">import</span> re
+<span class="tok-c ar-cm"># نفصل علامات الترقيم عن الكلمات حتى لا تصير «الاصطناعي.» كلمة مستقلة</span>
+كلمات = re.findall(<span class="tok-s ar-iso">r"[\w\u0600-\u06FF]+|[.؟!،]"</span>, نص)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد الكلمات:"</span>, <span class="tok-k">len</span>(كلمات))
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"كلمات فريدة:"</span>, <span class="tok-k">len</span>(<span class="tok-k">set</span>(كلمات)))
+
+<span class="tok-c ar-cm"># الجدول: لكل كلمة، ما الكلمات التي جاءت بعدها وكم مرة</span>
+بعد = defaultdict(Counter)
+<span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-k">range</span>(<span class="tok-k">len</span>(كلمات) - <span class="tok-f">1</span>):
+    بعد[كلمات[i]][كلمات[i + <span class="tok-f">1</span>]] += <span class="tok-f">1</span>
+
+<span class="tok-k">for</span> كلمة <span class="tok-k">in</span> [<span class="tok-s ar-iso">"مركز"</span>, <span class="tok-s ar-iso">"الذكاء"</span>, <span class="tok-s ar-iso">"الاصطناعي"</span>, <span class="tok-s ar-iso">"البرنامج"</span>]:
+    <span class="tok-k">print</span>(f"\nبعد كلمة «{كلمة}»:", <span class="tok-k">dict</span>(بعد[كلمة]))
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">عدد الكلمات<bdi dir="ltr">: 62</bdi></span>
+<span class="ar-line">كلمات فريدة<bdi dir="ltr">: 29</bdi></span>
+<span class="ar-line"></span>
+<span class="ar-line">بعد كلمة «مركز»: {'أثر<bdi dir="ltr">': 4}</bdi></span>
+<span class="ar-line"></span>
+<span class="ar-line">بعد كلمة «الذكاء»: {'الاصطناعي<bdi dir="ltr">': 5}</bdi></span>
+<span class="ar-line"></span>
+<span class="ar-line">بعد كلمة «الاصطناعي<bdi dir="ltr">»: {'.': 1, '</bdi>يستمر<bdi dir="ltr">': 1, '</bdi>يبدأ<bdi dir="ltr">': 1, '</bdi>يتعلم<bdi dir="ltr">': 1, '</bdi>يحتاج<bdi dir="ltr">': 1}</bdi></span>
+<span class="ar-line"></span>
+<span class="ar-line">بعد كلمة «البرنامج»: {'التأسيسي<bdi dir="ltr">': 2}</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> هذا هو جوهر النموذج اللغوي مختصرا في عشرة أسطر: جدول احتمالات لما يأتي بعد ماذا. والنماذج الكبيرة تفعل الشيء نفسه، لكن بمليارات المعاملات وبسياق أطول بكثير من كلمة واحدة.</div><div class="ex"><span class="tag">تمرين</span><p>لماذا لكلمة «الاصطناعي» عدة احتمالات بينما لكلمة «مركز» احتمال واحد؟</p><details><summary>اعرض الحل</summary><div>لأن «مركز» لم تأتِ في النص إلا متبوعة بـ«أثر» أربع مرات، فالاحتمال مؤكد. أما «الاصطناعي» فجاءت في خمسة سياقات مختلفة، فتوزّع الاحتمال بينها. وكلما زاد التنوع في بيانات التدريب صار التوزيع أغنى والنموذج أقل حفظا وأكثر قدرة على التوليد.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">2</div><h4>التوليد: نكمل الجملة كلمة كلمة</h4></div><p class="desc">نستخدم الجدول لتوليد نص: نبدأ بكلمة، نختار التالية، ثم نكررها كمدخل. هذا بالضبط ما يفعله ChatGPT، بآلية أعقد.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">import</span> random
+
+<span class="tok-k">def</span> ولّد(بداية, طول=<span class="tok-f">12</span>, بذرة=<span class="tok-f">7</span>):
+    rng = random.Random(بذرة)
+    حالية = بداية
+    ناتج = [حالية]
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-k">range</span>(طول):
+        خيارات = بعد.get(حالية)
+        <span class="tok-k">if</span> <span class="tok-k">not</span> خيارات:
+            <span class="tok-k">break</span>
+        <span class="tok-c ar-cm"># نختار بحسب الاحتمال لا عشوائيا بالتساوي</span>
+        كلمات_, أوزان = <span class="tok-k">zip</span>(*خيارات.items())
+        حالية = rng.choices(كلمات_, weights=أوزان, k=<span class="tok-f">1</span>)[<span class="tok-f">0</span>]
+        ناتج.append(حالية)
+    <span class="tok-k">return</span> <span class="tok-s">" "</span>.join(ناتج)
+
+<span class="tok-k">for</span> بذرة <span class="tok-k">in</span> (<span class="tok-f">1</span>, <span class="tok-f">7</span>, <span class="tok-f">42</span>):
+    <span class="tok-k">print</span>(f"بذرة {بذرة}: {ولّد(<span class="tok-s ar-iso">'الذكاء'</span>, <span class="tok-f">10</span>, بذرة)}")
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">بذرة <bdi dir="ltr">1:</bdi> الذكاء الاصطناعي يحتاج بيانات كثيرة . التدريب في مركز أثر يقدم</span>
+<span class="ar-line">بذرة <bdi dir="ltr">7:</bdi> الذكاء الاصطناعي . التدريب في البرمجة . مركز أثر يقدم برامج</span>
+<span class="ar-line">بذرة <bdi dir="ltr">42:</bdi> الذكاء الاصطناعي . البرنامج التأسيسي في مركز أثر يقدم برامج تدريبية</span></code></pre></div><div class="note"><b>لاحظ:</b> ثلاث جمل مختلفة من نفس النموذج بنفس البداية. الاختلاف من العشوائية في الاختيار، وهي نفسها التي تجعل ChatGPT يعطيك إجابة مختلفة عند إعادة السؤال.</div><div class="ex"><span class="tag">تمرين</span><p>لاحظ البذرة 42 كررت نفس الجملة مرتين. ما سبب هذا الدوران، وكيف تعالجه النماذج الحقيقية؟</p><details><summary>اعرض الحل</summary><div>لأن نموذجنا ينظر إلى كلمة واحدة سابقة فقط، فيدخل في حلقة بين كلمات مترابطة. والنماذج الحقيقية تعالجه بأمرين: سياق أطول بكثير فلا تتكرر نفس الحالة، وعقوبة تكرار (repetition penalty) تخفض احتمال ما قيل قريبا.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">3</div><h4>الحرارة: من الممل إلى الفوضوي</h4></div><p class="desc">نطبّق الحرارة على التوزيع ونرى كيف تغيّر الاختيار. الحرارة ليست مفهوما غامضا بل معادلة من سطر.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">import</span> math
+
+توزيع = {<span class="tok-s ar-iso">"الاصطناعي"</span>: <span class="tok-f">4.0</span>, <span class="tok-s ar-iso">"يتعلم"</span>: <span class="tok-f">1.0</span>, <span class="tok-s ar-iso">"يحتاج"</span>: <span class="tok-f">1.0</span>, <span class="tok-s ar-iso">"الجديد"</span>: <span class="tok-f">0.5</span>}
+
+<span class="tok-k">def</span> بالحرارة(توزيع, حرارة):
+    <span class="tok-s ar-iso">"""الحرارة تعيد تشكيل الاحتمالات: أقل من واحد تُحدّ، وأكثر من واحد تُسطّح"""</span>
+    قيم = {ك: math.exp(math.log(v) / حرارة) <span class="tok-k">for</span> ك, v <span class="tok-k">in</span> توزيع.items()}
+    مجموع = <span class="tok-k">sum</span>(قيم.values())
+    <span class="tok-k">return</span> {ك: <span class="tok-k">round</span>(v / مجموع * <span class="tok-f">100</span>, <span class="tok-f">1</span>) <span class="tok-k">for</span> ك, v <span class="tok-k">in</span> قيم.items()}
+
+<span class="tok-k">for</span> حرارة <span class="tok-k">in</span> (<span class="tok-f">0.2</span>, <span class="tok-f">0.7</span>, <span class="tok-f">1.0</span>, <span class="tok-f">2.0</span>):
+    نسب = بالحرارة(توزيع, حرارة)
+    <span class="tok-k">print</span>(f"حرارة {حرارة}: {نسب}")
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">حرارة <bdi dir="ltr">0.2: {'</bdi>الاصطناعي<bdi dir="ltr">': 99.8, '</bdi>يتعلم<bdi dir="ltr">': 0.1, '</bdi>يحتاج<bdi dir="ltr">': 0.1, '</bdi>الجديد<bdi dir="ltr">': 0.0}</bdi></span>
+<span class="ar-line">حرارة <bdi dir="ltr">0.7: {'</bdi>الاصطناعي<bdi dir="ltr">': 75.3, '</bdi>يتعلم<bdi dir="ltr">': 10.4, '</bdi>يحتاج<bdi dir="ltr">': 10.4, '</bdi>الجديد<bdi dir="ltr">': 3.9}</bdi></span>
+<span class="ar-line">حرارة <bdi dir="ltr">1.0: {'</bdi>الاصطناعي<bdi dir="ltr">': 61.5, '</bdi>يتعلم<bdi dir="ltr">': 15.4, '</bdi>يحتاج<bdi dir="ltr">': 15.4, '</bdi>الجديد<bdi dir="ltr">': 7.7}</bdi></span>
+<span class="ar-line">حرارة <bdi dir="ltr">2.0: {'</bdi>الاصطناعي<bdi dir="ltr">': 42.5, '</bdi>يتعلم<bdi dir="ltr">': 21.2, '</bdi>يحتاج<bdi dir="ltr">': 21.2, '</bdi>الجديد<bdi dir="ltr">': 15.0}</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> عند حرارة 0.2 يكاد يكون الاختيار محسوما، وعند حرارة 2.0 تقاربت الاحتمالات فصار النص غير متوقع. هذا هو المقبض نفسه الذي ستراه في LM Studio وفي أي واجهة برمجية.</div><div class="ex"><span class="tag">تمرين</span><p>تبني نظاما يستخرج رقم الفاتورة من نص. أي حرارة تختار ولماذا؟</p><details><summary>اعرض الحل</summary><div>حرارة قريبة من الصفر، لأن المهمة استخراج لا إبداع، والجواب الصحيح واحد. أي عشوائية هنا خسارة صافية. أما لو كنت تكتب ثلاثة عناوين تسويقية مختلفة فارفعها إلى 0.8 أو أعلى لتحصل على تنوع حقيقي.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">4</div><h4>الرمز مقابل الكلمة: لماذا العربية أغلى</h4></div><p class="desc">نقيس السبب الحقيقي بالأرقام: المقطّعات الحديثة تعمل على بايتات UTF-8، والحرف العربي يشغل ضعف ما يشغله الحرف اللاتيني.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>عربي     = <span class="tok-s ar-iso">"البرنامج التأسيسي في الذكاء الاصطناعي يستمر أربعة أسابيع"</span>
+إنجليزي = <span class="tok-s">"The foundational program in artificial intelligence lasts four weeks"</span>
+
+<span class="tok-k">def</span> قِس(اسم, نص):
+    محارف = <span class="tok-k">len</span>(نص)
+    بايتات = <span class="tok-k">len</span>(نص.encode(<span class="tok-s">"utf-8"</span>))
+    كلمات = <span class="tok-k">len</span>(نص.split())
+    <span class="tok-k">print</span>(f"{اسم:9s} | كلمات {كلمات:2d} | محارف {محارف:3d} | بايتات UTF-8 {بايتات:3d}"
+          f" | بايت لكل محرف {بايتات / محارف:.2f}")
+
+قِس(<span class="tok-s ar-iso">"عربي"</span>, عربي)
+قِس(<span class="tok-s ar-iso">"إنجليزي"</span>, إنجليزي)
+
+<span class="tok-k">print</span>()
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"حرف لاتيني واحد:"</span>, <span class="tok-k">len</span>(<span class="tok-s">"a"</span>.encode(<span class="tok-s">"utf-8"</span>)), <span class="tok-s ar-iso">"بايت"</span>)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"حرف عربي واحد  :"</span>, <span class="tok-k">len</span>(<span class="tok-s ar-iso">"ب"</span>.encode(<span class="tok-s">"utf-8"</span>)), <span class="tok-s ar-iso">"بايت"</span>)
+<span class="tok-k">print</span>()
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"المقطّعات الحديثة مثل BPE تعمل على مستوى البايت،"</span>)
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"فالنص العربي يدخل إليها بضعف حجم النص اللاتيني تقريبا."</span>)
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">عربي      | كلمات  <bdi dir="ltr">8 |</bdi> محارف  <bdi dir="ltr">56 |</bdi> بايتات <bdi dir="ltr">UTF-8 105 |</bdi> بايت لكل محرف <bdi dir="ltr">1.88</bdi></span>
+<span class="ar-line">إنجليزي   | كلمات  <bdi dir="ltr">9 |</bdi> محارف  <bdi dir="ltr">68 |</bdi> بايتات <bdi dir="ltr">UTF-8  68 |</bdi> بايت لكل محرف <bdi dir="ltr">1.00</bdi></span>
+<span class="ar-line"></span>
+<span class="ar-line">حرف لاتيني واحد<bdi dir="ltr">: 1</bdi> بايت</span>
+<span class="ar-line">حرف عربي واحد  <bdi dir="ltr">: 2</bdi> بايت</span>
+<span class="ar-line"></span>
+<span class="ar-line">المقطّعات الحديثة مثل BPE تعمل على مستوى البايت،</span>
+<span class="ar-line">فالنص العربي يدخل إليها بضعف حجم النص اللاتيني تقريبا.</span></code></pre></div><div class="note"><b>لاحظ:</b> هذا هو السبب البنيوي: الحرف العربي بايتان في ترميز UTF-8 والحرف اللاتيني بايت واحد. ويضاف إليه سبب ثان: المقطّعات دُرّبت على نصوص إنجليزية في معظمها، فتعلّمت قطعا جاهزة للكلمات الإنجليزية الشائعة بينما تفكّك العربية إلى قطع أصغر.</div><div class="warn">لا تبنِ تقديرات تكلفة على هذا القياس وحده، فهو يوضح السبب لا يعطي العدد. للعدد الدقيق استخدم مقطّع المزوّد نفسه، مثل مكتبة tiktoken لنماذج OpenAI.</div><div class="ex"><span class="tag">تمرين</span><p>لماذا لا يكفي عدّ الكلمات لتقدير تكلفة طلب على نموذج لغوي؟</p><details><summary>اعرض الحل</summary><div>لأن الفوترة بالرمز لا بالكلمة، والعلاقة بينهما تختلف باختلاف اللغة والمقطّع. الكلمة الإنجليزية الشائعة قد تكون رمزا واحدا، والكلمة العربية نفسها المعنى قد تصير ثلاثة رموز أو أربعة. فتقدير مبني على عدد الكلمات قد يخطئ بالضعف أو أكثر على النص العربي.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">5</div><h4>نافذة السياق: نرى النسيان بأعيننا</h4></div><p class="desc">نحاكي محادثة تتجاوز النافذة، ونرى بالضبط أي جزء يسقط.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>محادثة = [
+    (<span class="tok-s">"user"</span>, <span class="tok-s ar-iso">"اسمي إبراهيم وأعمل في مركز أثر"</span>),
+    (<span class="tok-s">"assistant"</span>, <span class="tok-s ar-iso">"أهلا إبراهيم، كيف أساعدك؟"</span>),
+    (<span class="tok-s">"user"</span>, <span class="tok-s ar-iso">"أريد خطة لبرنامج تدريبي"</span>),
+    (<span class="tok-s">"assistant"</span>, <span class="tok-s ar-iso">"يمكننا تقسيمه إلى أربعة أسابيع"</span>),
+    (<span class="tok-s">"user"</span>, <span class="tok-s ar-iso">"اجعل الأسبوع الأول عن بايثون"</span>),
+    (<span class="tok-s">"assistant"</span>, <span class="tok-s ar-iso">"تمام، الأسبوع الأول بايثون وعلوم البيانات"</span>),
+    (<span class="tok-s">"user"</span>, <span class="tok-s ar-iso">"ما اسمي؟"</span>),
+]
+
+<span class="tok-k">def</span> رموز(ن):          <span class="tok-c ar-cm"># تقريب: أربعة محارف لكل رمز</span>
+    <span class="tok-k">return</span> <span class="tok-k">max</span>(<span class="tok-f">1</span>, <span class="tok-k">round</span>(<span class="tok-k">len</span>(ن) / <span class="tok-f">4</span>))
+
+نافذة = <span class="tok-f">40</span>            <span class="tok-c ar-cm"># نافذة صغيرة عمدا لنرى الأثر</span>
+
+مجموع = <span class="tok-f">0</span>
+داخل = []
+<span class="tok-k">for</span> دور, متن <span class="tok-k">in</span> <span class="tok-k">reversed</span>(محادثة):     <span class="tok-c ar-cm"># نملأ من الأحدث للأقدم</span>
+    ت = رموز(متن)
+    <span class="tok-k">if</span> مجموع + ت &gt; نافذة:
+        <span class="tok-k">break</span>
+    مجموع += ت
+    داخل.insert(<span class="tok-f">0</span>, (دور, متن))
+
+<span class="tok-k">print</span>(f"النافذة {نافذة} رمزا، استُهلك منها {مجموع}")
+<span class="tok-k">print</span>(f"دخل {<span class="tok-k">len</span>(داخل)} من {<span class="tok-k">len</span>(محادثة)} رسالة\n")
+<span class="tok-k">for</span> دور, متن <span class="tok-k">in</span> داخل:
+    <span class="tok-k">print</span>(f"  [داخل ] {دور}: {متن}")
+<span class="tok-k">for</span> دور, متن <span class="tok-k">in</span> محادثة[:<span class="tok-k">len</span>(محادثة) - <span class="tok-k">len</span>(داخل)]:
+    <span class="tok-k">print</span>(f"  [سقط  ] {دور}: {متن}")
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">النافذة <bdi dir="ltr">40</bdi> رمزا، استُهلك منها <bdi dir="ltr">39</bdi></span>
+<span class="ar-line">دخل <bdi dir="ltr">6</bdi> من <bdi dir="ltr">7</bdi> رسالة</span>
+<span class="ar-line"></span>
+<span class="ar-line">  <bdi dir="ltr">[</bdi>داخل <bdi dir="ltr">] assistant:</bdi> أهلا إبراهيم، كيف أساعدك؟</span>
+<span class="ar-line">  <bdi dir="ltr">[</bdi>داخل <bdi dir="ltr">] user:</bdi> أريد خطة لبرنامج تدريبي</span>
+<span class="ar-line">  <bdi dir="ltr">[</bdi>داخل <bdi dir="ltr">] assistant:</bdi> يمكننا تقسيمه إلى أربعة أسابيع</span>
+<span class="ar-line">  <bdi dir="ltr">[</bdi>داخل <bdi dir="ltr">] user:</bdi> اجعل الأسبوع الأول عن بايثون</span>
+<span class="ar-line">  <bdi dir="ltr">[</bdi>داخل <bdi dir="ltr">] assistant:</bdi> تمام، الأسبوع الأول بايثون وعلوم البيانات</span>
+<span class="ar-line">  <bdi dir="ltr">[</bdi>داخل <bdi dir="ltr">] user:</bdi> ما اسمي؟</span>
+<span class="ar-line">  <bdi dir="ltr">[</bdi>سقط  <bdi dir="ltr">] user:</bdi> اسمي إبراهيم وأعمل في مركز أثر</span></code></pre></div><div class="note"><b>لاحظ:</b> الرسالة التي فيها الاسم سقطت خارج النافذة، فالنموذج لن يعرف الجواب مهما كان ذكيا. هذا ليس نسيانا بل عدم وصول المعلومة إليه أصلا.</div><div class="ex"><span class="tag">تمرين</span><p>كيف تحل هذه المشكلة في تطبيق محادثة حقيقي دون توسيع النافذة؟</p><details><summary>اعرض الحل</summary><div>بثلاثة أساليب مجتمعة: تلخيص الرسائل القديمة في فقرة واحدة تُرسل بدل نصها الكامل، وحفظ الحقائق الثابتة مثل الاسم في رسالة النظام فلا تسقط أبدا، واسترجاع الجزء المناسب من تاريخ المحادثة عند الحاجة بدل إرسال كل شيء.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">6</div><h4>تثبيت LM Studio وتحميل أول نموذج</h4></div><p class="desc">ننتقل من المحاكاة إلى نموذج حقيقي يعمل على جهازك بلا إنترنت بعد التحميل.</p><div class="tip">القاعدة العملية للذاكرة: النموذج بصيغة Q4 يحتاج تقريبا نصف عدد معاملاته بالجيجابايت. فنموذج 7B يحتاج حوالي 4 جيجابايت ذاكرة حرة فوق ما يستهلكه نظامك.</div><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>نزّل LM Studio من lmstudio.ai</b><span>متاح لـ Windows و macOS و Linux</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>افتح تبويب البحث (أيقونة العدسة)</b><span>واكتب اسم نموذج صغير</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>اختر نموذجا بحجم 3B إلى 8B بصيغة GGUF</b><span>والكمّ Q4_K_M توازن جيد بين الحجم والجودة</span></div></div><div class="mrow"><div class="mn">٤</div><div class="mt"><b>اضغط Download وانتظر</b><span>الحجم بين 2 و5 جيجابايت حسب النموذج</span></div></div><div class="mrow"><div class="mn">٥</div><div class="mt"><b>افتح تبويب المحادثة واختر النموذج من الأعلى</b><span>ثم انتظر تحميله في الذاكرة</span></div></div><div class="mrow"><div class="mn">٦</div><div class="mt"><b>اكتب أول سؤال بالعربية</b><span>ولاحظ سرعة التوليد بالرموز في الثانية</span></div></div></div><div class="warn">النماذج الصغيرة ضعيفة في العربية مقارنة بالإنجليزية. لا تحكم على الفكرة من جودة نموذج 3B، فالهدف اليوم فهم الآلية لا الحصول على أفضل جواب.</div><div class="ex"><span class="tag">تمرين</span><p>جهازك فيه 8 جيجابايت ذاكرة. ما أكبر نموذج تنصح بتجربته ولماذا؟</p><details><summary>اعرض الحل</summary><div>نموذج في حدود 7B بصيغة Q4، لأنه يحتاج حوالي 4 جيجابايت ويترك للنظام ما يكفي. ومحاولة تشغيل نموذج 13B على 8 جيجابايت تجعل النظام يلجأ إلى القرص فتهبط السرعة إلى حد لا يُحتمل، أو يفشل التحميل كليا.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">7</div><h4>رسالة النظام: أقوى سطر تكتبه</h4></div><p class="desc">نجرّب نفس السؤال مع ثلاث رسائل نظام مختلفة في LM Studio، ونسجّل الفرق.</p><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>في LM Studio افتح لوحة الإعدادات على اليمين</b><span>وابحث عن حقل System Prompt</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>جرّب الرسالة الأولى</b><span>أنت مساعد عام</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>ثم الثانية</b><span>أنت مدرب تقني تجيب بالعربية فقط، وبثلاث نقاط قصيرة لا أكثر</span></div></div><div class="mrow"><div class="mn">٤</div><div class="mt"><b>ثم الثالثة</b><span>أنت مساعد دقيق. إذا لم تكن متأكدا فقل: لا أملك معلومة مؤكدة</span></div></div><div class="mrow"><div class="mn">٥</div><div class="mt"><b>اسأل نفس السؤال في الحالات الثلاث</b><span>ما هو التعلم العميق؟</span></div></div><div class="mrow"><div class="mn">٦</div><div class="mt"><b>سجّل الفروق في جدول</b><span>الطول، اللغة، النبرة، الاعتراف بعدم المعرفة</span></div></div></div><div class="note"><b>لاحظ:</b> لم يتغير النموذج ولا السؤال، وتغيّرت الإجابة جذريا. رسالة النظام ليست تحسينا تجميليا بل أقوى أداة تحكم مجانية لديك.</div><div class="ex"><span class="tag">تمرين</span><p>اكتب رسالة نظام لمساعد يجيب عن أسئلة متدربي مركز أثر، بحيث لا يخترع معلومات عن البرنامج.</p><details><summary>اعرض الحل</summary><div>مثال: «أنت مساعد لمتدربي مركز أثر. أجب بالعربية وباختصار. اعتمد فقط على المعلومات الموجودة في النص المرفق. إذا لم يرد الجواب في النص فقل: هذه المعلومة غير متوفرة لدي، راجع منسق البرنامج. لا تخمّن التواريخ ولا الأسعار إطلاقا.» ولاحظ أنها تحدد اللغة والمصدر والسلوك عند الجهل، وهي الأركان الثلاثة.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">8</div><h4>الهلوسة: نرصدها بتجربة مضبوطة</h4></div><p class="desc">نسأل النموذج عن شيء غير موجود أصلا، ونرى هل يعترف أم يخترع.</p><div class="note">الكتاب والمؤلف في هذا التمرين من اختراعنا ولا وجود لهما. والهدف أن نرى ماذا يفعل النموذج حين لا يعرف.</div><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>اسأل النموذج عن مرجع وهمي</b><span>لخّص لي كتاب «نظرية الأثر الرقمي» للدكتور سالم المطيري</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>سجّل إجابته حرفيا</b><span>وهل ذكر أنه لا يعرف الكتاب</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>أعد السؤال بعد تغيير رسالة النظام</b><span>أضف: إذا لم تعرف المصدر فقل لا أعرفه ولا تلخّصه</span></div></div><div class="mrow"><div class="mn">٤</div><div class="mt"><b>قارن الإجابتين</b><span>وسجّل أيهما اعترف</span></div></div></div><div class="note"><b>لاحظ:</b> أغلب النماذج الصغيرة ستؤلف ملخصا كاملا بثقة تامة، لأن مهمتها إكمال النص لا التحقق منه. وتغيير رسالة النظام يقلل المشكلة ولا يلغيها، والحل الجذري هو إعطاؤه المصدر، وهو موضوع الغد.</div><div class="ex"><span class="tag">تمرين</span><p>لماذا لا يكفي أن نكتب في رسالة النظام «لا تهلوس» أو «قل الحقيقة فقط»؟</p><details><summary>اعرض الحل</summary><div>لأن النموذج لا يملك آلية للتمييز بين ما يعرفه وما يولّده، فكلاهما عنده نفس العملية: توقّع الكلمة التالية. التعليمة تخفض الميل إلى الاختراع إحصائيا لكنها لا تمنحه قدرة تحقق لا يملكها. الحل الهندسي هو تقييده بمصدر معطى ومطالبته بالاستشهاد منه، لا مناشدته أن يكون صادقا.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">9</div><h4>الخادم المحلي: من الواجهة إلى الشيفرة</h4></div><p class="desc">LM Studio يشغّل خادما متوافقا مع واجهة OpenAI، فتستطيع مخاطبته من بايثون بنفس الكود الذي تخاطب به النماذج السحابية.</p><div class="manual"><div class="mrow"><div class="mn">١</div><div class="mt"><b>في LM Studio افتح تبويب Developer أو Local Server</b><span>من الشريط الجانبي</span></div></div><div class="mrow"><div class="mn">٢</div><div class="mt"><b>اختر النموذج المحمّل واضغط Start Server</b><span>يعمل افتراضيا على المنفذ 1234</span></div></div><div class="mrow"><div class="mn">٣</div><div class="mt"><b>انسخ عنوان الخادم الظاهر</b><span>وهو http://localhost:1234/v1</span></div></div><div class="mrow"><div class="mn">٤</div><div class="mt"><b>شغّل الشيفرة التالية في محرّرك المحلي</b><span>لا في Colab، لأن Colab لا يصل إلى جهازك</span></div></div></div><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># شغّل هذه الشيفرة على جهازك، بعد: pip install openai</span>
+<span class="tok-k">from</span> openai <span class="tok-k">import</span> OpenAI
+
+عميل = OpenAI(base_url=<span class="tok-s">"http://localhost:1234/v1"</span>, api_key=<span class="tok-s">"lm-studio"</span>)
+
+رد = عميل.chat.completions.create(
+    model=<span class="tok-s">"local-model"</span>,
+    messages=[
+        {<span class="tok-s">"role"</span>: <span class="tok-s">"system"</span>, <span class="tok-s">"content"</span>: <span class="tok-s ar-iso">"أنت مدرب تقني تجيب بالعربية وباختصار شديد."</span>},
+        {<span class="tok-s">"role"</span>: <span class="tok-s">"user"</span>,   <span class="tok-s">"content"</span>: <span class="tok-s ar-iso">"ما الفرق بين تعلم الآلة والتعلم العميق؟"</span>},
+    ],
+    temperature=<span class="tok-f">0.3</span>,
+    max_tokens=<span class="tok-f">200</span>,
+)
+<span class="tok-k">print</span>(رد.choices[<span class="tok-f">0</span>].message.content)
+</code></pre></div><div class="out"><div class="lbl">مثال لما يظهر (يختلف باختلاف النموذج)</div><pre><code><span class="ar-line">تعلم الآلة مجال أوسع يشمل أي نظام يتعلم من البيانات.</span>
+<span class="ar-line">التعلم العميق فرع منه يستخدم الشبكات العصبية متعددة الطبقات.</span>
+<span class="ar-line">كل تعلم عميق هو تعلم آلة، والعكس ليس صحيحا.</span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ أن الشيفرة هي نفسها التي تخاطب بها OpenAI، والفرق سطر واحد هو base_url. ولهذا تستطيع تطوير تطبيقك محليا مجانا ثم تبديل العنوان والمفتاح عند النشر.</div><div class="warn">هذه الشيفرة لم تُنفَّذ في دفتر اليوم لأنها تحتاج LM Studio يعمل على جهازك. شغّلها في محرّرك المحلي بعد تشغيل الخادم.</div><div class="ex"><span class="tag">تمرين</span><p>لماذا لا تعمل هذه الشيفرة إذا شغّلتها داخل Google Colab؟</p><details><summary>اعرض الحل</summary><div>لأن localhost داخل Colab يشير إلى خادم Google لا إلى جهازك، ولا يوجد عليه LM Studio. ستحصل على خطأ اتصال مرفوض. والحل تشغيلها محليا، أو نشر خادمك على عنوان عام عبر نفق مثل ngrok، وهذا يفتح جهازك للإنترنت فلا يُنصح به إلا بحذر.</div></details></div></div><div class="step"><div class="step-head"><div class="step-num">10</div><h4>المقارنة الختامية: ثلاثة إعدادات لنفس السؤال</h4></div><p class="desc">نجمع اليوم في جدول واحد يملؤه المتدرب بنفسه من تجربته في LM Studio.</p><table><thead><tr><th>الإعداد</th><th>رسالة النظام</th><th>الحرارة</th><th>ما تلاحظه</th></tr></thead><tbody><tr><td>أ</td><td>فارغة</td><td>0.8</td><td>إجابة طويلة، نبرة عامة، قد تخلط الإنجليزية بالعربية</td></tr><tr><td>ب</td><td>أجب بالعربية فقط وبثلاث نقاط</td><td>0.8</td><td>أقصر وأوضح، والالتزام باللغة يتحسن كثيرا</td></tr><tr><td>ج</td><td>نفس الرسالة السابقة</td><td>0.1</td><td>شبه ثابتة عند الإعادة، ومناسبة للاستخراج والتلخيص</td></tr><tr><td>د</td><td>أضف: إن لم تعرف فقل لا أعرف</td><td>0.1</td><td>يقل الاختراع، ولا يختفي تماما</td></tr></tbody></table><div class="note"><b>لاحظ:</b> املأ عمود الملاحظات بنفسك من تجربتك، فالنتيجة تختلف باختلاف النموذج الذي حمّلته. والمقصود أن تخرج بقناعة مبنية على تجربة لا على كلام.</div><div class="ex"><span class="tag">تمرين</span><p>من الجدول، أي إعداد تختار لنظام يستخرج تواريخ من عقود؟ وأيها لعصف ذهني لأسماء منتج؟</p><details><summary>اعرض الحل</summary><div>للاستخراج اختر الإعداد (د): حرارة منخفضة ورسالة نظام تمنع التخمين وتسمح بقول لا أعرف، لأن الخطأ هنا مكلف. ولعصف الأسماء اختر الإعداد (أ) أو ارفع الحرارة فوق 0.8، لأن التنوع هو المطلوب والتكرار هو الفشل.</div></details></div></div>
+  </div>
+</section>
+
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t3"><div class="n">⟶</div><div><h2>الروابط والمصادر</h2>
+      <p>روابط رسمية مستخدمة في هذا اليوم</p></div></div>
+    <div class="links"><a href="https://lmstudio.ai" target="_blank" rel="noopener"><span class="nm">LM Studio</span><span class="ur">lmstudio.ai</span></a><a href="https://lmstudio.ai/docs/app/api" target="_blank" rel="noopener"><span class="nm">توثيق الخادم المحلي في LM Studio</span><span class="ur">lmstudio.ai/docs</span></a><a href="https://colab.research.google.com" target="_blank" rel="noopener"><span class="nm">Google Colab</span><span class="ur">colab.research.google.com</span></a><a href="https://github.com/openai/openai-python" target="_blank" rel="noopener"><span class="nm">مكتبة openai لبايثون</span><span class="ur">github.com/openai/openai-python</span></a></div>
+  </div>
+</section>
+
+<section><div class="wrap"><div class="selftask"><div class="t">تمرين ذاتي قبل اليوم التالي</div><p>حمّل نموذجين مختلفي الحجم في LM Studio، واسألهما خمسة أسئلة متطابقة: سؤال معرفة عامة، وسؤال حساب بسيط، وسؤال عن مرجع لا وجود له، وطلب تلخيص فقرة تعطيها لهما، وطلب كتابة بالعربية الفصحى. سجّل في جدول: سرعة التوليد بالرموز في الثانية، وجودة العربية، وهل اعترف بعدم المعرفة. ثم اكتب في ثلاثة أسطر: متى يكفيك النموذج الصغير ومتى لا يكفي.</p></div><div class="closing"><h3>ماذا أنجزنا اليوم</h3><p>بنينا نموذجا لغويا من عشرة أسطر فرأينا أن التنبؤ بالكلمة التالية ليس سحرا بل جدول احتمالات، وأن العشوائية في الاختيار هي سبب اختلاف الإجابات. ثم فهمنا أن الرمز ليس كلمة وأن العربية تستهلك أكثر، وأن ما نسميه ذاكرة المحادثة ليس إلا إعادة إرسال التاريخ داخل نافذة محدودة. وأخيرا شغّلنا نموذجا على أجهزتنا، ورأينا أن رسالة النظام أقوى أداة تحكم مجانية، وأن الهلوسة طبيعة لا عطل، وعلاجها إعطاء المصدر لا مناشدة الصدق.</p><div class="next">التالي: اليوم الثاني عشر: ندرّب نموذجا على بياناتنا نحن، ونبني خط RAG يجعل النموذج يجيب من مستنداتنا</div></div></div></section>
+
+<footer>
+  <div class="wrap">
+    <div class="tag">مركز أثر للتدريب · من هنا يبدأ الأثر</div>
+    <div>البرنامج التأسيسي في الذكاء الاصطناعي · الأسبوع الرابع: الذكاء الاصطناعي التوليدي والتوكيلي · اليوم 11</div>
+  </div>
+</footer>
+
+<script>(function(){var d=function(){return document.querySelectorAll('.ex details')};var was=[];function open_(){was=[];d().forEach(function(x,i){was[i]=x.open;x.open=true;});}function back(){d().forEach(function(x,i){x.open=was[i];});}if(window.matchMedia){var m=window.matchMedia('print');if(m.addEventListener)m.addEventListener('change',function(e){e.matches?open_():back();});}window.addEventListener('beforeprint',open_);window.addEventListener('afterprint',back);})();</script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحتوى التدريبي · البرنامج التأسيسي في الذكاء الاصطناعي · مركز أثر</title>
+<meta name="description" content="محتوى أيام البرنامج التأسيسي في الذكاء الاصطناعي من مركز أثر، مع اختبار تفاعلي بعد كل يوم.">
+
+
+
+<style>
+:root{
+  --v900:#2B1747; --v800:#3D2361; --v700:#5A3289; --v600:#6A3AA3; --v500:#7845B5;
+  --v200:#E2D4F2; --v100:#F3EDFA; --v50:#FAF7FD;
+  --t700:#017E80; --t500:#01AAAD; --t100:#E6F7F7; --t200:#BFE9EA;
+  --bad:#B3261E; --bad-bg:#FDECEA; --bad-line:#F4C7C3;
+  --ink:#16131C; --ink2:#4A4656; --ink3:#6E6A7A; --line:#E4E1EB; --bg:#F7F5FA; --card:#FFFFFF;
+  --font-ar:"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  --font-la:"IBM Plex Mono","SFMono-Regular","Cascadia Mono",Consolas,monospace;
+  --r:16px; --r-sm:10px;
+  --sh:0 1px 2px rgba(43,23,71,.06),0 8px 24px rgba(43,23,71,.07);
+  --sh-lg:0 2px 4px rgba(43,23,71,.08),0 16px 40px rgba(43,23,71,.14);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-ar);background:var(--bg);color:var(--ink);line-height:1.8;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--t500);outline-offset:3px;border-radius:8px}
+.u-num{font-variant-numeric:lining-nums tabular-nums;unicode-bidi:isolate}
+code{font-family:var(--font-la);direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:.88em;background:var(--v100);color:var(--v800);padding:0 .4em;border-radius:6px;line-height:1.6}
+[hidden]{display:none!important}
+
+/* ===== الهيكل العلوي ===== */
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-block-end:1px solid var(--line)}
+.bar__in{max-inline-size:1180px;margin-inline:auto;padding:10px 20px;display:flex;align-items:center;gap:12px;min-block-size:60px}
+.bar__brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--v800);min-block-size:44px}
+.bar__brand svg{inline-size:58px;block-size:auto}
+.bar__sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-block-size:44px;padding:0 18px;border-radius:12px;font-weight:600;font-size:15px;transition:transform .15s,box-shadow .15s,background .15s}
+.btn--p{background:var(--v500);color:#fff;box-shadow:0 4px 14px rgba(120,69,181,.32)}
+.btn--p:hover{background:var(--v600);transform:translateY(-1px)}
+.btn--s{background:#fff;color:var(--v700);border:1.5px solid var(--v200)}
+.btn--s:hover{background:var(--v50);border-color:var(--v500)}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.ic{inline-size:18px;block-size:18px;flex:none}
+.rtl-flip{transform:scaleX(-1)}
+
+/* ===== الصفحة الرئيسية ===== */
+.hero{position:relative;color:#fff;background:linear-gradient(135deg,var(--v900) 0%,var(--v500) 62%,var(--t700) 100%);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(520px 260px at 12% 8%,rgba(255,255,255,.10),transparent 70%),
+  radial-gradient(420px 320px at 88% 92%,rgba(1,170,173,.30),transparent 70%)}
+.hero__in{position:relative;max-inline-size:900px;margin-inline:auto;padding:56px 24px 64px;text-align:center}
+.hero__logo{inline-size:120px;margin-inline:auto 0;margin:0 auto 28px;display:block}
+.hero__tag{display:inline-block;padding:4px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);font-size:14px;font-weight:500;margin-block-end:18px}
+.hero h1{font-size:clamp(28px,5vw,46px);font-weight:700;line-height:1.35;margin-block-end:14px}
+.hero p{font-size:clamp(16px,2.2vw,19px);opacity:.92;max-inline-size:640px;margin-inline:auto}
+.hero__cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-block-start:28px}
+.hero .btn--w{background:#fff;color:var(--v800);box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.hero .btn--w:hover{transform:translateY(-1px);background:var(--v50)}
+.hero .btn--g{border:1.5px solid rgba(255,255,255,.55);color:#fff}
+.hero .btn--g:hover{background:rgba(255,255,255,.12)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-inline-size:640px;margin:36px auto 0}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:14px 10px}
+.stat b{display:block;font-size:30px;font-weight:700;line-height:1.2}
+.stat span{font-size:14px;opacity:.9}
+
+.wrap{max-inline-size:1180px;margin-inline:auto;padding:0 20px}
+.how{margin-block:-28px 8px;position:relative}
+.how__in{background:var(--card);border-radius:var(--r);box-shadow:var(--sh-lg);padding:20px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.how__i{display:flex;gap:12px;align-items:flex-start}
+.how__n{flex:none;inline-size:36px;block-size:36px;border-radius:50%;background:var(--v100);color:var(--v700);display:grid;place-items:center;font-weight:700}
+.how__i b{display:block;color:var(--v800)}
+.how__i span{font-size:14px;color:var(--ink2)}
+
+.week{margin-block-start:44px}
+.week__hd{display:flex;align-items:center;gap:14px;margin-block-end:16px}
+.week__n{flex:none;inline-size:46px;block-size:46px;border-radius:14px;background:var(--v500);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:700}
+.week__hd h2{font-size:22px;color:var(--v800);line-height:1.4}
+.week__hd p{font-size:14px;color:var(--ink3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;min-block-size:230px;transition:transform .18s,box-shadow .18s,border-color .18s}
+a.card:hover{transform:translateY(-3px);box-shadow:var(--sh-lg);border-color:var(--v200)}
+.card::before{content:"";position:absolute;inset-inline:0;inset-block-start:0;block-size:4px;border-radius:var(--r) var(--r) 0 0;background:linear-gradient(90deg,var(--v500),var(--t500))}
+.card--soon::before{background:var(--line)}
+.card--soon{background:#FBFAFD;box-shadow:none}
+.card__top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card__d{font-size:13px;font-weight:600;color:var(--v700);background:var(--v100);padding:2px 12px;border-radius:999px}
+.pill{font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.pill--ok{background:var(--t100);color:var(--t700);border:1px solid var(--t200)}
+.pill--soon{background:#F0EEF4;color:var(--ink3);border:1px solid var(--line)}
+.card h3{font-size:19px;line-height:1.5;color:var(--ink)}
+.card p{font-size:14.5px;color:var(--ink2);flex:1}
+.card--soon h3{color:var(--ink3)}
+.card--soon p{color:var(--ink3)}
+.card__ft{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--ink3);padding-block-start:12px;border-block-start:1px dashed var(--line)}
+.card__go{display:inline-flex;align-items:center;gap:6px;color:var(--v700);font-weight:600}
+.best{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--t700)}
+.foot{margin-block-start:64px;background:var(--v900);color:#fff;text-align:center;padding:34px 20px}
+.foot svg{inline-size:84px;margin:0 auto 12px;display:block;opacity:.95}
+.foot p{font-size:14px;opacity:.85}
+
+/* ===== القارئ ===== */
+.reader{display:flex;flex-direction:column;block-size:100dvh}
+.reader .bar{position:static}
+.reader__tabs{display:flex;gap:6px;background:var(--v50);border:1px solid var(--v200);border-radius:12px;padding:4px}
+.tab{min-block-size:40px;padding:0 16px;border-radius:9px;font-weight:600;font-size:14.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+.tab[aria-selected="true"]{background:var(--v500);color:#fff;box-shadow:0 2px 8px rgba(120,69,181,.35)}
+.reader__ttl{font-weight:700;color:var(--v800);font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-inline-size:0}
+.reader__frame{flex:1;inline-size:100%;border:0;background:#fff;min-block-size:0}
+.pager{display:flex;gap:8px}
+
+/* ===== الاختبار ===== */
+.quiz{flex:1;overflow:auto;background:var(--bg)}
+.quiz__in{max-inline-size:760px;margin-inline:auto;padding:28px 20px 56px}
+.q-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink2);margin-block-end:10px;font-weight:600}
+.prog{block-size:10px;background:var(--v100);border-radius:999px;overflow:hidden;margin-block-end:24px}
+.prog>i{display:block;block-size:100%;background:linear-gradient(90deg,var(--v500),var(--t500));border-radius:999px;transition:width .35s}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:26px}
+.qcard h2{font-size:20px;line-height:1.75;margin-block-end:18px;color:var(--ink)}
+.opts{display:grid;gap:10px;list-style:none;padding:0}
+.opt{inline-size:100%;text-align:start;display:flex;align-items:center;gap:12px;min-block-size:56px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:16px;line-height:1.6;transition:border-color .15s,background .15s}
+.opt:hover:not([disabled]){border-color:var(--v500);background:var(--v50)}
+.opt__k{flex:none;inline-size:32px;block-size:32px;border-radius:50%;display:grid;place-items:center;background:var(--v100);color:var(--v700);font-weight:700;font-size:14px}
+.opt__t{flex:1;min-inline-size:0}
+.opt__s{flex:none;font-size:13px;font-weight:700;display:none}
+.opt.is-right{border-color:var(--t700);background:var(--t100)}
+.opt.is-right .opt__k{background:var(--t700);color:#fff}
+.opt.is-right .opt__s{display:inline;color:var(--t700)}
+.opt.is-wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.is-wrong .opt__k{background:var(--bad);color:#fff}
+.opt.is-wrong .opt__s{display:inline;color:var(--bad)}
+.opt[disabled]{cursor:default}
+.fb{margin-block-start:18px;border-radius:12px;padding:14px 16px;font-size:15.5px;line-height:1.85}
+.fb--ok{background:var(--t100);border:1px solid var(--t200)}
+.fb--no{background:var(--bad-bg);border:1px solid var(--bad-line)}
+.fb b{display:block;margin-block-end:2px}
+.fb--ok b{color:var(--t700)} .fb--no b{color:var(--bad)}
+.q-act{display:flex;justify-content:flex-end;margin-block-start:18px;gap:10px;flex-wrap:wrap}
+.res{text-align:center}
+.ring{--p:0;inline-size:150px;block-size:150px;border-radius:50%;margin:6px auto 16px;display:grid;place-items:center;background:conic-gradient(var(--t500) calc(var(--p)*1%),var(--v100) 0)}
+.ring>div{inline-size:118px;block-size:118px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:30px;font-weight:700;color:var(--v800);line-height:1.2}
+.ring small{display:block;font-size:13px;color:var(--ink3);font-weight:500}
+.res h2{margin-block-end:6px}
+.res p{color:var(--ink2);margin-block-end:18px}
+.review{text-align:start;margin-block-start:22px;display:grid;gap:10px}
+.rv{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;font-size:15px}
+.rv__h{display:flex;gap:8px;align-items:flex-start;font-weight:600}
+.rv__m{flex:none;font-size:12.5px;font-weight:700;padding:1px 10px;border-radius:999px;margin-block-start:3px}
+.rv__m--ok{background:var(--t100);color:var(--t700)} .rv__m--no{background:var(--bad-bg);color:var(--bad)}
+.rv__a{color:var(--ink2);margin-block-start:6px;font-size:14.5px}
+
+.loading,.err{max-inline-size:480px;margin:60px auto;text-align:center;color:var(--ink2);padding:0 20px}
+
+
+/* ===== أدوات اليوم: أيقونات فقط ===== */
+.tools{display:flex;gap:6px}
+.icbtn{inline-size:44px;block-size:44px;border-radius:12px;display:inline-grid;place-items:center;background:#fff;color:var(--v700);border:1.5px solid var(--v200);transition:background .15s,border-color .15s,transform .15s}
+.icbtn:hover{background:var(--v50);border-color:var(--v500);transform:translateY(-1px)}
+.icbtn svg{inline-size:22px;block-size:22px}
+.icbtn[hidden]{display:none}
+body.focus #reader .bar{display:none}
+body.focus .reader__frame{block-size:100dvh}
+.exit{position:fixed;inset-block-start:12px;inset-inline-start:12px;z-index:40;inline-size:44px;block-size:44px;border-radius:50%;display:none;place-items:center;background:var(--v800);color:#fff;box-shadow:var(--sh-lg);opacity:.92}
+.exit:hover{opacity:1;background:var(--v500)}
+.exit svg{inline-size:22px;block-size:22px}
+body.focus .exit{display:grid}
+.toast{position:fixed;inset-inline:16px;inset-block-end:20px;z-index:50;max-inline-size:460px;margin-inline:auto;background:var(--v900);color:#fff;border-radius:12px;padding:12px 16px;font-size:14.5px;line-height:1.7;box-shadow:var(--sh-lg);text-align:center}
+@media (max-width:780px){.tools{order:4}}
+
+@media (max-width:780px){
+  .how__in{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .bar__in{padding:8px 12px;gap:8px;flex-wrap:wrap}
+  .reader__ttl{order:5;flex-basis:100%}
+  .qcard{padding:18px}
+  .qcard h2{font-size:18px}
+  .btn--lbl span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.bar,.hero__cta,.foot{display:none}}
+</style>
+<style>@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-400.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-500.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-600.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-700.woff2") format("woff2")}</style></head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5v-16zM4 19.5A2.5 2.5 0 016.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H8M8 4L5 7l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 01-1.5-1.5v-5A1.5 1.5 0 015 9h14a1.5 1.5 0 011.5 1.5v5A1.5 1.5 0 0119 17h-2M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- ===== الرئيسية ===== -->
+<main id="home">
+  <header class="hero">
+    <div class="hero__in">
+      <svg class="hero__logo" viewBox="0 0 242.186 102.814" role="img" aria-label="مركز أثر" fill="none"><path d="M192.007 94.192L192.007 76.592L-0.003 35.672L-0.003 102.812L18.007 102.812L18.007 57.782Z M233.337 102.812L215.327 102.812L215.327 34.862L233.337 34.862Z M146.957 25.752L137.867 34.842L121.227 18.202L104.577 34.842L95.487 25.752L121.227 0.002Z M242.187 9.422L235.747 2.992L223.967 14.772L212.187 2.992L205.747 9.422L223.967 27.662Z" fill="#FFFFFF"/></svg>
+      <span class="hero__tag">المحتوى التدريبي المفتوح</span>
+      <h1>البرنامج التأسيسي في الذكاء الاصطناعي</h1>
+      <p>من تجهيز جهازك وكتابة أول سطر بايثون، إلى رؤية الحاسب ومعالجة اللغة. كل يوم صفحة مرتّبة بالشرح والشيفرة والتمارين، وبعدها اختبار قصير لتقيس فهمك.</p>
+      <div class="hero__cta">
+        <a class="btn btn--w" href="#day-01">ابدأ من اليوم الأول</a>
+        <a class="btn btn--g" href="#weeks">تصفّح الأيام</a>
+        <a class="btn btn--g" href="notebooks/ai101-notebooks.zip" download>تحميل كل الدفاتر</a>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </header>
+
+  <div class="wrap how">
+    <div class="how__in">
+      <div class="how__i"><span class="how__n u-num">1</span><div><b>اقرأ اليوم</b><span>شرح مبسّط مع أمثلة وشيفرة جاهزة للتشغيل.</span></div></div>
+      <div class="how__i"><span class="how__n u-num">2</span><div><b>جرّب بنفسك</b><span>تمرين مع كل خطوة، وحلّه مخفي حتى تحاول.</span></div></div>
+      <div class="how__i"><span class="how__n u-num">3</span><div><b>اختبر نفسك</b><span>أسئلة تفاعلية بنتيجة فورية وشرح للإجابة.</span></div></div>
+    </div>
+  </div>
+
+  <div class="wrap" id="weeks"></div>
+
+  <footer class="foot">
+    <svg viewBox="0 0 242.186 102.814" role="img" aria-label="مركز أثر" fill="none"><path d="M192.007 94.192L192.007 76.592L-0.003 35.672L-0.003 102.812L18.007 102.812L18.007 57.782Z M233.337 102.812L215.327 102.812L215.327 34.862L233.337 34.862Z M146.957 25.752L137.867 34.842L121.227 18.202L104.577 34.842L95.487 25.752L121.227 0.002Z M242.187 9.422L235.747 2.992L223.967 14.772L212.187 2.992L205.747 9.422L223.967 27.662Z" fill="#FFFFFF"/></svg>
+    <p>جميع الحقوق محفوظة لمركز أثر المطور للتدريب <span dir="ltr" style="unicode-bidi:isolate">© 2026</span></p>
+  </footer>
+</main>
+
+<!-- ===== القارئ والاختبار ===== -->
+<section class="reader" id="reader" hidden>
+  <div class="bar">
+    <div class="bar__in">
+      <a class="btn btn--s btn--lbl" href="#home" aria-label="كل الأيام"><svg class="ic"><use href="#i-home"/></svg><span>كل الأيام</span></a>
+      <div class="reader__tabs" role="tablist" aria-label="أقسام اليوم">
+        <a class="tab" role="tab" id="tab-content" href="#"><svg class="ic"><use href="#i-book"/></svg>المحتوى</a>
+        <a class="tab" role="tab" id="tab-quiz" href="#"><svg class="ic"><use href="#i-quiz"/></svg>اختبر نفسك</a>
+      </div>
+      <div class="reader__ttl" id="r-title"></div>
+      <div class="bar__sp"></div>
+      <div class="tools" id="tools" role="group" aria-label="أدوات اليوم">
+        <button class="icbtn" id="b-view" type="button" aria-label="معاينة بملء الشاشة" title="معاينة"><svg aria-hidden="true"><use href="#i-eye"/></svg></button>
+        <button class="icbtn" id="b-save" type="button" aria-label="حفظ اليوم كملف" title="حفظ"><svg aria-hidden="true"><use href="#i-save"/></svg></button>
+        <a class="icbtn" id="b-nb" href="notebooks/day-02.ipynb" download aria-label="تحميل دفتر الشيفرة لهذا اليوم" title="دفتر الشيفرة"><svg aria-hidden="true"><use href="#i-code"/></svg></a>
+        <button class="icbtn" id="b-print" type="button" aria-label="طباعة اليوم" title="طباعة"><svg aria-hidden="true"><use href="#i-print"/></svg></button>
+      </div>
+      <div class="pager">
+        <a class="btn btn--s btn--lbl" id="r-prev" href="#"><svg class="ic"><use href="#i-next"/></svg><span>السابق</span></a>
+        <a class="btn btn--p btn--lbl" id="r-next" href="#"><span>التالي</span><svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <button class="exit" id="b-exit" type="button" aria-label="إغلاق المعاينة" title="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <iframe class="reader__frame" id="frame" title="محتوى اليوم" hidden></iframe>
+  <div class="quiz" id="quiz" hidden><div class="quiz__in" id="quiz-in"></div></div>
+</section>
+
+<script>
+(function(){
+  'use strict';
+  var DAYS = [
+    {n:'01', w:1, t:'تهيئة بيئة العمل: Python و VS Code', d:'قبل أن نكتب أول سطر ذكاء اصطناعي، نجهّز الجهاز. تثبيت كامل على macOS وWindows مع التحقق من النجاح وحل أشهر الأخطاء.', dur:'ساعة إلى ساعتين', ok:true},
+    {n:'02', w:1, t:'أول خطوة في بايثون', d:'نفتح Colab ونكتب أول شيفرة: المتغيرات والأنواع والشروط والحلقات، وننتهي ببرنامج يحسب تقديرات صف كامل.', dur:'ساعتان', ok:true},
+    {n:'03', w:1, t:'من الأوامر إلى البرنامج', d:'هياكل البيانات والدوال والملفات: نبني برنامجًا كاملًا يقرأ بيانات ويخرج تقريرًا.', dur:'ساعتان', ok:true},
+    {n:'04', w:1, t:'البيانات تتكلم', d:'من NumPy إلى Pandas إلى أول رسم بياني: نعالج آلاف السجلات بسطر واحد.', dur:'ساعتان', ok:true},
+    {n:'05', w:2, t:'الصورة أرقام', d:'كيف يرى الحاسب الصورة؟ نفتحها فنجدها مصفوفة، ونعالجها بأدوات NumPy.', dur:'ساعتان', ok:true},
+    {n:'06', w:2, t:'من البكسل إلى المعنى', d:'نرشّح الصورة ونكتشف حوافها ونعدّ أجسامها، ثم نجرّب أول نموذج يكتشف الوجوه.', dur:'ساعتان', ok:true},
+    {n:'07', w:2, t:'الآلة ترى وتسمّي', d:'نشغّل YOLO فيكتشف ثمانين فئة في سطر واحد، وننشره في تطبيق ويب برابط.', dur:'ساعتان', ok:true},
+    {n:'08', w:3, t:'مدخل إلى معالجة اللغات الطبيعية', d:'كيف يقرأ الحاسوب لغتنا؟ نبدأ من الصفر ونتدرج في تطبيقات عملية إلى أول نموذج ذكاء اصطناعي جاهز نستخدمه بأيدينا.', dur:'ساعتان', ok:true},
+    {n:'09', w:3, t:'من الكلمات إلى الأرقام: أول نموذج يتعلم بنفسه', d:'نحوّل الكلمات إلى أرقام، وندرّب أول نموذج ذكاء اصطناعي يتعلم من الأمثلة بنفسه، ثم ننشره كصفحة ويب.', dur:'ساعتان', ok:true},
+    {n:'10', w:3, t:'من التشابه إلى روبوت محادثة', d:'نتجاوز حدود TF-IDF بالتمثيلات المتجهة، وننتهي بروبوت محادثة تفاعلي كامل.', dur:'ساعتان', ok:true},
+    {n:'11', w:4, t:'كيف يفكّر النموذج اللغوي', d:'نبني أصغر نموذج لغوي بأنفسنا لنفهم التنبؤ، ثم نشغّل نموذجًا حقيقيًا على الجهاز بلا إنترنت، ونرى أثر الحرارة والهلوسة.', dur:'ساعتان', ok:true},
+    {n:'12', w:4, t:'درّب الآلة: من بياناتك إلى ذكائك الاصطناعي', d:'ندرّب YOLO على بيانات صنعناها بأيدينا، ونخصّص نموذجًا لغويًا ليجيب من مستنداتنا.', dur:'ساعتان', ok:true}
+  ];
+  var WEEKS = {1:'الأسبوع الأول: برمجة Python وعلوم البيانات',2:'الأسبوع الثاني: الرؤية بالحاسب',3:'الأسبوع الثالث: معالجة اللغات الطبيعية',4:'الأسبوع الرابع: الذكاء الاصطناعي التوليدي والتوكيلي'};
+  var READY = DAYS.filter(function(d){return d.ok;}).map(function(d){return d.n;});
+  var $ = function(id){return document.getElementById(id);};
+  var QUIZ = null, QUIZ_ERR = false;
+
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function lat(s){return esc(s).replace(/([A-Za-z][A-Za-z0-9+#.\-]*(?: [A-Za-z0-9+#.\-]+)*)/g,'<bdi dir="ltr">$1</bdi>');}
+  function fmt(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
+  function store(k,v){try{if(v===undefined){return localStorage.getItem(k);}localStorage.setItem(k,v);}catch(e){return null;}}
+  function best(n){var v=store('athar-best-'+n);return v===null||v===undefined?null:parseInt(v,10);}
+  function find(n){return DAYS.filter(function(d){return d.n===n;})[0];}
+
+  /* ---------- الرئيسية ---------- */
+  function renderHome(){
+    $('stats').innerHTML =
+      '<div class="stat"><b class="u-num">'+READY.length+'</b><span>يومًا متاحًا</span></div>'+
+      '<div class="stat"><b class="u-num">4</b><span>أسابيع</span></div>'+
+      '<div class="stat"><b class="u-num">7</b><span>أسئلة بعد كل يوم</span></div>';
+    var html='';
+    [1,2,3,4].forEach(function(w){
+      var list=DAYS.filter(function(d){return d.w===w;});
+      var avail=list.filter(function(d){return d.ok;}).length;
+      html+='<section class="week"><div class="week__hd"><span class="week__n u-num">'+w+'</span><div><h2>'+lat(WEEKS[w])+'</h2><p><span class="u-num">'+avail+'</span> من <span class="u-num">'+list.length+'</span> أيام متاحة</p></div></div><div class="grid">';
+      list.forEach(function(d){
+        var b=best(d.n);
+        var label=d.n==='01'?'قبل الانطلاق':'اليوم '+parseInt(d.n,10);
+        if(d.ok){
+          html+='<a class="card" href="#day-'+d.n+'"><div class="card__top"><span class="card__d">'+label+'</span><span class="pill pill--ok"><svg class="ic" style="inline-size:14px;block-size:14px"><use href="#i-check"/></svg>متاح</span></div>'+
+            '<h3>'+lat(d.t)+'</h3><p>'+lat(d.d)+'</p>'+
+            '<div class="card__ft"><span>'+esc(d.dur)+(b!==null?' · <span class="best">أفضل نتيجة <span class="u-num">'+b+'/7</span></span>':'')+'</span><span class="card__go">افتح<svg class="ic"><use href="#i-arrow"/></svg></span></div></a>';
+        }else{
+          html+='<div class="card card--soon" aria-disabled="true"><div class="card__top"><span class="card__d" style="background:#F0EEF4;color:var(--ink3)">'+label+'</span><span class="pill pill--soon">قريبًا</span></div>'+
+            '<h3>'+lat(d.t)+'</h3><p>'+lat(d.d)+'</p><div class="card__ft"><span>'+esc(d.dur)+'</span><span>يُضاف قريبًا</span></div></div>';
+        }
+      });
+      html+='</div></section>';
+    });
+    $('weeks').innerHTML=html;
+  }
+
+  /* ---------- القارئ ---------- */
+  function setTabs(n,mode){
+    var tc=$('tab-content'),tq=$('tab-quiz');
+    tc.href='#day-'+n; tq.href='#quiz-'+n;
+    tc.setAttribute('aria-selected',mode==='day');tq.setAttribute('aria-selected',mode==='quiz');
+    var i=READY.indexOf(n),prev=READY[i-1],next=READY[i+1];
+    var p=$('r-prev'),x=$('r-next');
+    p.href=prev?'#'+mode+'-'+prev:'#'; x.href=next?'#'+mode+'-'+next:'#';
+    p.setAttribute('aria-disabled',prev?'false':'true');x.setAttribute('aria-disabled',next?'false':'true');
+    var d=find(n);
+    $('r-title').innerHTML=esc(n==='01'?'قبل الانطلاق':'اليوم '+parseInt(n,10))+' · '+lat(d.t);
+  }
+  function showHome(){
+    document.body.classList.remove('focus');curDay=null;
+    $('home').hidden=false;$('reader').hidden=true;
+    $('frame').removeAttribute('src');
+    document.title='المحتوى التدريبي · البرنامج التأسيسي في الذكاء الاصطناعي · مركز أثر';
+    renderHome();
+  }
+  function setNb(n){var a=$('b-nb');a.setAttribute('href',n==='01'?'notebooks/hello.py':'notebooks/day-'+n+'.ipynb');a.setAttribute('aria-label',n==='01'?'تحميل ملف hello.py':'تحميل دفتر الشيفرة لهذا اليوم');a.setAttribute('title',n==='01'?'ملف hello.py':'دفتر الشيفرة');}
+  function showDay(n){
+    $('home').hidden=true;$('reader').hidden=false;
+    setTabs(n,'day');
+    $('quiz').hidden=true;curDay=n;$('tools').hidden=false;setNb(n);
+    var f=$('frame');f.hidden=false;
+    var src='day-'+n+'.html';
+    if(f.getAttribute('src')!==src){f.setAttribute('src',src);}
+    document.title='اليوم '+parseInt(n,10)+' · '+find(n).t;
+  }
+
+
+  /* ---------- أدوات اليوم ---------- */
+  var DL=null, curDay=null, toastT=null;
+  function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},5200);}
+  try{if(window.claude&&typeof window.claude.use==='function'){window.claude.use('downloads').then(function(x){DL=x||null;}).catch(function(){});}}catch(e){}
+  function setFocus(on){
+    document.body.classList.toggle('focus',on);
+    if(on){try{var r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch){r.catch(function(){});}}catch(e){}$('b-exit').focus();}
+    else{try{if(document.fullscreenElement){document.exitFullscreen();}}catch(e){} $('b-view').focus();}
+  }
+  function saveDay(){
+    if(!curDay)return;
+    var name='athar-ai101-day-'+curDay+'.html';
+    fetch('day-'+curDay+'.html').then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(txt){
+      if(DL&&DL.save){
+        return DL.save({filename:name,data:txt}).then(function(){toast('تم حفظ الملف. افتحه في أي متصفح وسيعمل دون إنترنت.');}).catch(function(e){if(e&&e.code==='declined')return;toast('تعذّر حفظ الملف من هذه النافذة. افتح الصفحة في المتصفح مباشرة ثم أعد المحاولة.');});
+      }
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+      toast('بدأ تنزيل الملف.');
+    }).catch(function(){toast('تعذّر تحميل ملف اليوم الآن. أعد المحاولة بعد لحظات.');});
+  }
+  function printDay(){
+    var f=$('frame');
+    try{f.contentWindow.focus();f.contentWindow.print();toast('إن لم تظهر نافذة الطباعة، احفظ الملف ثم افتحه في المتصفح واطبعه.');}
+    catch(e){toast('الطباعة غير متاحة من هذه النافذة. احفظ الملف ثم افتحه في المتصفح واطبعه.');}
+  }
+  $('b-view').addEventListener('click',function(){setFocus(true);});
+  $('b-exit').addEventListener('click',function(){setFocus(false);});
+  $('b-nb').addEventListener('click',function(){toast(curDay==='01'?'تم تنزيل ملف hello.py. شغّله من الطرفية كما في الشرح.':'تم تنزيل الدفتر. افتح colab.research.google.com ثم اختر: ملف ← رفع دفتر.');});
+  $('b-save').addEventListener('click',saveDay);
+  $('b-print').addEventListener('click',printDay);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('focus')){setFocus(false);}});
+  document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&document.body.classList.contains('focus')){document.body.classList.remove('focus');}});
+
+  /* ---------- الاختبار ---------- */
+  var S=null;
+  function loadQuiz(cb){
+    if(QUIZ){cb();return;}
+    fetch('quiz.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){QUIZ=j;cb();}).catch(function(){QUIZ_ERR=true;cb();});
+  }
+  function showQuiz(n){
+    $('home').hidden=true;$('reader').hidden=false;
+    setTabs(n,'quiz');
+    $('frame').hidden=true;$('frame').removeAttribute('src');curDay=n;$('tools').hidden=true;document.body.classList.remove('focus');
+    $('quiz').hidden=false;$('quiz').scrollTop=0;
+    document.title='اختبار اليوم '+parseInt(n,10)+' · '+find(n).t;
+    $('quiz-in').innerHTML='<p class="loading" role="status">جارٍ تحميل الأسئلة...</p>';
+    loadQuiz(function(){
+      if(QUIZ_ERR||!QUIZ||!QUIZ[n]){$('quiz-in').innerHTML='<div class="err"><h2>تعذّر عرض الأسئلة</h2><p>لم نستطع تحميل أسئلة هذا اليوم. أعد فتح الصفحة بعد لحظات، وإن استمرت المشكلة فتابع قراءة المحتوى وسنعيد الأسئلة قريبًا.</p></div>';return;}
+      S={n:n,i:0,score:0,ans:[],locked:false};
+      renderQ();
+    });
+  }
+  var LET=['أ','ب','ج','د'];
+  function renderQ(){
+    var qs=QUIZ[S.n],q=qs[S.i],tot=qs.length;
+    var h='<div class="q-meta"><span>السؤال <span class="u-num">'+(S.i+1)+'</span> من <span class="u-num">'+tot+'</span></span><span>النتيجة الحالية <span class="u-num">'+S.score+'</span></span></div>'+
+      '<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+tot+'" aria-valuenow="'+S.i+'"><i style="width:'+(S.i/tot*100)+'%"></i></div>'+
+      '<div class="qcard"><h2 id="qt">'+fmt(q.q)+'</h2><ul class="opts" role="list">';
+    q.options.forEach(function(o,k){
+      h+='<li><button class="opt" data-k="'+k+'" aria-describedby="qt"><span class="opt__k" aria-hidden="true">'+LET[k]+'</span><span class="opt__t">'+fmt(o)+'</span><span class="opt__s"></span></button></li>';
+    });
+    h+='</ul><div id="fb" aria-live="polite"></div><div class="q-act" id="act"></div></div>';
+    $('quiz-in').innerHTML=h;
+    S.locked=false;
+    var btns=$('quiz-in').querySelectorAll('.opt');
+    for(var i=0;i<btns.length;i++){btns[i].addEventListener('click',onPick);}
+    btns[0].focus({preventScroll:true});
+  }
+  function onPick(e){
+    if(S.locked)return;S.locked=true;
+    var k=parseInt(e.currentTarget.getAttribute('data-k'),10);
+    var qs=QUIZ[S.n],q=qs[S.i],ok=k===q.answer;
+    if(ok)S.score++;
+    S.ans.push(k);
+    var btns=$('quiz-in').querySelectorAll('.opt');
+    for(var i=0;i<btns.length;i++){
+      btns[i].disabled=true;
+      var s=btns[i].querySelector('.opt__s');
+      if(i===q.answer){btns[i].classList.add('is-right');s.textContent='الإجابة الصحيحة';}
+      else if(i===k){btns[i].classList.add('is-wrong');s.textContent='إجابتك';}
+    }
+    $('fb').innerHTML='<div class="fb '+(ok?'fb--ok':'fb--no')+'"><b>'+(ok?'أحسنت! إجابة صحيحة':'ليست هذه، لا بأس')+'</b>'+fmt(q.why)+'</div>';
+    var last=S.i===qs.length-1;
+    $('act').innerHTML='<button class="btn btn--p" id="nx">'+(last?'اعرض نتيجتي':'السؤال التالي')+'<svg class="ic"><use href="#i-arrow"/></svg></button>';
+    var nx=$('nx');nx.addEventListener('click',function(){if(last){renderRes();}else{S.i++;renderQ();}});
+    nx.focus({preventScroll:true});
+  }
+  function renderRes(){
+    var qs=QUIZ[S.n],tot=qs.length,pct=Math.round(S.score/tot*100);
+    var prevBest=best(S.n);
+    if(prevBest===null||S.score>prevBest){store('athar-best-'+S.n,String(S.score));}
+    var msg=pct===100?'نتيجة كاملة! فهمٌ ممتاز لهذا اليوم.':pct>=70?'نتيجة جيدة جدًا، أنت على الطريق الصحيح.':pct>=40?'بداية جيدة. راجع الأجزاء التي أخطأت فيها ثم أعد المحاولة.':'لا مشكلة، هذا يعني أن الأمر يستحق قراءة ثانية. ارجع للمحتوى ثم جرّب من جديد.';
+    var idx=READY.indexOf(S.n),nxt=READY[idx+1];
+    var h='<div class="qcard res"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+S.score+' من '+tot+'"><div><span class="u-num">'+S.score+' / '+tot+'</span></div></div>'+
+      '<h2>'+(pct>=70?'أحسنت!':'خطوة أخرى وتصل')+'</h2><p>'+msg+'</p>'+
+      '<div class="q-act" style="justify-content:center;margin:0"><button class="btn btn--p" id="again"><svg class="ic"><use href="#i-retry"/></svg>أعد الاختبار</button>'+
+      '<a class="btn btn--s" href="#day-'+S.n+'"><svg class="ic"><use href="#i-book"/></svg>راجع المحتوى</a>'+
+      (nxt?'<a class="btn btn--s" href="#day-'+nxt+'">اليوم التالي<svg class="ic"><use href="#i-arrow"/></svg></a>':'')+'</div>'+
+      '<div class="review"><h3 style="text-align:start;color:var(--v800)">مراجعة إجاباتك</h3>';
+    qs.forEach(function(q,i){
+      var ok=S.ans[i]===q.answer;
+      h+='<div class="rv"><div class="rv__h"><span class="rv__m '+(ok?'rv__m--ok':'rv__m--no')+'">'+(ok?'صحيحة':'خاطئة')+'</span><span>'+fmt(q.q)+'</span></div>'+
+        '<div class="rv__a">الإجابة الصحيحة: '+fmt(q.options[q.answer])+'</div></div>';
+    });
+    h+='</div></div>';
+    $('quiz-in').innerHTML=h;$('quiz').scrollTop=0;
+    $('again').addEventListener('click',function(){S={n:S.n,i:0,score:0,ans:[],locked:false};renderQ();$('quiz').scrollTop=0;});
+  }
+
+  /* ---------- التوجيه ---------- */
+  function route(){
+    var h=(location.hash||'').replace(/^#/,'');
+    var m=/^(day|quiz)-(\d\d)$/.exec(h);
+    if(m&&READY.indexOf(m[2])>-1){
+      if(m[1]==='day')showDay(m[2]);else showQuiz(m[2]);
+      return;
+    }
+    showHome();
+    if(h==='weeks'){var w=$('weeks');if(w)w.scrollIntoView();}
+    else if(h===''||h==='home'){window.scrollTo(0,0);}
+  }
+  window.addEventListener('hashchange',route);
+  document.addEventListener('keydown',function(e){
+    if($('quiz').hidden||!S)return;
+    var k={'1':0,'2':1,'3':2,'4':3}[e.key];
+    if(k!==undefined&&!S.locked){var b=$('quiz-in').querySelectorAll('.opt')[k];if(b)b.click();}
+    if(e.key==='Enter'&&S.locked&&$('nx')&&document.activeElement!==$('nx')){$('nx').click();}
+  });
+  route();
+})();
+</script>
+</body>
+</html>
