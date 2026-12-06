@@ -71,3 +71,4 @@ desktop.ini
 
 # The responsive sweep renders every screen here for the browser harness.
 /public/sweep
+!public/training/notebooks/*.zip
