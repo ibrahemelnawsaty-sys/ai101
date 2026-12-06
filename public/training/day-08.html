@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="كيف يقرأ الحاسوب لغتنا؟ نبدأ من الصفر، ونتدرج عبر 19 تطبيقا عمليا من أبسط سطر كود إلى أول نموذج ذكاء اصطناعي جاهز نستخدمه بأيدينا.">
+<title>اليوم 08: مدخل إلى معالجة اللغات الطبيعية · البرنامج التأسيسي في الذكاء الاصطناعي</title>
+<style>
+/* ============================================================
+   مركز أثر · البرنامج التأسيسي في الذكاء الاصطناعي
+   ورقة أنماط موحدة لصفحات الأيام التدريبية
+   لا اعتماد على الإنترنت · RTL · تطبع على A4
+   ============================================================ */
+
+:root{
+  /* الهوية */
+  --brand:        #7845B5;   /* البنفسجي */
+  --brand-dark:   #5B3190;
+  --brand-soft:   #F3EDFA;
+  --brand-line:   #E2D4F2;
+  --teal:         #01AAAD;   /* التركوازي */
+  --teal-dark:    #017E80;   /* للنص فوق الأبيض: يحقق التباين */
+  --teal-soft:    #E6F7F7;
+  --teal-line:    #BFE9EA;
+  --warn:         #C97A17;   /* برتقالي محروق · بمساحة ضيقة فقط */
+  --warn-soft:    #FDF3E7;
+  --warn-line:    #F0D9B8;
+
+  /* محايدات */
+  --ink:          #16131C;
+  --ink-2:        #3C3646;
+  --ink-3:        #6B6478;
+  --line:         #E4E1EA;
+  --line-2:       #EFEDF3;
+  --bg:           #FFFFFF;
+  --bg-2:         #FAF9FC;
+
+  /* كتل الشيفرة */
+  --code-bg:      #1E1B26;
+  --code-ink:     #E9E6F0;
+  --code-dim:     #9D96AC;
+  --code-key:     #C9A6F5;
+  --code-str:     #7FD9CE;
+  --code-num:     #F2A9A0;
+  --code-com:     #8A8398;
+
+  --radius:       14px;
+  --radius-sm:    10px;
+  --shadow:       0 1px 2px rgba(22,19,28,.05), 0 8px 24px rgba(22,19,28,.05);
+
+  --font-ar: "IBM Plex Sans Arabic", "IBMPlexSansArabic", "Noto Sans Arabic",
+             "Noto Naskh Arabic", "Segoe UI", "Tahoma", "Geeza Pro", "Arial", sans-serif;
+  --font-la: "IBM Plex Mono", "SFMono-Regular", "Cascadia Mono", "Consolas",
+             "DejaVu Sans Mono", "Liberation Mono", "Menlo", "Courier New", monospace;
+}
+
+*{ box-sizing:border-box; }
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  background:var(--bg-2);
+  color:var(--ink);
+  font-family:var(--font-ar);
+  font-size:16.5px;
+  line-height:1.95;
+  font-feature-settings:"kern" 1;
+  text-rendering:optimizeLegibility;
+}
+
+.wrap{ max-width:980px; margin:0 auto; padding:0 24px; }
+
+/* ---------- الشريط العلوي ---------- */
+.topbar{
+  background:var(--ink);
+  color:#fff;
+  padding:12px 0;
+  position:sticky; top:0; z-index:20;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.topbar .wrap{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14.5px; }
+.brand svg{ width:46px; height:auto; display:block; }
+.topbar .sep{ flex:1 1 auto; }
+.topbar .wk{
+  font-size:13px; color:#D9D4E4; font-weight:600;
+  border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:4px 14px;
+}
+
+/* ---------- الغلاف ---------- */
+.hero{
+  background:
+    radial-gradient(1100px 420px at 88% -40%, rgba(1,170,173,.30), transparent 62%),
+    linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 55%, #3E2066 100%);
+  color:#fff;
+  padding:54px 0 48px;
+}
+.hero .daytag{
+  display:inline-flex; align-items:center; gap:10px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.26);
+  border-radius:999px; padding:7px 18px;
+  font-size:14px; font-weight:600; letter-spacing:.2px;
+  margin-bottom:20px;
+}
+.hero .daytag b{ font-weight:800; }
+.hero h1{
+  margin:0 0 14px;
+  font-size:clamp(30px, 5vw, 44px);
+  line-height:1.4; font-weight:800; letter-spacing:-.4px;
+}
+.hero .sub{
+  margin:0; max-width:760px;
+  font-size:17.5px; line-height:1.9; color:#EDE6F7;
+}
+.hero .meta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+.hero .chip{
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:10px; padding:8px 14px; font-size:13.5px; font-weight:500;
+}
+.hero .chip .dot{
+  width:7px; height:7px; border-radius:50%; background:var(--teal);
+  box-shadow:0 0 0 3px rgba(1,170,173,.25); flex:none;
+}
+
+/* ---------- الأقسام ---------- */
+section{ padding:46px 0 10px; }
+.sec-head{ display:flex; align-items:flex-start; gap:16px; margin-bottom:26px; }
+.sec-head .n{
+  flex:none; width:44px; height:44px; border-radius:12px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:18px;
+}
+.sec-head.t2 .n{ background:var(--teal-dark); }
+.sec-head.t3 .n{ background:var(--ink); }
+.sec-head h2{ margin:0; font-size:25px; font-weight:800; line-height:1.5; }
+.sec-head p{ margin:4px 0 0; color:var(--ink-3); font-size:15px; }
+
+/* ---------- الأهداف ---------- */
+.goals{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:8px 24px 20px; box-shadow:var(--shadow);
+}
+.goals ol{ margin:0; padding:0; list-style:none; counter-reset:g; }
+.goals li{
+  counter-increment:g; position:relative;
+  padding:13px 46px 13px 0; border-bottom:1px solid var(--line-2);
+  font-size:16px;
+}
+.goals li:last-child{ border-bottom:0; }
+.goals li::before{
+  content:counter(g);
+  position:absolute; inset-inline-start:0; top:15px;
+  width:28px; height:28px; border-radius:8px;
+  background:var(--teal-soft); color:var(--teal-dark);
+  border:1px solid var(--teal-line);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800;
+}
+
+/* ---------- بطاقات المفاهيم ---------- */
+.concept{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:22px 24px; margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.concept .ch{ display:flex; align-items:center; gap:13px; margin-bottom:10px; }
+.concept .badge{
+  flex:none; width:34px; height:34px; border-radius:10px;
+  background:var(--brand-soft); color:var(--brand);
+  border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:15px;
+}
+.concept h3{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.concept p{ margin:0; color:var(--ink-2); }
+.example{
+  margin-top:14px; padding:13px 16px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm);
+  font-size:15px; color:#0B4F50;
+}
+
+/* ---------- خطوات التطبيق ---------- */
+.step{
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius); padding:24px; margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.step-head{ display:flex; align-items:flex-start; gap:14px; margin-bottom:12px; }
+.step-num{
+  flex:none; width:38px; height:38px; border-radius:10px;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:16px;
+}
+.step-head h4{ margin:0; font-size:19px; font-weight:700; line-height:1.55; }
+.step .desc{ margin:0 0 16px; color:var(--ink-2); }
+
+/* ---------- الشيفرة ---------- */
+.code{
+  background:var(--code-bg); border-radius:var(--radius-sm);
+  overflow:hidden; margin:16px 0; border:1px solid #2C2836;
+}
+.code .bar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:9px 15px; background:#262231; border-bottom:1px solid #332E40;
+  color:var(--code-dim); font-size:12.5px; font-weight:600;
+}
+.code .bar .lang{ font-family:var(--font-la); letter-spacing:.3px; }
+.code pre{
+  margin:0; padding:17px 18px; overflow-x:auto;
+  direction:ltr; text-align:left; unicode-bidi:isolate;
+}
+.code code{
+  font-family:var(--font-la); font-size:13.6px; line-height:1.85;
+  color:var(--code-ink); white-space:pre; display:block;
+}
+.tok-k{ color:var(--code-key); }
+.tok-s{ color:var(--code-str); }
+.tok-f{ color:var(--code-num); }
+.tok-c{ color:var(--code-com); font-style:italic; }
+/* العربية داخل الشيفرة: عزل اتجاهي حتى لا ينكسر السطر */
+.ar-iso{ unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+.ar-cm{  unicode-bidi:isolate; direction:rtl; font-family:var(--font-ar); font-size:13.2px; }
+
+/* ---------- الناتج ---------- */
+.out{
+  background:#F6F5F9; border:1px solid var(--line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius-sm); overflow:hidden; margin:16px 0;
+}
+.out .lbl{
+  padding:8px 15px; background:#EFEDF4; border-bottom:1px solid var(--line);
+  font-size:12.5px; font-weight:700; color:var(--ink-3);
+}
+.out pre{ margin:0; padding:15px 18px; overflow-x:auto; }
+.out code{
+  font-family:var(--font-la); font-size:13.2px; line-height:1.8;
+  color:var(--ink); white-space:pre; display:block;
+}
+/* كل سطر ناتج يأخذ اتجاهه من أول حرف قوي فيه، وأرقامه معزولة LTR
+   حتى لا ينعكس ترتيب الأعداد داخل السطر العربي */
+.out .ar-line{ unicode-bidi:plaintext; display:block; }
+.out bdi{ unicode-bidi:isolate; }
+
+/* ---------- صورة معاينة ---------- */
+.shot{
+  margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm);
+  overflow:hidden; background:#fff;
+}
+.shot img{ display:block; width:100%; height:auto; }
+.shot .cap{
+  padding:8px 15px; font-size:12.5px; color:var(--ink-3);
+  border-top:1px solid var(--line-2); background:var(--bg-2);
+}
+
+/* ---------- خطوات يدوية مرقّمة ---------- */
+.manual{ margin:16px 0; border:1px solid var(--line); border-radius:var(--radius-sm); overflow:hidden; }
+.mrow{ display:flex; gap:14px; align-items:flex-start; padding:13px 16px; border-bottom:1px solid var(--line-2); background:#fff; }
+.mrow:last-child{ border-bottom:0; }
+.mrow:nth-child(even){ background:var(--bg-2); }
+.mn{ flex:none; width:28px; height:28px; border-radius:8px; background:var(--brand-soft);
+     color:var(--brand); border:1px solid var(--brand-line);
+     display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+.mt b{ display:block; font-weight:700; font-size:15.6px; }
+.mt span{ display:block; color:var(--ink-3); font-size:14.3px; margin-top:1px; }
+
+/* ---------- صناديق التنبيه ---------- */
+.note, .tip, .warn{
+  border-radius:var(--radius-sm); padding:14px 17px; margin:16px 0;
+  font-size:15.3px; line-height:1.85;
+}
+.note{ background:var(--brand-soft); border:1px solid var(--brand-line);
+       border-inline-start:3px solid var(--brand); color:#3A2159; }
+.tip{  background:var(--teal-soft);  border:1px solid var(--teal-line);
+       border-inline-start:3px solid var(--teal-dark); color:#0B4F50; }
+.warn{ background:var(--warn-soft);  border:1px solid var(--warn-line);
+       border-inline-start:3px solid var(--warn); color:#6E420B; }
+.note b, .tip b, .warn b{ font-weight:800; }
+
+/* ---------- التمارين ---------- */
+.ex{
+  margin-top:18px; padding:17px 19px;
+  background:var(--bg-2); border:1px dashed var(--brand-line);
+  border-radius:var(--radius-sm);
+}
+.ex .tag{
+  display:inline-block; background:var(--brand); color:#fff;
+  font-size:12px; font-weight:700; padding:3px 12px;
+  border-radius:999px; margin-bottom:9px;
+}
+.ex p{ margin:0; color:var(--ink-2); }
+.ex details{ margin-top:12px; }
+.ex summary{
+  cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  color:var(--teal-dark); font-weight:700; font-size:14.5px;
+  padding:7px 14px; min-height:34px;
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-radius:999px; list-style:none; user-select:none;
+}
+.ex summary::-webkit-details-marker{ display:none; }
+.ex summary::before{ content:"◂"; font-size:12px; transition:transform .18s ease; }
+.ex details[open] summary::before{ transform:rotate(-90deg); }
+.ex details > div{
+  margin-top:11px; padding:14px 16px;
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm);
+  color:var(--ink-2); font-size:15.3px;
+}
+
+/* ---------- تبويبات (اليوم الأول) ---------- */
+.tabs{ display:flex; gap:10px; margin:22px 0 0; flex-wrap:wrap; }
+.tabs button{
+  font-family:inherit; font-size:15.5px; font-weight:700;
+  padding:11px 24px; min-height:46px;
+  border-radius:999px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; color:var(--ink-2);
+}
+.tabs button[aria-selected="true"]{
+  background:var(--brand); color:#fff; border-color:var(--brand);
+}
+.tabs button:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.panel[hidden]{ display:none; }
+.os-head{
+  display:flex; align-items:center; gap:12px;
+  margin:26px 0 18px; padding-bottom:14px; border-bottom:2px solid var(--line);
+}
+.os-head .ic{
+  width:40px; height:40px; border-radius:11px; flex:none;
+  background:var(--brand-soft); border:1px solid var(--brand-line);
+  display:flex; align-items:center; justify-content:center;
+}
+.os-head .ic svg{ width:22px; height:22px; }
+.os-head h3{ margin:0; font-size:21px; font-weight:800; }
+
+/* ---------- جداول ---------- */
+table{ width:100%; border-collapse:collapse; margin:16px 0; font-size:15px; }
+th, td{ padding:11px 14px; border:1px solid var(--line); text-align:start; vertical-align:top; }
+th{ background:var(--brand-soft); font-weight:700; color:#3A2159; }
+tbody tr:nth-child(even) td{ background:var(--bg-2); }
+td code, p code, li code{
+  font-family:var(--font-la); font-size:13.4px; direction:ltr;
+  unicode-bidi:isolate; display:inline-block;
+  background:#F1EFF6; border:1px solid var(--line);
+  border-radius:6px; padding:1px 7px; color:#3A2159;
+}
+
+/* ---------- الروابط ---------- */
+.links{ display:grid; grid-template-columns:repeat(auto-fit, minmax(265px,1fr)); gap:12px; }
+.links a{
+  display:block; text-decoration:none; padding:15px 17px;
+  background:var(--bg); border:1px solid var(--line);
+  border-radius:var(--radius-sm); min-height:44px;
+}
+.links a:hover{ border-color:var(--brand); background:var(--brand-soft); }
+.links a:focus-visible{ outline:3px solid var(--teal-dark); outline-offset:2px; }
+.links .nm{ display:block; font-weight:700; color:var(--ink); font-size:15.5px; }
+.links .ur{
+  display:block; margin-top:3px; color:var(--teal-dark);
+  font-family:var(--font-la); font-size:12.8px;
+  direction:ltr; unicode-bidi:isolate; text-align:start; word-break:break-all;
+}
+
+/* ---------- الختام ---------- */
+.closing{
+  background:linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+  color:#fff; border-radius:var(--radius); padding:28px 30px; margin-top:8px;
+}
+.closing h3{ margin:0 0 10px; font-size:21px; font-weight:800; }
+.closing p{ margin:0; color:#EDE6F7; }
+.closing .next{
+  margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.22);
+  font-size:15px; font-weight:600;
+}
+.selftask{
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-inline-start:3px solid var(--teal-dark);
+  border-radius:var(--radius); padding:22px 24px; margin:22px 0;
+}
+.selftask .t{ font-weight:800; font-size:17.5px; margin-bottom:8px; color:#0B4F50; }
+.selftask p{ margin:0; color:#124E4F; }
+
+/* ---------- التذييل ---------- */
+footer{
+  margin-top:50px; padding:26px 0;
+  background:var(--ink); color:#C9C3D6; font-size:13.5px; text-align:center;
+}
+footer .tag{ color:#fff; font-weight:700; margin-bottom:4px; }
+
+/* ---------- حالة المسودة ---------- */
+.draft{
+  background:var(--warn-soft); border:1px solid var(--warn-line);
+  border-inline-start:4px solid var(--warn);
+  border-radius:var(--radius); padding:18px 22px; margin:24px 0 0;
+}
+.draft .t{ font-weight:800; color:#6E420B; margin-bottom:6px; font-size:16.5px; }
+.draft p{ margin:0; color:#6E420B; font-size:15.3px; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+
+@media (max-width:640px){
+  body{ font-size:16px; }
+  .wrap{ padding:0 16px; }
+  .hero{ padding:38px 0 34px; }
+  .step, .concept{ padding:18px 16px; }
+}
+
+/* ============================================================
+   الطباعة على A4
+   ============================================================ */
+@media print{
+  @page{ size:A4; margin:16mm 14mm; }
+  html, body{ background:#fff !important; color:#000 !important; font-size:10.6pt; line-height:1.7; }
+  .topbar{ display:none !important; }
+  .wrap{ max-width:none; padding:0; }
+  section{ padding:14pt 0 0; }
+
+  .hero{
+    background:#fff !important; color:#000 !important;
+    padding:0 0 10pt; border-bottom:2pt solid var(--brand);
+    margin-bottom:6pt;
+  }
+  .hero h1{ font-size:21pt; }
+  .hero .sub{ color:#333 !important; font-size:11pt; }
+  .hero .daytag{ background:#fff !important; border:1pt solid var(--brand) !important; color:var(--brand) !important; }
+  .hero .chip{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+
+  .concept, .step, .goals, .selftask, .ex, .note, .tip, .warn, .out, .shot, .links a, .manual, table{
+    box-shadow:none !important; break-inside:avoid; page-break-inside:avoid;
+  }
+  .step, .concept{ border:1pt solid #CCC !important; }
+  .sec-head{ break-after:avoid; page-break-after:avoid; }
+  h1, h2, h3, h4{ break-after:avoid; page-break-after:avoid; }
+
+  .code{ border:1pt solid #AAA !important; background:#FAFAFA !important; }
+  .code .bar{ background:#F0F0F0 !important; color:#444 !important; border-bottom:1pt solid #DDD !important; }
+  .code code{ color:#111 !important; font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+  .tok-k{ color:#5B3190 !important; font-weight:700; }
+  .tok-s{ color:#017E80 !important; }
+  .tok-f{ color:#8A3B2F !important; }
+  .tok-c{ color:#666 !important; }
+  .out code{ font-size:9pt; white-space:pre-wrap; word-break:break-word; }
+
+  /* الحلول تُفتح كلها في النسخة المطبوعة */
+  .ex details{ display:block; }
+  .ex details > div{ display:block !important; }
+  .ex summary{ background:#fff !important; border:1pt solid #999 !important; color:#000 !important; }
+  .ex summary::before{ content:"الحل: "; }
+
+  .closing{ background:#fff !important; color:#000 !important; border:2pt solid var(--brand); }
+  .closing p, .closing .next{ color:#333 !important; }
+  footer{ background:#fff !important; color:#555 !important; border-top:1pt solid #CCC; }
+  .shot img{ max-height:95mm; object-fit:contain; }
+  a{ color:#000 !important; text-decoration:none; }
+  .links .ur{ color:#444 !important; }
+  .panel[hidden]{ display:block !important; }   /* التبويبان معا عند الطباعة */
+  .tabs{ display:none !important; }
+}
+
+</style>
+<style>@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-400.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-500.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-600.woff2") format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-700.woff2") format("woff2")}</style></head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 242.186 102.814" role="img" aria-label="مركز أثر" fill="none"><title>مركز أثر</title><path d="M192.007 94.192L192.007 76.592L-0.003 35.672L-0.003 102.812L18.007 102.812L18.007 57.782Z M233.337 102.812L215.327 102.812L215.327 34.862L233.337 34.862Z M146.957 25.752L137.867 34.842L121.227 18.202L104.577 34.842L95.487 25.752L121.227 0.002Z M242.187 9.422L235.747 2.992L223.967 14.772L212.187 2.992L205.747 9.422L223.967 27.662Z" fill="currentColor"/></svg><span>البرنامج التأسيسي في الذكاء الاصطناعي</span></div>
+    <div class="sep"></div>
+    <div class="wk">الأسبوع الثالث: معالجة اللغات الطبيعية</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="daytag"><b>اليوم 08</b></div>
+    <h1>مدخل إلى معالجة اللغات الطبيعية</h1>
+    <p class="sub">كيف يقرأ الحاسوب لغتنا؟ نبدأ من الصفر، ونتدرج عبر 19 تطبيقا عمليا من أبسط سطر كود إلى أول نموذج ذكاء اصطناعي جاهز نستخدمه بأيدينا.</p>
+    <div class="meta"><div class="chip"><span class="dot"></span>المدة: ساعتان مع استراحة عشر دقائق</div><div class="chip"><span class="dot"></span>التوقيت: 5:00 مساءً إلى 7:00 مساءً</div><div class="chip"><span class="dot"></span>المنصة: افتراضيا عبر Zoom</div><div class="chip"><span class="dot"></span>الأداة: Google Colab</div></div>
+  </div>
+</div>
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">◆</div><div><h2>أهداف اليوم</h2>
+      <p>ما يُفترض أن يقدر عليه المتدرب بنهاية هذه الجلسة</p></div></div>
+    <div class="goals"><ol><li>أن يشرح المتدرب لماذا تختلف معالجة النص عن معالجة الأرقام.</li><li>أن ينظّف نصا عربيا: التشكيل والمحارف الزائدة وتوحيد الألف والهمزات.</li><li>أن يقطّع النص إلى وحدات (tokens) ويعرف حدود التقطيع بالمسافة.</li><li>أن يستخرج إحصاءات من نص: تكرار الكلمات والكلمات الشائعة.</li><li>أن يستخدم مكتبات جاهزة للكشف عن اللغة والتعامل مع النص العربي.</li></ol></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="n">١</div><div><h2>الجزء النظري</h2>
+      <p>المفاهيم الأساسية التي يقوم عليها التطبيق العملي</p></div></div>
+    <div class="concept"><div class="ch"><div class="badge">1</div><h3>ما هي معالجة اللغات الطبيعية؟</h3></div><p>معالجة اللغات الطبيعية (Natural Language Processing) فرع من فروع الذكاء الاصطناعي، مهمته تعليم الحاسوب فهم اللغة البشرية وقراءتها بل وحتى الرد عليها، تماما مثل ما يفهمها الإنسان.</p><div class="example">تخيل صديقا أجنبيا بدأ يتعلم العربية للتو: يحتاج أولا يتعلم الحروف والكلمات قبل أن يفهم جملة كاملة. الحاسوب يمر بنفس الفكرة، لكن بطريقة رياضية بحتة.</div></div><div class="concept"><div class="ch"><div class="badge">2</div><h3>أين نستخدمها في حياتنا اليومية؟</h3></div><p>معالجة اللغات الطبيعية موجودة حولنا أكثر مما نتخيل: محرك البحث يفهم سؤالك ويرجع لك أفضل النتائج، تطبيق الترجمة يحول جملة من لغة إلى أخرى، الرد التلقائي في واتساب الأعمال يفهم استفسار العميل، فلتر البريد المزعج يميز الرسائل المشبوهة، وتحليل تعليقات العملاء في المتاجر الإلكترونية يحدد هل التقييم إيجابي أو سلبي.</p><div class="example">وحتى أدوات مثل ChatGPT مبنية بالأساس على تطور هذا المجال، وهذا بالضبط ما راح نبني عليه فهمنا في الأسابيع القادمة.</div></div><div class="concept"><div class="ch"><div class="badge">3</div><h3>لماذا تعتبر اللغة تحديا صعبا على الحاسوب؟</h3></div><p>اللغة البشرية معقدة ومليئة بالغموض. الكلمة الواحدة قد يكون لها أكثر من معنى، وأحيانا المعنى الصحيح يظهر فقط من خلال باقي الجملة.</p><div class="example">مثال: كلمة ‏"عين"‏ قد تعني عضو الإبصار أو نبع الماء. أضف إلى هذا اختلاف اللهجات وطول الجمل وتعدد طرق التعبير عن نفس الفكرة، وكل هذا يجعل مهمة الحاسوب أصعب بكثير من التعامل مع الأرقام.</div></div><div class="concept"><div class="ch"><div class="badge">4</div><h3>القاعدة الذهبية: الحاسوب يفهم الأرقام فقط</h3></div><p>مهما كانت الجملة، الحاسوب لا يقرأ الحروف كما نقرأها نحن، هو يتعامل مع أرقام فقط. لذلك أي نظام لمعالجة اللغة يبدأ دائما بخطوة واحدة أساسية: تحويل النص إلى أرقام يفهمها.</p><div class="example">قبل هذا التحويل، لازم ‏"ننظف"‏ النص أولا حتى تكون الأرقام الناتجة ذات معنى ومفيدة لأي تحليل أو نموذج لاحق.</div></div><div class="concept"><div class="ch"><div class="badge">5</div><h3>خطوات تنظيف النص</h3></div><p>خمس خطوات نمر بها قبل أي تحليل، وكل واحدة منها راح نطبقها بكود منفصل بعد قليل:</p><div class="example">التجزئة (Tokenization) تقسيم الجملة إلى كلمات منفصلة، تخيلها مثل تقطيع الجملة لقطع صغيرة.</div></div><div class="concept"><div class="ch"><div class="badge">6</div><h3>النماذج والمكتبات الجاهزة</h3></div><p>ما نحتاج نكتب كل شي من الصفر دائما. مجتمع المبرمجين حول العالم بنى مكتبات جاهزة (Libraries) تحتوي أدوات مختبرة ومكتملة، وبعضها يحتوي حتى ‏"نماذج جاهزة"‏ (Models) تدربت مسبقا على ملايين النصوص ويمكننا استخدامها مباشرة بسطر واحد فقط.</p><div class="example">اليوم راح نستخدم مكتبة NLTK للحصول على قائمة كلمات وقف جاهزة، ومكتبة langdetect وفيها نموذج جاهز يكتشف لغة أي نص تلقائيا. هذا بالضبط نفس مبدأ النماذج الضخمة مثل ChatGPT، لكن بحجم أبسط بكثير.</div></div><div class="concept"><div class="ch"><div class="badge">7</div><h3>أبسط طريقة لتحليل المشاعر: القاموس</h3></div><p>قبل ما نصل لتدريب نماذج ذكاء اصطناعي حقيقية غدا، فيه طريقة أبسط بكثير لتخمين هل الجملة إيجابية أو سلبية: نجهز قائمتين، كلمات إيجابية وكلمات سلبية، ثم نعد كم كلمة من كل نوع وردت في الجملة، والأكثر تكرارا يحدد التصنيف.</p><div class="example">هذي الطريقة تسمى التحليل المعجمي أو القاموسي (Lexicon-based)، وهي سريعة وسهلة الفهم، لكن لها حدود واضحة: ماذا لو جاءت كلمة إيجابية جديدة ما وضعناها بالقائمة؟ غدا نتعلم طريقة أذكى بكثير، نموذج يتعلم هذي الكلمات بنفسه من أمثلة حقيقية بدل ما نكتبها يدويا.</div></div><div class="concept"><div class="ch"><div class="badge">8</div><h3>ماذا بعد اليوم؟</h3></div><p>بنهاية اليوم راح تكونون طبقتم تنظيف النص، استخدمتم مكتبة جاهزة ونموذج جاهز لكشف اللغة، وجربتم أول تحليل مشاعر بطريقة القاموس، بأيديكم بالكامل.</p><div class="example">يوم الاثنين نأخذ الخطوة التالية: كيف نحول هذه الكلمات النظيفة إلى أرقام فعلية، وكيف ندرب نموذج ذكاء اصطناعي حقيقي يتعلم من الأمثلة بنفسه، بدل ما نكتب له قاموس ثابت كما فعلنا اليوم.</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t2"><div class="n">٢</div><div><h2>الجزء العملي</h2>
+      <p>خطوات متدرجة، ومع كل خطوة تمرين وحله مخفي</p></div></div>
+    <div class="step"><div class="step-head"><div class="step-num">1</div><h4>افتح Google Colab</h4></div><p class="desc">افتح المتصفح واذهب إلى الرابط colab.research.google.com، سجّل الدخول بحساب Google، ثم اضغط ‏"دفتر جديد"‏ (New Notebook). غيّر اسم الدفتر إلى الاسم الموضح بالأعلى.</p></div><div class="step"><div class="step-head"><div class="step-num">2</div><h4>أول خلية: تعرف على بيئة العمل</h4></div><p class="desc">أول سطر كود اليوم، فقط لنتأكد أن كل شي شغال. اكتب الكود التالي في أول خلية واضغط تشغيل (Shift + Enter). الاختصار نفسه تماما على ويندوز وعلى ماك، لا فرق بينهما هنا ولا في أي اختصار آخر داخل Colab.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># print() هي الدالة اللي تعرض أي نص على الشاشة</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"أهلا بكم في اليوم الأول من معالجة اللغات الطبيعية"</span>)  <span class="tok-c ar-cm"># النص بين قوسين لأنه نص وليس رقم</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">أهلا بكم في اليوم الأول من معالجة اللغات الطبيعية</span></code></pre></div></div><div class="step"><div class="step-head"><div class="step-num">3</div><h4>تخزين نص في متغير وقياس طوله</h4></div><p class="desc">نخزن جملة داخل متغير اسمه sentence، ثم نستخدم الدالة len() لمعرفة عدد الأحرف فيها.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># المتغير sentence عبارة عن "صندوق" نخزن بداخله النص</span>
+sentence = <span class="tok-s ar-iso">"الذكاء الاصطناعي يغير طريقة تعاملنا مع اللغة"</span>  <span class="tok-c ar-cm"># الجملة اللي راح نحسب طولها</span>
+
+<span class="tok-c ar-cm"># len() تحسب عدد الأحرف (بما فيها المسافات) داخل أي نص</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد الأحرف في الجملة:"</span>, <span class="tok-k">len</span>(sentence))  <span class="tok-c ar-cm"># نطبع نصا وصفيا ثم نتيجة len() بجانبه</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">عدد الأحرف في الجملة<bdi dir="ltr">: 44</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> المتغير sentence أصبح يحمل القيمة، ونقدر نستخدمه في أي سطر بعده بدون ما نعيد كتابة الجملة كاملة.</div></div><div class="step"><div class="step-head"><div class="step-num">4</div><h4>تقسيم الجملة إلى كلمات</h4></div><p class="desc">الدالة split() تقسم أي نص إلى قائمة من الكلمات، معتمدة على المسافات بينها تلقائيا.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># split() تقسم النص عند كل مسافة، وترجع لنا قائمة (list) من الكلمات</span>
+words = sentence.split()  <span class="tok-c ar-cm"># نخزن قائمة الكلمات في متغير جديد اسمه words</span>
+<span class="tok-k">print</span>(words)  <span class="tok-c ar-cm"># نطبع القائمة كاملة لنشوف شكلها</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"><bdi dir="ltr">['</bdi>الذكاء', 'الاصطناعي', 'يغير', 'طريقة', 'تعاملنا', 'مع', 'اللغة<bdi dir="ltr">']</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ الأقواس المربعة []، هذا شكل القائمة (list) في بايثون، وكل كلمة بداخلها عبارة عن عنصر منفصل.</div></div><div class="step"><div class="step-head"><div class="step-num">5</div><h4>عدد الكلمات في الجملة</h4></div><p class="desc">بما أن words أصبحت قائمة، نقدر نستخدم len() عليها أيضا، لكن هذي المرة راح تحسب عدد العناصر لا عدد الأحرف.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># len() على قائمة تحسب عدد العناصر (الكلمات) بداخلها، لا عدد الأحرف</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد الكلمات:"</span>, <span class="tok-k">len</span>(words))  <span class="tok-c ar-cm"># نستخدم نفس المتغير words من الخطوة السابقة</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">عدد الكلمات<bdi dir="ltr">: 7</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> نفس الدالة len() استخدمناها مرتين بمعنيين مختلفين: على نص كامل حسبت الأحرف، وعلى قائمة حسبت العناصر.</div></div><div class="step"><div class="step-head"><div class="step-num">6</div><h4>توحيد حالة الأحرف في نص إنجليزي</h4></div><p class="desc">العربية لا تملك حروفا كبيرة وصغيرة، لكن أي نص إنجليزي تتعاملون معه مستقبلا يحتاج هذي الخطوة. الدالة lower() تحول كل الحروف لصغيرة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>english_text = <span class="tok-s">"Natural Language Processing is AMAZING"</span>  <span class="tok-c ar-cm"># نص إنجليزي فيه حروف كبيرة وصغيرة</span>
+
+<span class="tok-c ar-cm"># lower() تحول كل الحروف الكبيرة إلى صغيرة</span>
+<span class="tok-k">print</span>(english_text.lower())  <span class="tok-c ar-cm"># نطبع النتيجة بعد التحويل مباشرة</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">natural language processing is amazing</span></code></pre></div><div class="note"><b>لاحظ:</b> لو تركنا الكلمة Amazing وamazing بدون توحيد، الحاسوب يعتبرهما كلمتين مختلفتين تماما رغم أنهما نفس الكلمة.</div></div><div class="step"><div class="step-head"><div class="step-num">7</div><h4>إزالة التشكيل من نص عربي</h4></div><p class="desc">التشكيل (الفتحة والضمة والكسرة والسكون) نادرا ما يُكتب في النصوص اليومية، لكن أحيانا يظهر ويسبب مشاكل. نستخدم مكتبة re (المتخصصة بالبحث والاستبدال النصي) لحذفه.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">import</span> re  <span class="tok-c ar-cm"># مكتبة re متخصصة بالبحث والاستبدال داخل النصوص باستخدام أنماط (Regex)</span>
+
+<span class="tok-k">def</span> remove_diacritics(text):
+    <span class="tok-s ar-iso">"""تحذف علامات التشكيل العربية (الفتحة، الضمة، الكسرة، السكون، وغيرها) من النص."""</span>
+    <span class="tok-c ar-cm"># هذا النمط يمثل كل رموز التشكيل العربية في ترميز يونيكود</span>
+    arabic_diacritics = re.compile(<span class="tok-s">r'[\u064B-\u065F\u0670\u06D6-\u06ED]'</span>)
+    <span class="tok-k">return</span> re.sub(arabic_diacritics, <span class="tok-s">''</span>, text)  <span class="tok-c ar-cm"># نستبدل أي تشكيل موجود بلا شيء، أي نحذفه</span>
+
+text_with_tashkeel = <span class="tok-s ar-iso">"الْأَكْلُ لَذِيذٌ جِدًّا"</span>  <span class="tok-c ar-cm"># جملة فيها تشكيل كامل للتجربة</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"قبل:"</span>, text_with_tashkeel)  <span class="tok-c ar-cm"># نطبع النص الأصلي بالتشكيل</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"بعد:"</span>, remove_diacritics(text_with_tashkeel))  <span class="tok-c ar-cm"># نطبع النص بعد استدعاء الدالة</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">قبل: الْأَكْلُ لَذِيذٌ جِدًّا</span>
+<span class="ar-line">بعد: الأكل لذيذ جدا</span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ أن الكلمات لم تتغير في معناها، فقط اختفت العلامات الصغيرة فوق وتحت الحروف.</div></div><div class="step"><div class="step-head"><div class="step-num">8</div><h4>إزالة علامات الترقيم</h4></div><p class="desc">نبني دالة clean_text تجمع بين إزالة التشكيل وإزالة أي رمز ليس حرفا عربيا أو مسافة (أرقام، علامات ترقيم إنجليزية، رموز).</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">def</span> clean_text(text):
+    <span class="tok-s ar-iso">"""
+    الدالة الرئيسية لتنظيف النص:
+    1) تحذف التشكيل بالاستعانة بالدالة اللي بنيناها بالخطوة السابقة
+    2) تبقي فقط الحروف العربية والمسافات وتحذف أي شيء آخر
+    3) تدمج أي مسافات متكررة في مسافة واحدة
+    """</span>
+    text = remove_diacritics(text)  <span class="tok-c ar-cm"># الخطوة الأولى: حذف التشكيل عبر الدالة السابقة</span>
+    text = re.sub(<span class="tok-s">r'[^\u0600-\u06FF\s]'</span>, <span class="tok-s">''</span>, text)  <span class="tok-c ar-cm"># الخطوة الثانية: يبقي فقط الحروف العربية والمسافات</span>
+    text = re.sub(<span class="tok-s">r'\s+'</span>, <span class="tok-s">' '</span>, text).strip()  <span class="tok-c ar-cm"># الخطوة الثالثة: يدمج المسافات المتكررة في مسافة واحدة</span>
+    <span class="tok-k">return</span> text  <span class="tok-c ar-cm"># نرجع النص النظيف النهائي</span>
+
+messy_sentence = <span class="tok-s ar-iso">"الأكل رائع!! هل تنصح بزيارة المطعم؟ 100% أكيد."</span>  <span class="tok-c ar-cm"># جملة فيها علامات ترقيم وأرقام</span>
+<span class="tok-k">print</span>(clean_text(messy_sentence))  <span class="tok-c ar-cm"># نستدعي الدالة ونطبع نتيجتها مباشرة</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">الأكل رائع هل تنصح بزيارة المطعم؟ أكيد</span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ شيئا مثيرا: علامة التعجب !! والنسبة % والرقم 100 والنقطة كلها اختفت، لكن علامة الاستفهام العربية ؟ بقيت! السبب أن ؟ تقع ضمن نطاق الحروف العربية في ترميز يونيكود رغم أنها علامة ترقيم، وهذا تفصيل تقني بسيط يستحق الانتباه له.</div></div><div class="step"><div class="step-head"><div class="step-num">9</div><h4>بيانات العمل: مجموعة تعليقات عملاء</h4></div><p class="desc">من هنا نبدأ العمل على بيانات حقيقية أكثر من جملة واحدة. هذه ست تعليقات بأسلوب بسيط على مطعم، وهذا بالضبط شكل أي مشروع NLP حقيقي: مجموعة نصوص نريد تحليلها.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>reviews = [  <span class="tok-c ar-cm"># قائمة تحتوي ست جمل، كل جملة نص كامل بين علامتي اقتباس</span>
+    <span class="tok-s ar-iso">"الأكل في هذا المطعم لذيذ جدا والخدمة ممتازة"</span>,
+    <span class="tok-s ar-iso">"الأكل بارد والخدمة بطيئة جدا وسيئة"</span>,
+    <span class="tok-s ar-iso">"تجربة رائعة وسأعود مرة اخرى لهذا المطعم"</span>,
+    <span class="tok-s ar-iso">"الأسعار مرتفعة جدا مقارنة بجودة الأكل"</span>,
+    <span class="tok-s ar-iso">"الموظفين لطيفين والمكان نظيف وجميل"</span>,
+    <span class="tok-s ar-iso">"لن أعود لهذا المطعم ابدا الخدمة سيئة"</span>,
+]  <span class="tok-c ar-cm"># نهاية القائمة</span>
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد التعليقات:"</span>, <span class="tok-k">len</span>(reviews))  <span class="tok-c ar-cm"># len() هنا تحسب عدد الجمل داخل القائمة</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">عدد التعليقات<bdi dir="ltr">: 6</bdi></span></code></pre></div></div><div class="step"><div class="step-head"><div class="step-num">10</div><h4>تنظيف كل التعليقات دفعة واحدة</h4></div><p class="desc">بدل ما نكرر clean_text() يدويا لكل تعليق، نستخدم list comprehension، وهي طريقة مختصرة جدا في بايثون لتطبيق نفس الدالة على كل عنصر في قائمة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-c ar-cm"># [clean_text(r) for r in reviews] تعني: طبّق clean_text على كل عنصر r داخل reviews</span>
+<span class="tok-c ar-cm"># وارجع لي قائمة جديدة فيها كل النتائج، بسطر واحد فقط بدل حلقة for كاملة</span>
+cleaned_reviews = [clean_text(r) <span class="tok-k">for</span> r <span class="tok-k">in</span> reviews]  <span class="tok-c ar-cm"># قائمة جديدة فيها كل التعليقات بعد تنظيفها</span>
+
+<span class="tok-k">for</span> original, cleaned <span class="tok-k">in</span> <span class="tok-k">zip</span>(reviews[:<span class="tok-f">2</span>], cleaned_reviews[:<span class="tok-f">2</span>]):  <span class="tok-c ar-cm"># zip تربط كل عنصرين متقابلين معا</span>
+    <span class="tok-k">print</span>(<span class="tok-s ar-iso">"قبل:"</span>, original)  <span class="tok-c ar-cm"># التعليق قبل التنظيف</span>
+    <span class="tok-k">print</span>(<span class="tok-s ar-iso">"بعد:"</span>, cleaned)  <span class="tok-c ar-cm"># نفس التعليق بعد التنظيف</span>
+    <span class="tok-k">print</span>()  <span class="tok-c ar-cm"># سطر فارغ للفصل بين كل زوج</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">قبل: الأكل في هذا المطعم لذيذ جدا والخدمة ممتازة</span>
+<span class="ar-line">بعد: الأكل في هذا المطعم لذيذ جدا والخدمة ممتازة</span>
+<span class="ar-line"></span>
+<span class="ar-line">قبل: الأكل بارد والخدمة بطيئة جدا وسيئة</span>
+<span class="ar-line">بعد: الأكل بارد والخدمة بطيئة جدا وسيئة</span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ أن ‏"قبل"‏ و‏"بعد"‏ متطابقان هنا، لأن تعليقاتنا كانت نظيفة أصلا بدون تشكيل أو علامات ترقيم. لكن نفس الدالة بالضبط تشتغل مع أي نص فيه شوائب، جربوها بأنفسكم على جملة فيها علامات ترقيم لو حبيتم.</div></div><div class="step"><div class="step-head"><div class="step-num">11</div><h4>تقطيع كل التعليقات إلى كلمات</h4></div><p class="desc">ندمج كل التعليقات المنظفة في نص واحد طويل، ثم نقسمه إلى كلمات، تماما مثل ما سوينا بالخطوة الرابعة، لكن هذي المرة على كل البيانات مجتمعة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>all_text = <span class="tok-s">" "</span>.join(cleaned_reviews)  <span class="tok-c ar-cm"># يدمج كل عناصر القائمة في نص واحد، مفصولة بمسافة</span>
+tokens = all_text.split()  <span class="tok-c ar-cm"># نقسم النص المدمج إلى كلمات منفصلة</span>
+
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد الكلمات الكلي بعد دمج كل التعليقات:"</span>, <span class="tok-k">len</span>(tokens))  <span class="tok-c ar-cm"># عدد كل الكلمات في كل التعليقات مجتمعة</span>
+<span class="tok-k">print</span>(tokens[:<span class="tok-f">10</span>])  <span class="tok-c ar-cm"># [:10] تعرض أول عشرة عناصر فقط من القائمة</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">عدد الكلمات الكلي بعد دمج كل التعليقات<bdi dir="ltr">: 39</bdi></span>
+<span class="ar-line"><bdi dir="ltr">['</bdi>الأكل', 'في', 'هذا', 'المطعم', 'لذيذ', 'جدا', 'والخدمة', 'ممتازة', 'الأكل', 'بارد<bdi dir="ltr">']</bdi></span></code></pre></div></div><div class="step"><div class="step-head"><div class="step-num">12</div><h4>إزالة كلمات الوقف بقائمة يدوية</h4></div><p class="desc">نطبق نفس فكرة كلمات الوقف من الجزء النظري، بقائمة صغيرة كتبناها بأيدينا.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>manual_stopwords = <span class="tok-k">set</span>([  <span class="tok-c ar-cm"># set() تخزن الكلمات كمجموعة، والبحث داخلها أسرع من القائمة العادية</span>
+    <span class="tok-s ar-iso">"في"</span>, <span class="tok-s ar-iso">"من"</span>, <span class="tok-s ar-iso">"على"</span>, <span class="tok-s ar-iso">"الى"</span>, <span class="tok-s ar-iso">"إلى"</span>, <span class="tok-s ar-iso">"عن"</span>, <span class="tok-s ar-iso">"هذا"</span>, <span class="tok-s ar-iso">"هذه"</span>, <span class="tok-s ar-iso">"ذلك"</span>, <span class="tok-s ar-iso">"التي"</span>, <span class="tok-s ar-iso">"الذي"</span>,
+    <span class="tok-s ar-iso">"و"</span>, <span class="tok-s ar-iso">"أو"</span>, <span class="tok-s ar-iso">"او"</span>, <span class="tok-s ar-iso">"ثم"</span>, <span class="tok-s ar-iso">"لا"</span>, <span class="tok-s ar-iso">"لن"</span>, <span class="tok-s ar-iso">"لم"</span>, <span class="tok-s ar-iso">"قد"</span>, <span class="tok-s ar-iso">"كان"</span>, <span class="tok-s ar-iso">"كانت"</span>, <span class="tok-s ar-iso">"هو"</span>, <span class="tok-s ar-iso">"هي"</span>,
+    <span class="tok-s ar-iso">"أن"</span>, <span class="tok-s ar-iso">"ان"</span>, <span class="tok-s ar-iso">"إن"</span>, <span class="tok-s ar-iso">"مع"</span>, <span class="tok-s ar-iso">"كل"</span>, <span class="tok-s ar-iso">"بعد"</span>, <span class="tok-s ar-iso">"قبل"</span>, <span class="tok-s ar-iso">"له"</span>, <span class="tok-s ar-iso">"لها"</span>, <span class="tok-s ar-iso">"لهذا"</span>,
+])  <span class="tok-c ar-cm"># نهاية قائمة كلمات الوقف اليدوية</span>
+
+<span class="tok-c ar-cm"># نبقي فقط الكلمات اللي مو موجودة داخل مجموعة كلمات الوقف</span>
+tokens_manual = [t <span class="tok-k">for</span> t <span class="tok-k">in</span> tokens <span class="tok-k">if</span> t <span class="tok-k">not</span> <span class="tok-k">in</span> manual_stopwords]  <span class="tok-c ar-cm"># قائمة جديدة بعد الفلترة</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"قبل الإزالة:"</span>, <span class="tok-k">len</span>(tokens), <span class="tok-s ar-iso">"| بعد قائمتنا اليدوية:"</span>, <span class="tok-k">len</span>(tokens_manual))  <span class="tok-c ar-cm"># مقارنة العددين</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">قبل الإزالة<bdi dir="ltr">: 39 |</bdi> بعد قائمتنا اليدوية<bdi dir="ltr">: 34</bdi></span></code></pre></div></div><div class="step"><div class="step-head"><div class="step-num">13</div><h4>مكتبة جاهزة لكلمات الوقف: NLTK</h4></div><p class="desc">بدل ما نكتب كل كلمات الوقف بأيدينا، نستخدم مكتبة NLTK المتخصصة بمعالجة اللغات، وفيها قائمة كلمات وقف عربية جاهزة ومُراجَعة من مجتمع كامل من الباحثين.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>!pip install nltk  <span class="tok-c ar-cm"># نثبت مكتبة NLTK أولا (غالبا مثبتة مسبقا في Colab، والأمر يتأكد من وجودها في أي بيئة)</span>
+
+<span class="tok-k">import</span> nltk  <span class="tok-c ar-cm"># مكتبة NLTK المتخصصة بمعالجة اللغات الطبيعية</span>
+nltk.download(<span class="tok-s">'stopwords'</span>, quiet=<span class="tok-k">True</span>)  <span class="tok-c ar-cm"># يحمّل قائمة كلمات الوقف لمرة واحدة، quiet=True يخفي تفاصيل التحميل</span>
+<span class="tok-k">from</span> nltk.corpus <span class="tok-k">import</span> stopwords  <span class="tok-c ar-cm"># نستورد أداة الوصول لقوائم كلمات الوقف الجاهزة</span>
+
+nltk_arabic_stopwords = <span class="tok-k">set</span>(stopwords.words(<span class="tok-s">'arabic'</span>))  <span class="tok-c ar-cm"># نجلب قائمة كلمات الوقف العربية ونحولها لـ set</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"عدد كلمات الوقف في قائمة NLTK الجاهزة:"</span>, <span class="tok-k">len</span>(nltk_arabic_stopwords))  <span class="tok-c ar-cm"># حجم القائمة الجاهزة</span>
+
+tokens_nltk = [t <span class="tok-k">for</span> t <span class="tok-k">in</span> tokens <span class="tok-k">if</span> t <span class="tok-k">not</span> <span class="tok-k">in</span> nltk_arabic_stopwords]  <span class="tok-c ar-cm"># نفلتر بنفس فكرة الخطوة السابقة</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"بعد قائمة NLTK:"</span>, <span class="tok-k">len</span>(tokens_nltk))  <span class="tok-c ar-cm"># عدد الكلمات المتبقية بعد فلترة NLTK</span>
+
+<span class="tok-c ar-cm"># أي كلمة حذفتها قائمتنا اليدوية ولم تحذفها قائمة NLTK؟</span>
+missed_by_nltk = <span class="tok-k">sorted</span>(<span class="tok-k">set</span>(w <span class="tok-k">for</span> w <span class="tok-k">in</span> tokens <span class="tok-k">if</span> w <span class="tok-k">in</span> manual_stopwords <span class="tok-k">and</span> w <span class="tok-k">not</span> <span class="tok-k">in</span> nltk_arabic_stopwords))  <span class="tok-c ar-cm"># مقارنة القائمتين</span>
+<span class="tok-k">print</span>(<span class="tok-s ar-iso">"كلمة حذفتها قائمتنا اليدوية ولم تحذفها NLTK:"</span>, missed_by_nltk)  <span class="tok-c ar-cm"># نطبع الفرق</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">عدد كلمات الوقف في قائمة NLTK الجاهزة<bdi dir="ltr">: 701</bdi></span>
+<span class="ar-line">بعد قائمة <bdi dir="ltr">NLTK: 36</bdi></span>
+<span class="ar-line">كلمة حذفتها قائمتنا اليدوية ولم تحذفها <bdi dir="ltr">NLTK: ['</bdi>لهذا<bdi dir="ltr">']</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> قائمة NLTK فيها 701 كلمة مقابل 33 كلمة فقط بقائمتنا، ومع ذلك بقيت كلمة ‏"لهذا"‏ موجودة بعد استخدامها! هذا يثبت أن الأدوات الجاهزة توفر علينا جهدا هائلا، لكنها مو مثالية 100% دائما، ودايما لازم نراجع نتائجها بعقل ناقد.</div></div><div class="step"><div class="step-head"><div class="step-num">14</div><h4>تقطيع أذكى: NLTK مقابل split()</h4></div><p class="desc">نجرب أداة تقطيع أكثر ذكاء من split() العادية، توزع علامات الترقيم كعناصر منفصلة بدل ما تلتصق بالكلمة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>nltk.download(<span class="tok-s">'punkt_tab'</span>, quiet=<span class="tok-k">True</span>)  <span class="tok-c ar-cm"># نموذج جاهز لتحديد حدود الكلمات والجمل</span>
+<span class="tok-k">from</span> nltk.tokenize <span class="tok-k">import</span> word_tokenize  <span class="tok-c ar-cm"># دالة تقطيع أذكى من split() العادية</span>
+
+test_sentence = <span class="tok-s ar-iso">"الأكل رائع! هل تنصح بزيارة المطعم؟"</span>  <span class="tok-c ar-cm"># جملة فيها علامتا ترقيم للمقارنة</span>
+<span class="tok-k">print</span>(<span class="tok-s">"split():        "</span>, test_sentence.split())  <span class="tok-c ar-cm"># التقطيع البسيط بالمسافات فقط</span>
+<span class="tok-k">print</span>(<span class="tok-s">"word_tokenize(): "</span>, word_tokenize(test_sentence))  <span class="tok-c ar-cm"># التقطيع الذكي من NLTK</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"><bdi dir="ltr">split():         ['</bdi>الأكل', 'رائع!', 'هل', 'تنصح', 'بزيارة', 'المطعم؟<bdi dir="ltr">']</bdi></span>
+<span class="ar-line"><bdi dir="ltr">word_tokenize():  ['</bdi>الأكل', 'رائع', '!', 'هل', 'تنصح', 'بزيارة', 'المطعم؟<bdi dir="ltr">']</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ أن word_tokenize فصلت ‏"رائع!"‏ إلى ‏"رائع"‏ و‏"!"‏ منفصلتين، لكنها لم تفصل ‏"المطعم؟"‏ لأن علامة الاستفهام العربية مختلفة عن الإنجليزية، وهذا يثبت مرة أخرى أن أغلب أدوات NLP الجاهزة صُممت أصلا للغة الإنجليزية.</div></div><div class="step"><div class="step-head"><div class="step-num">15</div><h4>حساب تكرار الكلمات</h4></div><p class="desc">نستخدم Counter من مكتبة collections القياسية في بايثون لحساب كم مرة تكررت كل كلمة، ثم نعرض أكثر عشر كلمات تكرارا.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">from</span> collections <span class="tok-k">import</span> Counter  <span class="tok-c ar-cm"># Counter أداة جاهزة من بايثون لحساب تكرار العناصر</span>
+
+<span class="tok-c ar-cm"># Counter تحسب تلقائيا عدد مرات تكرار كل عنصر في القائمة</span>
+freq = Counter(tokens_nltk)  <span class="tok-c ar-cm"># نمرر قائمة الكلمات المفلترة من الخطوة قبل الماضية</span>
+top10 = freq.most_common(<span class="tok-f">10</span>)  <span class="tok-c ar-cm"># أكثر 10 عناصر تكرارا، مرتبة تنازليا</span>
+<span class="tok-k">print</span>(top10)  <span class="tok-c ar-cm"># نطبع النتيجة كقائمة من أزواج (كلمة، عدد)</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"><bdi dir="ltr">[('</bdi>الأكل<bdi dir="ltr">', 3), ('</bdi>المطعم<bdi dir="ltr">', 3), ('</bdi>جدا<bdi dir="ltr">', 3), ('</bdi>والخدمة<bdi dir="ltr">', 2), ('</bdi>لهذا<bdi dir="ltr">', 2), ('</bdi>لذيذ<bdi dir="ltr">', 1), ('</bdi>ممتازة<bdi dir="ltr">', 1), ('</bdi>بارد<bdi dir="ltr">', 1), ('</bdi>بطيئة<bdi dir="ltr">', 1), ('</bdi>وسيئة<bdi dir="ltr">', 1)]</bdi></span></code></pre></div></div><div class="step"><div class="step-head"><div class="step-num">16</div><h4>عرض النتائج في جدول احترافي</h4></div><p class="desc">نستخدم مكتبة pandas، المكتبة القياسية للتعامل مع البيانات الجدولية في بايثون، لعرض النتائج بشكل مرتب.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>!pip install pandas  <span class="tok-c ar-cm"># نثبت مكتبة pandas أولا (غالبا مثبتة مسبقا في Colab)</span>
+
+<span class="tok-k">import</span> pandas <span class="tok-k">as</span> pd  <span class="tok-c ar-cm"># pd هو الاسم المختصر المتعارف عليه لمكتبة pandas</span>
+
+<span class="tok-c ar-cm"># pd.DataFrame تحول أي قائمة من الأزواج إلى جدول منظم بأعمدة مسماة</span>
+df = pd.DataFrame(top10, columns=[<span class="tok-s ar-iso">"الكلمة"</span>, <span class="tok-s ar-iso">"عدد مرات التكرار"</span>])  <span class="tok-c ar-cm"># نسمي كل عمود بالاسم المناسب</span>
+df  <span class="tok-c ar-cm"># في Colab، كتابة اسم المتغير في آخر سطر يعرضه كجدول منسق تلقائيا</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"> الكلمة  عدد مرات التكرار</span>
+<span class="ar-line">  الأكل                 <bdi dir="ltr">3</bdi></span>
+<span class="ar-line"> المطعم                 <bdi dir="ltr">3</bdi></span>
+<span class="ar-line">    جدا                 <bdi dir="ltr">3</bdi></span>
+<span class="ar-line">والخدمة                 <bdi dir="ltr">2</bdi></span>
+<span class="ar-line">   لهذا                 <bdi dir="ltr">2</bdi></span>
+<span class="ar-line">   لذيذ                 <bdi dir="ltr">1</bdi></span>
+<span class="ar-line"> ممتازة                 <bdi dir="ltr">1</bdi></span>
+<span class="ar-line">   بارد                 <bdi dir="ltr">1</bdi></span>
+<span class="ar-line">  بطيئة                 <bdi dir="ltr">1</bdi></span>
+<span class="ar-line">  وسيئة                 <bdi dir="ltr">1</bdi></span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ ظهور كلمة ‏"لهذا"‏ بالجدول رغم أنها بلا معنى مميز، بالضبط الملاحظة اللي ناقشناها قبل قليل عن حدود قائمة NLTK.</div></div><div class="step"><div class="step-head"><div class="step-num">17</div><h4>أول نموذج جاهز: كشف اللغة تلقائيا</h4></div><p class="desc">نستخدم مكتبة langdetect، وبداخلها نموذج تدرب مسبقا على ملايين النصوص بلغات مختلفة، يقدر يكتشف لغة أي نص جديد بسطر واحد فقط.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>!pip install langdetect  <span class="tok-c ar-cm"># نثبت مكتبة langdetect أولا، فهي غير مثبتة افتراضيا في Colab مثل باقي المكتبات</span>
+
+<span class="tok-k">from</span> langdetect <span class="tok-k">import</span> detect  <span class="tok-c ar-cm"># detect هي الدالة اللي تستدعي النموذج الجاهز لكشف اللغة</span>
+
+sample_sentences = [  <span class="tok-c ar-cm"># ثلاث جمل بثلاث لغات مختلفة للتجربة</span>
+    <span class="tok-s ar-iso">"الأكل في هذا المطعم رائع جدا"</span>,
+    <span class="tok-s">"This restaurant has amazing food"</span>,
+    <span class="tok-s">"Bonjour tout le monde"</span>,
+]  <span class="tok-c ar-cm"># نهاية القائمة</span>
+
+<span class="tok-k">for</span> s <span class="tok-k">in</span> sample_sentences:  <span class="tok-c ar-cm"># نمر على كل جملة بالقائمة واحدة تلو الأخرى</span>
+    <span class="tok-c ar-cm"># detect() ترجع رمز اللغة المكتشفة: ar للعربية، en للإنجليزية، fr للفرنسية...</span>
+    <span class="tok-k">print</span>(f"{s!r}  --&gt;  اللغة المكتشفة: {detect(s)}")  <span class="tok-c ar-cm"># f-string تدمج النص والنتيجة بسطر واحد</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">'الأكل في هذا المطعم رائع جدا'  --&gt;  اللغة المكتشفة: ar</span>
+<span class="ar-line">'This restaurant has amazing food'  --&gt;  اللغة المكتشفة: en</span>
+<span class="ar-line">'Bonjour tout le monde'  --&gt;  اللغة المكتشفة: fr</span></code></pre></div><div class="note"><b>لاحظ:</b> هذا أول ‏"نموذج ذكاء اصطناعي جاهز"‏ نستخدمه اليوم فعليا، تم تدريبه مسبقا من قبل آخرين على كميات ضخمة من النصوص، ونحن فقط استدعيناه بسطر واحد.</div></div><div class="step"><div class="step-head"><div class="step-num">18</div><h4>أول تحليل مشاعر: طريقة القاموس</h4></div><p class="desc">نبني دالة بسيطة تعتمد على قائمتين، كلمات إيجابية وكلمات سلبية، وتقارن كم كلمة من كل نوع وردت في الجملة.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>positive_words = {<span class="tok-s ar-iso">'لذيذ'</span>, <span class="tok-s ar-iso">'ممتاز'</span>, <span class="tok-s ar-iso">'ممتازة'</span>, <span class="tok-s ar-iso">'رائع'</span>, <span class="tok-s ar-iso">'رائعة'</span>, <span class="tok-s ar-iso">'جميل'</span>, <span class="tok-s ar-iso">'نظيف'</span>,  <span class="tok-c ar-cm"># قائمة الكلمات الإيجابية</span>
+                   <span class="tok-s ar-iso">'سريع'</span>, <span class="tok-s ar-iso">'شهي'</span>, <span class="tok-s ar-iso">'محترم'</span>, <span class="tok-s ar-iso">'مميز'</span>, <span class="tok-s ar-iso">'راقي'</span>, <span class="tok-s ar-iso">'لطيفين'</span>}  <span class="tok-c ar-cm"># تكملة القائمة</span>
+negative_words = {<span class="tok-s ar-iso">'سيء'</span>, <span class="tok-s ar-iso">'سيئة'</span>, <span class="tok-s ar-iso">'بارد'</span>, <span class="tok-s ar-iso">'بطيء'</span>, <span class="tok-s ar-iso">'بطيئة'</span>, <span class="tok-s ar-iso">'مرتفعة'</span>, <span class="tok-s ar-iso">'غالي'</span>,  <span class="tok-c ar-cm"># قائمة الكلمات السلبية</span>
+                   <span class="tok-s ar-iso">'متسخ'</span>, <span class="tok-s ar-iso">'رديء'</span>, <span class="tok-s ar-iso">'مزعج'</span>}  <span class="tok-c ar-cm"># تكملة القائمة</span>
+
+<span class="tok-k">def</span> lexicon_sentiment(text):
+    <span class="tok-s ar-iso">"""تصنف الجملة إيجابي أو سلبي أو محايد، بعد مقارنة كلماتها بقائمتي المشاعر أعلاه."""</span>
+    words_in_text = clean_text(text).split()  <span class="tok-c ar-cm"># ننظف الجملة أولا ثم نقسمها لكلمات</span>
+    pos_count = <span class="tok-k">sum</span>(<span class="tok-f">1</span> <span class="tok-k">for</span> w <span class="tok-k">in</span> words_in_text <span class="tok-k">if</span> w <span class="tok-k">in</span> positive_words)  <span class="tok-c ar-cm"># نعد الكلمات الإيجابية الموجودة</span>
+    neg_count = <span class="tok-k">sum</span>(<span class="tok-f">1</span> <span class="tok-k">for</span> w <span class="tok-k">in</span> words_in_text <span class="tok-k">if</span> w <span class="tok-k">in</span> negative_words)  <span class="tok-c ar-cm"># نعد الكلمات السلبية الموجودة</span>
+    <span class="tok-k">if</span> pos_count &gt; neg_count:  <span class="tok-c ar-cm"># لو الإيجابية أكثر</span>
+        <span class="tok-k">return</span> <span class="tok-s ar-iso">"إيجابي"</span>  <span class="tok-c ar-cm"># نرجع التصنيف إيجابي</span>
+    <span class="tok-k">elif</span> neg_count &gt; pos_count:  <span class="tok-c ar-cm"># لو السلبية أكثر</span>
+        <span class="tok-k">return</span> <span class="tok-s ar-iso">"سلبي"</span>  <span class="tok-c ar-cm"># نرجع التصنيف سلبي</span>
+    <span class="tok-k">return</span> <span class="tok-s ar-iso">"محايد"</span>  <span class="tok-c ar-cm"># لو تعادل العددين، أو الاثنين صفر</span>
+
+<span class="tok-k">for</span> r <span class="tok-k">in</span> reviews:  <span class="tok-c ar-cm"># نمر على كل تعليق بقائمة reviews الأصلية</span>
+    <span class="tok-k">print</span>(f"{lexicon_sentiment(r)}   &lt;--   {r}")  <span class="tok-c ar-cm"># نطبع التصنيف ثم التعليق نفسه</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">إيجابي   &lt;--   الأكل في هذا المطعم لذيذ جدا والخدمة ممتازة</span>
+<span class="ar-line">سلبي   &lt;--   الأكل بارد والخدمة بطيئة جدا وسيئة</span>
+<span class="ar-line">إيجابي   &lt;--   تجربة رائعة وسأعود مرة اخرى لهذا المطعم</span>
+<span class="ar-line">سلبي   &lt;--   الأسعار مرتفعة جدا مقارنة بجودة الأكل</span>
+<span class="ar-line">إيجابي   &lt;--   الموظفين لطيفين والمكان نظيف وجميل</span>
+<span class="ar-line">سلبي   &lt;--   لن أعود لهذا المطعم ابدا الخدمة سيئة</span></code></pre></div><div class="note"><b>لاحظ:</b> صنّف النموذج البسيط كل التعليقات الستة صح! لكن هذا لأننا اخترنا كلمات القائمتين بعناية لتناسب هذي التعليقات بالذات. جرب بنفسك جملة فيها كلمة إيجابية لم نضعها بالقائمة، وشوف هل يتعرف عليها؟</div></div><div class="step"><div class="step-head"><div class="step-num">19</div><h4>رسم بياني: الكلمات الإيجابية والسلبية في كل تعليق</h4></div><p class="desc">نستخدم مكتبة matplotlib، المكتبة الأشهر للرسم البياني في بايثون، لنرى النتائج بصريا بدل الأرقام فقط.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code>!pip install matplotlib  <span class="tok-c ar-cm"># نثبت مكتبة matplotlib أولا (غالبا مثبتة مسبقا في Colab)</span>
+
+<span class="tok-k">import</span> matplotlib.pyplot <span class="tok-k">as</span> plt  <span class="tok-c ar-cm"># plt هو الاسم المختصر المتعارف عليه لأداة الرسم في matplotlib</span>
+
+pos_counts, neg_counts = [], []  <span class="tok-c ar-cm"># قائمتان فارغتان راح نملأهما بعدد الكلمات لكل تعليق</span>
+<span class="tok-k">for</span> r <span class="tok-k">in</span> reviews:  <span class="tok-c ar-cm"># نمر على كل تعليق من القائمة الأصلية</span>
+    words_in_text = clean_text(r).split()  <span class="tok-c ar-cm"># ننظف التعليق ونقسمه لكلمات</span>
+    pos_counts.append(<span class="tok-k">sum</span>(<span class="tok-f">1</span> <span class="tok-k">for</span> w <span class="tok-k">in</span> words_in_text <span class="tok-k">if</span> w <span class="tok-k">in</span> positive_words))  <span class="tok-c ar-cm"># نضيف عدد كلماته الإيجابية</span>
+    neg_counts.append(<span class="tok-k">sum</span>(<span class="tok-f">1</span> <span class="tok-k">for</span> w <span class="tok-k">in</span> words_in_text <span class="tok-k">if</span> w <span class="tok-k">in</span> negative_words))  <span class="tok-c ar-cm"># نضيف عدد كلماته السلبية</span>
+
+x = <span class="tok-k">list</span>(<span class="tok-k">range</span>(<span class="tok-f">1</span>, <span class="tok-k">len</span>(reviews) + <span class="tok-f">1</span>))  <span class="tok-c ar-cm"># أرقام التعليقات من 1 إلى 6 لمحور السينات</span>
+width = <span class="tok-f">0.35</span>  <span class="tok-c ar-cm"># عرض كل عمود بالرسم، رقم عشوائي مناسب بصريا</span>
+fig, ax = plt.subplots(figsize=(<span class="tok-f">8</span>, <span class="tok-f">4.5</span>))  <span class="tok-c ar-cm"># ننشئ رسما فارغا بحجم مناسب</span>
+ax.bar([i - width/<span class="tok-f">2</span> <span class="tok-k">for</span> i <span class="tok-k">in</span> x], pos_counts, width, label=<span class="tok-s">'Positive words'</span>, color=<span class="tok-s">'#01AAAD'</span>)  <span class="tok-c ar-cm"># أعمدة الإيجابي</span>
+ax.bar([i + width/<span class="tok-f">2</span> <span class="tok-k">for</span> i <span class="tok-k">in</span> x], neg_counts, width, label=<span class="tok-s">'Negative words'</span>, color=<span class="tok-s">'#7845B5'</span>)  <span class="tok-c ar-cm"># أعمدة السلبي</span>
+ax.set_xlabel(<span class="tok-s">'Review number'</span>)  <span class="tok-c ar-cm"># عنوان محور السينات</span>
+ax.set_ylabel(<span class="tok-s">'Word count'</span>)  <span class="tok-c ar-cm"># عنوان محور الصادات</span>
+ax.set_title(<span class="tok-s">'Positive vs Negative words per review'</span>)  <span class="tok-c ar-cm"># عنوان الرسم كامل</span>
+ax.set_xticks(x)  <span class="tok-c ar-cm"># نجبر المحور يعرض كل رقم تعليق بدل الاكتفاء ببعضها</span>
+ax.legend()  <span class="tok-c ar-cm"># يعرض صندوق توضيح الألوان (Positive / Negative)</span>
+plt.show()  <span class="tok-c ar-cm"># يعرض الرسم البياني مباشرة تحت الخلية</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line"><bdi dir="ltr">[</bdi>الرسم البياني يظهر مباشرة تحت الخلية، كما في المعاينة أدناه<bdi dir="ltr">]</bdi></span></code></pre></div><div class="shot"><img alt="معاينة الناتج" loading="lazy" src="data:image/png;base64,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"><div class="cap">معاينة الناتج كما يظهر عند التشغيل</div></div><div class="note"><b>لاحظ:</b> الأعمدة التركوازية تمثل الكلمات الإيجابية، والبنفسجية السلبية. لاحظ التطابق التام مع نتيجة الخطوة السابقة: التعليقات 1، 3، 5 إيجابية بصريا، و2، 4، 6 سلبية.</div></div><div class="step"><div class="step-head"><div class="step-num">20</div><h4>الدالة الشاملة: كل ما تعلمناه اليوم في دالة واحدة</h4></div><p class="desc">نجمع كل خطوة سوّيناها اليوم في دالة واحدة متكاملة، ونجربها على جملة جديدة كليا لم نرها من قبل. هذا تمرين التخرج لليوم.</p><div class="code"><div class="bar"><span class="lang">Python</span><span>اضغط مرتين لتحديد السطر</span></div><pre><code><span class="tok-k">def</span> analyze_sentence(sentence):
+    <span class="tok-s ar-iso">"""
+    دالة شاملة تطبق كل خطوات اليوم على جملة جديدة:
+    تكتشف اللغة، تنظف النص، تقطعه، تزيل كلمات الوقف، وتحلل مشاعره بطريقة القاموس.
+    """</span>
+    lang = detect(sentence)  <span class="tok-c ar-cm"># الخطوة 1: كشف اللغة بالنموذج الجاهز من langdetect</span>
+    cleaned = clean_text(sentence)  <span class="tok-c ar-cm"># الخطوة 2: تنظيف النص بالدالة اللي بنيناها بالخطوة 8</span>
+    tokens_here = cleaned.split()  <span class="tok-c ar-cm"># الخطوة 3: تقطيع النص النظيف إلى كلمات</span>
+    tokens_no_stop = [t <span class="tok-k">for</span> t <span class="tok-k">in</span> tokens_here <span class="tok-k">if</span> t <span class="tok-k">not</span> <span class="tok-k">in</span> nltk_arabic_stopwords]  <span class="tok-c ar-cm"># الخطوة 4: إزالة كلمات الوقف</span>
+    sentiment = lexicon_sentiment(sentence)  <span class="tok-c ar-cm"># الخطوة 5: تحليل المشاعر بطريقة القاموس</span>
+    <span class="tok-k">return</span> {  <span class="tok-c ar-cm"># نرجع كل النتائج مجمعة في قاموس واحد (dictionary)</span>
+        <span class="tok-s ar-iso">"اللغة المكتشفة"</span>: lang,
+        <span class="tok-s ar-iso">"النص بعد التنظيف"</span>: cleaned,
+        <span class="tok-s ar-iso">"عدد الكلمات"</span>: <span class="tok-k">len</span>(tokens_here),
+        <span class="tok-s ar-iso">"الكلمات بعد إزالة كلمات الوقف"</span>: tokens_no_stop,
+        <span class="tok-s ar-iso">"التصنيف بطريقة القاموس"</span>: sentiment,
+    }  <span class="tok-c ar-cm"># نهاية القاموس المُرجَع</span>
+
+new_sentence = <span class="tok-s ar-iso">"والله الخدمة رائعة جدا، وطاقم العمل محترم ولطيف!"</span>  <span class="tok-c ar-cm"># جملة جديدة كليا لم نرها من قبل</span>
+result = analyze_sentence(new_sentence)  <span class="tok-c ar-cm"># نستدعي الدالة الشاملة ونخزن نتيجتها</span>
+<span class="tok-k">for</span> key, value <span class="tok-k">in</span> result.items():  <span class="tok-c ar-cm"># نمر على كل مفتاح وقيمة بالقاموس الناتج</span>
+    <span class="tok-k">print</span>(f"{key}: {value}")  <span class="tok-c ar-cm"># نطبعهم بشكل مرتب سطر بسطر</span>
+</code></pre></div><div class="out"><div class="lbl">الناتج المتوقع</div><pre><code><span class="ar-line">اللغة المكتشفة: ar</span>
+<span class="ar-line">النص بعد التنظيف: والله الخدمة رائعة جدا، وطاقم العمل محترم ولطيف</span>
+<span class="ar-line">عدد الكلمات<bdi dir="ltr">: 8</bdi></span>
+<span class="ar-line">الكلمات بعد إزالة كلمات الوقف<bdi dir="ltr">: ['</bdi>والله', 'الخدمة', 'رائعة', 'جدا،', 'وطاقم', 'العمل', 'محترم', 'ولطيف<bdi dir="ltr">']</bdi></span>
+<span class="ar-line">التصنيف بطريقة القاموس: إيجابي</span></code></pre></div><div class="note"><b>لاحظ:</b> لاحظ كلمة ‏"وطاقم"‏ لم تُعتبر من كلمات الوقف رغم احتوائها على أحرف عادية، لأن حرف الواو التصق في أولها، تماما نفس ملاحظة ‏"والخدمة"‏ اللي واجهناها بالمثال الأول اليوم. تعقيد اللغة العربية يظهر معنا خطوة بخطوة.</div></div>
+  </div>
+</section>
+
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-head t3"><div class="n">⟶</div><div><h2>الروابط والمصادر</h2>
+      <p>روابط رسمية مستخدمة في هذا اليوم</p></div></div>
+    <div class="links"><a href="https://colab.research.google.com" target="_blank" rel="noopener"><span class="nm">Google Colab</span><span class="ur">colab.research.google.com</span></a><a href="https://www.nltk.org/" target="_blank" rel="noopener"><span class="nm">مكتبة NLTK</span><span class="ur">nltk.org</span></a><a href="https://pypi.org/project/langdetect/" target="_blank" rel="noopener"><span class="nm">مكتبة langdetect</span><span class="ur">pypi.org/project/langdetect</span></a></div>
+  </div>
+</section>
+
+<section><div class="wrap"><div class="selftask"><div class="t">تمرين ذاتي: جرّب جملتك الخاصة</div><p>استخدم الدالة analyze_sentence() من الخطوة الأخيرة على جملة من عندك (أي رأي أو تعليق تتخيله)، وشاهد كيف تتعامل معه كل الأدوات اللي تعلمتها اليوم دفعة واحدة: كشف اللغة، التنظيف، التقطيع، إزالة كلمات الوقف، وتحليل المشاعر.</p></div><div class="closing"><h3>الخطوة القادمة</h3><p>أنجزتم اليوم 19 تطبيقا عمليا متدرجا: من أول سطر كود إلى دالة شاملة تجمع تنظيف النص وكشف اللغة وتحليل المشاعر. يوم الاثنين نأخذ خطوة أكبر: كيف نحول هذه الكلمات النظيفة إلى أرقام فعلية، وندرب أول نموذج ذكاء اصطناعي حقيقي يتعلم من الأمثلة بنفسه، بدل قاموس ثابت نكتبه نحن.</p><div class="next">التالي: اليوم الثاني: الاثنين 21 سبتمبر، من الكلمات إلى الأرقام</div></div></div></section>
+
+<footer>
+  <div class="wrap">
+    <div class="tag">مركز أثر للتدريب · من هنا يبدأ الأثر</div>
+    <div>البرنامج التأسيسي في الذكاء الاصطناعي · الأسبوع الثالث: معالجة اللغات الطبيعية · اليوم 08</div>
+  </div>
+</footer>
+
+<script>(function(){var d=function(){return document.querySelectorAll('.ex details')};var was=[];function open_(){was=[];d().forEach(function(x,i){was[i]=x.open;x.open=true;});}function back(){d().forEach(function(x,i){x.open=was[i];});}if(window.matchMedia){var m=window.matchMedia('print');if(m.addEventListener)m.addEventListener('change',function(e){e.matches?open_():back();});}window.addEventListener('beforeprint',open_);window.addEventListener('afterprint',back);})();</script>
+</body>
+</html>
