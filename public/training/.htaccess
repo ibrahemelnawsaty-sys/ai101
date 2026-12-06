@@ -15,3 +15,6 @@ DirectoryIndex index.html
     Header always set X-Content-Type-Options "nosniff"
     Header always set Cache-Control "public, max-age=300"
 </IfModule>
+
+AddType application/x-ipynb+json .ipynb
+AddType text/x-python .py
