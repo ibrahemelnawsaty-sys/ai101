@@ -167,6 +167,17 @@ body.focus .reader__frame{block-size:100dvh}
 .exit svg{inline-size:22px;block-size:22px}
 body.focus .exit{display:grid}
 .toast{position:fixed;inset-inline:16px;inset-block-end:20px;z-index:50;max-inline-size:460px;margin-inline:auto;background:var(--v900);color:#fff;border-radius:12px;padding:12px 16px;font-size:14.5px;line-height:1.7;box-shadow:var(--sh-lg);text-align:center}
+
+/* ===== قائمة الأدوات: ثلاثة خيارات لكل أيقونة ===== */
+.menu{position:fixed;z-index:60;inline-size:min(300px,calc(100vw - 24px));background:#fff;border:1.5px solid var(--v200);border-radius:18px;box-shadow:var(--sh-lg);padding:8px}
+.menu__h{padding:8px 12px 6px;font-size:13px;font-weight:700;color:var(--ink3)}
+.mi{display:flex;align-items:center;gap:12px;inline-size:100%;min-block-size:56px;padding:6px 10px;border-radius:12px;text-align:start;font-weight:600;color:var(--ink)}
+.mi:hover,.mi:focus-visible{background:var(--v50)}
+.mi i{flex:none;inline-size:40px;block-size:40px;border-radius:12px;display:grid;place-items:center;background:var(--v100);color:var(--v700)}
+.mi i svg{inline-size:22px;block-size:22px}
+.mi small{display:block;font-weight:400;color:var(--ink3);font-size:13px;line-height:1.5}
+.icbtn[aria-expanded="true"]{background:var(--v100);border-color:var(--v500)}
+.btn,.tab,.btn span{white-space:nowrap}
 @media (max-width:780px){.tools{order:4}}
 
 @media (max-width:780px){
@@ -245,12 +256,11 @@ body.focus .exit{display:grid}
       <div class="reader__ttl" id="r-title"></div>
       <div class="bar__sp"></div>
       <div class="tools" id="tools" role="group" aria-label="أدوات اليوم">
-        <button class="icbtn" id="b-view" type="button" aria-label="معاينة بملء الشاشة" title="معاينة"><svg aria-hidden="true"><use href="#i-eye"/></svg></button>
-        <button class="icbtn" id="b-save" type="button" aria-label="حفظ اليوم كملف" title="حفظ"><svg aria-hidden="true"><use href="#i-save"/></svg></button>
-        <a class="icbtn" id="b-pres" href="slides/#3" target="_blank" rel="noopener" aria-label="فتح العرض التقديمي لهذا اليوم" title="العرض التقديمي"><svg aria-hidden="true"><use href="#i-slides"/></svg></a>
-        <a class="icbtn" id="b-nb" href="notebooks/day-02.ipynb" download aria-label="تحميل دفتر الشيفرة لهذا اليوم" title="دفتر الشيفرة"><svg aria-hidden="true"><use href="#i-code"/></svg></a>
-        <button class="icbtn" id="b-print" type="button" aria-label="طباعة اليوم" title="طباعة"><svg aria-hidden="true"><use href="#i-print"/></svg></button>
+        <button class="icbtn" id="b-view" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-label="معاينة" title="معاينة"><svg aria-hidden="true"><use href="#i-eye"/></svg></button>
+        <button class="icbtn" id="b-save" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-label="حفظ" title="حفظ"><svg aria-hidden="true"><use href="#i-save"/></svg></button>
+        <button class="icbtn" id="b-print" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-label="طباعة" title="طباعة"><svg aria-hidden="true"><use href="#i-print"/></svg></button>
       </div>
+      <div class="menu" id="menu" role="menu" hidden></div>
       <div class="pager">
         <a class="btn btn--s btn--lbl" id="r-prev" href="#"><svg class="ic"><use href="#i-next"/></svg><span>السابق</span></a>
         <a class="btn btn--p btn--lbl" id="r-next" href="#"><span>التالي</span><svg class="ic"><use href="#i-arrow"/></svg></a>
@@ -339,7 +349,7 @@ body.focus .exit{display:grid}
     document.title='المحتوى التدريبي · البرنامج التأسيسي في الذكاء الاصطناعي · مركز أثر';
     renderHome();
   }
-  function setNb(n){$('b-pres').setAttribute('href','slides/#'+parseInt(n,10));var a=$('b-nb');a.setAttribute('href',n==='01'?'notebooks/hello.py':'notebooks/day-'+n+'.ipynb');a.setAttribute('aria-label',n==='01'?'تحميل ملف hello.py':'تحميل دفتر الشيفرة لهذا اليوم');a.setAttribute('title',n==='01'?'ملف hello.py':'دفتر الشيفرة');}
+  function setNb(n){}
   function showDay(n){
     $('home').hidden=true;$('reader').hidden=false;
     setTabs(n,'day');
@@ -376,11 +386,67 @@ body.focus .exit{display:grid}
     try{f.contentWindow.focus();f.contentWindow.print();toast('إن لم تظهر نافذة الطباعة، احفظ الملف ثم افتحه في المتصفح واطبعه.');}
     catch(e){toast('الطباعة غير متاحة من هذه النافذة. احفظ الملف ثم افتحه في المتصفح واطبعه.');}
   }
-  $('b-view').addEventListener('click',function(){setFocus(true);});
   $('b-exit').addEventListener('click',function(){setFocus(false);});
-  $('b-nb').addEventListener('click',function(){toast(curDay==='01'?'تم تنزيل ملف hello.py. شغّله من الطرفية كما في الشرح.':'تم تنزيل الدفتر. افتح colab.research.google.com ثم اختر: ملف ← رفع دفتر.');});
-  $('b-save').addEventListener('click',saveDay);
-  $('b-print').addEventListener('click',printDay);
+
+  /* ---------- قائمة المعاينة والحفظ والطباعة ---------- */
+  function openWin(u){var w=window.open(u,'_blank','noopener');if(!w){toast('منع المتصفح فتح النافذة. اسمح بالنوافذ المنبثقة لهذه الصفحة ثم أعد المحاولة.');}}
+  function dlLink(href,name){var a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove();}
+  function b64(buf){var b=new Uint8Array(buf),s='',i;for(i=0;i<b.length;i+=8192){s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));}return btoa(s);}
+  function saveBlob(name,txt,type,okMsg){
+    if(DL&&DL.save){return DL.save({filename:name,data:txt}).then(function(){toast(okMsg);}).catch(function(e){if(e&&e.code==='declined')return;toast('تعذّر حفظ الملف من هذه النافذة. افتح الصفحة في المتصفح مباشرة ثم أعد المحاولة.');});}
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast(okMsg);
+  }
+  function saveDeck(n){
+    toast('جارٍ تجهيز ملف العرض…');
+    var f=function(u,t){return fetch(u).then(function(r){if(!r.ok)throw 0;return t==='b'?r.arrayBuffer():(t==='j'?r.json():r.text());});};
+    Promise.all([f('slides/index.html'),f('slides/deck.css'),f('slides/deck.js'),f('slides/data/day-'+n+'.json','j'),f('/brand/svg/athar-wordmark-white.svg'),f('/fonts/ibm-plex-sans-arabic-400.woff2','b'),f('/fonts/ibm-plex-sans-arabic-700.woff2','b')]).then(function(r){
+      var tpl=r[0],css=r[1],js2=r[2],data=r[3],logo=r[4],f4=b64(r[5]),f7=b64(r[6]);
+      css=css.replace(/@font-face\{[^}]*\}/g,'')+'@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400 500;src:url(data:font/woff2;base64,'+f4+') format("woff2")}@font-face{font-family:"IBM Plex Sans Arabic";font-weight:600 700;src:url(data:font/woff2;base64,'+f7+') format("woff2")}';
+      var logoUri='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(logo)));
+      var html=tpl.replace('<link rel="stylesheet" href="deck.css">',function(){return '<style>'+css+'</style>';})
+        .replace('<scr'+'ipt src="deck.js"></scr'+'ipt>',function(){return '<scr'+'ipt>window.__LOGO='+JSON.stringify(logoUri)+';window.__DECK='+JSON.stringify(data).replace(/</g,'\\u003c')+';'+js2+'<\/scr'+'ipt>';});
+      saveBlob('athar-ai101-day-'+n+'-slides.html',html,'text/html','تم حفظ العرض. افتح الملف في أي متصفح وسيعمل دون إنترنت.');
+    }).catch(function(){toast('تعذّر تجهيز ملف العرض الآن. أعد المحاولة بعد لحظات.');});
+  }
+  var MENU={
+    view:{h:'معاينة',items:[
+      {i:'i-slides',t:'العرض التقديمي',d:'شرائح تشرح المفاهيم بأمثلة',f:function(n){openWin('slides/#'+n);}},
+      {i:'i-book',t:'دليل الطلاب',d:'صفحة اليوم كاملة بملء الشاشة',f:function(){setFocus(true);}},
+      {i:'i-code',t:'التطبيق العملي',d:'الأكواد وناتجها خطوة بخطوة',f:function(n){openWin('code/#'+n);}}]},
+    save:{h:'حفظ',items:[
+      {i:'i-slides',t:'العرض التقديمي',d:'ملف واحد يعمل دون إنترنت',f:function(n){saveDeck(n);}},
+      {i:'i-book',t:'دليل الطلاب',d:'صفحة اليوم كملف يعمل دون إنترنت',f:function(){saveDay();}},
+      {i:'i-code',t:'التطبيق العملي',d:'دفتر Colab جاهز للتشغيل',f:function(n){if(n==='01'){dlLink('notebooks/hello.py','hello.py');}else{dlLink('notebooks/day-'+n+'.ipynb','day-'+n+'.ipynb');}toast(n==='01'?'تم تنزيل ملف hello.py. شغّله من الطرفية كما في الشرح.':'تم تنزيل الدفتر. افتح colab.research.google.com ثم اختر: ملف ← رفع دفتر.');}}]},
+    print:{h:'طباعة',items:[
+      {i:'i-slides',t:'العرض التقديمي',d:'صفحة لكل شريحة، أو حفظ PDF',f:function(n){openWin('slides/?print=1#'+n);}},
+      {i:'i-book',t:'دليل الطلاب',d:'طباعة صفحة اليوم',f:function(){printDay();}},
+      {i:'i-code',t:'التطبيق العملي',d:'طباعة الأكواد وناتجها',f:function(n){openWin('code/?print=1#'+n);}}]}
+  };
+  var menuBtn=null;
+  function closeMenu(focusBack){var m=$('menu');m.hidden=true;if(menuBtn){menuBtn.setAttribute('aria-expanded','false');if(focusBack)menuBtn.focus();}menuBtn=null;}
+  function openMenu(kind,btn){
+    if(!curDay)return;
+    if(menuBtn===btn){closeMenu(true);return;}
+    closeMenu(false);
+    var cfg=MENU[kind],m=$('menu'),n=curDay;
+    m.innerHTML='<div class="menu__h">'+cfg.h+'</div>'+cfg.items.map(function(it,idx){
+      return '<button class="mi" type="button" role="menuitem" data-i="'+idx+'"><i><svg aria-hidden="true"><use href="#'+it.i+'"/></svg></i><span>'+it.t+'<small>'+it.d+'</small></span></button>';
+    }).join('');
+    m.hidden=false;menuBtn=btn;btn.setAttribute('aria-expanded','true');
+    var r=btn.getBoundingClientRect(),w=m.offsetWidth,left=Math.min(Math.max(12,r.left+r.width/2-w/2),window.innerWidth-w-12);
+    m.style.left=left+'px';m.style.top=(r.bottom+8)+'px';
+    Array.prototype.forEach.call(m.querySelectorAll('.mi'),function(b){b.addEventListener('click',function(){var it=cfg.items[+b.getAttribute('data-i')];closeMenu(false);it.f(curDay);});});
+    var first=m.querySelector('.mi');if(first)first.focus();
+  }
+  ['view','save','print'].forEach(function(k){$('b-'+k).addEventListener('click',function(e){e.stopPropagation();openMenu(k,this);});});
+  document.addEventListener('click',function(e){if(menuBtn&&!$('menu').contains(e.target)){closeMenu(false);}});
+  $('menu').addEventListener('keydown',function(e){
+    var items=Array.prototype.slice.call($('menu').querySelectorAll('.mi')),i=items.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){items[(i+1)%items.length].focus();e.preventDefault();}
+    else if(e.key==='ArrowUp'){items[(i-1+items.length)%items.length].focus();e.preventDefault();}
+    else if(e.key==='Escape'){closeMenu(true);e.preventDefault();}
+  });
+  window.addEventListener('resize',function(){closeMenu(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('focus')){setFocus(false);}});
   document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&document.body.classList.contains('focus')){document.body.classList.remove('focus');}});
 
