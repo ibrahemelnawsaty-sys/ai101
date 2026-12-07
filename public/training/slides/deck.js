@@ -60,7 +60,7 @@ function build(s,i,total){
   var h='';
   if(s.t==='cover'){
     var m='';for(var k in s.meta){m+='<span><b>'+esc(k)+'</b>'+R(s.meta[k])+'</span>';}
-    h='<div class="cv"><img class="cv__logo" src="/brand/svg/athar-wordmark-white.svg" alt="مركز أثر">'+
+    h='<div class="cv"><img class="cv__logo" src="'+(window.__LOGO||'/brand/svg/athar-wordmark-white.svg')+'" alt="مركز أثر">'+
       '<div class="cv__chip">'+R(s.week||'البرنامج التأسيسي في الذكاء الاصطناعي')+'</div>'+
       '<div class="cv__day">اليوم <span dir="ltr">'+esc(parseInt(s.day,10))+'</span></div>'+
       '<h1 class="cv__t">'+R(s.title)+'</h1><p class="cv__p">'+R(s.intro)+'</p><div class="cv__m">'+m+'</div></div>';
@@ -171,17 +171,22 @@ function key(e){
 }
 function init(){
   var m=(location.hash||'').match(/^#(\d{1,2})(?:\/(\d+))?$/);
-  var day=m?('0'+m[1]).slice(-2):'01';
+  var day=window.__DECK?window.__DECK.day:(m?('0'+m[1]).slice(-2):'01');
   var start=m&&m[2]?parseInt(m[2],10)-1:0;
-  $('c-home').setAttribute('href','../#day-'+day);
-  fetch('data/day-'+day+'.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+  function boot(d){
     data=d;
     d.slides.forEach(function(s,i){var e=build(s,i,d.slides.length);stage.appendChild(e);els.push(e);});
     scale();go(start,true);
-  }).catch(function(){
-    stage.innerHTML='<div class="err">تعذّر تحميل شرائح هذا اليوم.<br>تأكد من اتصالك بالإنترنت ثم أعد فتح الصفحة، أو ارجع إلى صفحة الأيام واختر اليوم من جديد.</div>';
-    scale();
-  });
+    if(/[?&]print=1/.test(location.search)){setTimeout(printAll,900);}
+  }
+  if(window.__DECK){$('c-home').hidden=true;boot(window.__DECK);}
+  else{
+    $('c-home').setAttribute('href','../#day-'+day);
+    fetch('data/day-'+day+'.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(boot).catch(function(){
+      stage.innerHTML='<div class="err">تعذّر تحميل شرائح هذا اليوم.<br>تأكد من اتصالك بالإنترنت ثم أعد فتح الصفحة، أو ارجع إلى صفحة الأيام واختر اليوم من جديد.</div>';
+      scale();
+    });
+  }
   $('c-next').addEventListener('click',function(){go(cur+1);});
   $('c-prev').addEventListener('click',function(){go(cur-1);});
   $('c-grid').addEventListener('click',function(){overview();});
