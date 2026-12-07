@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>العرض التقديمي · البرنامج التأسيسي في الذكاء الاصطناعي · مركز أثر</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 01-1.5-1.5v-5A1.5 1.5 0 015 9h14a1.5 1.5 0 011.5 1.5v5A1.5 1.5 0 0119 17h-2M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <div class="viewport" id="viewport"><div class="stage" id="stage" aria-live="polite"></div></div>
+
+  <div class="overview" id="overview" hidden role="dialog" aria-label="كل الشرائح"><div class="overview__grid" id="ovgrid"></div></div>
+
+  <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+  <nav class="ctl" id="ctl" aria-label="التحكم بالعرض">
+    <a class="ib" id="c-home" href="../#" aria-label="العودة إلى صفحة الأيام" title="الأيام"><svg aria-hidden="true"><use href="#i-home"/></svg></a>
+    <div class="ctl__sp"></div>
+    <button class="ib" id="c-prev" type="button" aria-label="الشريحة السابقة" title="السابقة"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+    <span class="count" id="count" dir="ltr"></span>
+    <button class="ib" id="c-next" type="button" aria-label="الشريحة التالية" title="التالية"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+    <div class="ctl__sp"></div>
+    <button class="ib" id="c-grid" type="button" aria-label="عرض كل الشرائح" title="كل الشرائح (G)"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+    <button class="ib" id="c-full" type="button" aria-label="ملء الشاشة" title="ملء الشاشة (F)"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+    <button class="ib" id="c-print" type="button" aria-label="طباعة الشرائح أو حفظها PDF" title="طباعة / PDF"><svg aria-hidden="true"><use href="#i-print"/></svg></button>
+  </nav>
+  <div class="msg" id="msg" hidden></div>
+</div>
+<script src="deck.js"></script>
+</body>
+</html>
